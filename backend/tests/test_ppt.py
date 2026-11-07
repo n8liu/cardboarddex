@@ -568,6 +568,78 @@ def test_discovery_is_bounded_and_does_not_emit_feed_entries(db, payload, now):
     assert db.scalar(select(func.count()).select_from(PriceObservation)) == 0
 
 
+def _discovery_sets(db, segment, sets):
+    from app.models import PPTCheckpoint
+    db.add(PPTCheckpoint(key="sets:" + segment, payload={"offset": len(sets), "sets": sets, "complete": True}))
+    db.commit()
+
+
+def _requested_sets(db, client, segment, now, steps):
+    from jobs.sync_ppt import discovery_step
+    for _ in range(steps):
+        discovery_step(db, client, segment, now)
+        db.commit()
+    return [(c.kwargs["setId"], c.kwargs["offset"]) for c in client.request.call_args_list]
+
+
+def test_discovery_visits_sets_with_costliest_unmapped_cards_first(db, payload, now):
+    from app.models import CatalogPriceCandidate
+    ids = iter(range(1, 100))
+    def priced(card_id, set_id, price):
+        db.add(Card(id=card_id, name=card_id, number="4", set_id=set_id))
+        db.add(CatalogPriceCandidate(card_id=card_id, provider="tcgapi", observation_id=next(ids),
+            fingerprint=card_id, price=price, currency="USD", observed_at=now))
+    db.add_all([Set(id="modern", name="Modern"), Set(id="vintage", name="Vintage"), Set(id="jp", name="Unseen", series="Pokemon Japan")])
+    priced("mapped-chase", "modern", 9000)  # Already refreshed by PPT; its value must not pull Modern forward.
+    priced("modern-common", "modern", 10)
+    priced("vintage-chase", "vintage", 5000)
+    priced("jp-chase", "jp", 20000)  # Another language's catalog never reorders English discovery.
+    db.add(PPTProduct(id="english:cards:1", provider_id="1", segment="english:cards", status="matched",
+                      card_id="mapped-chase", metadata_payload={}, quotes=[], failures=0))
+    _discovery_sets(db, "english:cards", [{"tcgPlayerNumericId": 1, "name": "Unseen"},
+        {"tcgPlayerNumericId": 2, "name": "Modern"}, {"tcgPlayerNumericId": 3, "name": "Vintage"}])
+    client = Mock()
+    client.request.return_value = []
+    assert _requested_sets(db, client, "english:cards", now, 4) == [(3, 0), (2, 0), (1, 0)]
+
+
+def test_discovery_resumes_a_cursor_saved_before_set_ordering(db, now):
+    from app.models import PPTCheckpoint
+    _discovery_sets(db, "english:cards", [{"tcgPlayerNumericId": n, "name": f"Set {n}"} for n in (1, 2, 3)])
+    db.add(PPTCheckpoint(key="discover:english:cards", payload={"set": 1, "offset": 25}))
+    db.commit()
+    client = Mock()
+    client.request.return_value = []
+    # The half-read set continues at its offset; the set finished before the upgrade is not re-read.
+    assert _requested_sets(db, client, "english:cards", now, 3) == [(2, 25), (3, 0)]
+
+
+@pytest.mark.parametrize("catalog_number,provider_number,expected", [
+    ("25", "25/100", True),
+    ("025", "025/198", True),
+    ("R/RGB", "R/RGB", True),
+    ("227/S-P", "227/S-P", True),
+    ("SWSH241", "SWSH241", True),
+    ("26", "25/100", False),
+    ("B/RGB", "R/RGB", False),
+    ("", "", False),
+])
+def test_card_number_matches_short_or_printed_forms(catalog_number, provider_number, expected):
+    from app.services.ppt_ingestion import number_matches
+    assert number_matches(catalog_number, provider_number) is expected
+
+
+def test_printed_number_variants_map_to_their_own_cards(db, payload):
+    db.add_all([Set(id="celebration", name="ME: 30th Celebration"),
+                Card(id="mew-r", name="Mew - R/RGB", number="R/RGB", set_id="celebration"),
+                Card(id="mew-b", name="Mew - B/RGB", number="B/RGB", set_id="celebration")])
+    db.flush()
+    for tcg_id, color in (("717607", "R"), ("717609", "B")):
+        product = map_product(db, dict(payload, tcgPlayerId=tcg_id, setName="ME: 30th Celebration",
+                                       name=f"Mew - {color}/RGB", cardNumber=f"{color}/RGB"), "english", "cards")
+        assert (product.status, product.card_id) == ("matched", f"mew-{color.lower()}")
+
+
 def test_disposable_migration_preserves_existing_tables(tmp_path, monkeypatch):
     from alembic.config import Config
     from alembic import command

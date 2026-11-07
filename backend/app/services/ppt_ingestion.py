@@ -20,6 +20,13 @@ def norm(value):
     return " ".join(str(value or "").casefold().split())
 
 
+def number_matches(card_number, provider_number):
+    """Catalog numbers are either short ("25" for "25/100") or printed whole ("R/RGB", "227/S-P")."""
+    printed = norm(provider_number)
+    short = norm(printed.split("/")[0])
+    return bool(short) and norm(card_number) in {short, printed}
+
+
 def quote_condition(value, printing, language):
     """Remove only known provider printing/language suffixes, never guess NM."""
     label = str(value or "Unknown")
@@ -144,7 +151,8 @@ def _map_product(db, payload, language, kind, set_metadata=None):
     db.add(product)
     sets = list(db.scalars(select(Set).where(func.lower(Set.name) == norm(payload["setName"]))))
     sets = [s for s in sets if (s.series == "Pokemon Japan") == (language == "japanese")]
-    number = str(payload.get("cardNumber") or "").split("/")[0].strip()
+    printed_number = str(payload.get("cardNumber") or "")
+    number = printed_number.split("/")[0].strip()
     # Only explicit, provider-issued TCGplayer identifiers count as external IDs.
     # Legacy local IDs and filenames are not evidence of TCGplayer identity.
     identity_index = db.get(PPTCheckpoint, f"legacy-id:{language}:{provider_id}")
@@ -155,7 +163,7 @@ def _map_product(db, payload, language, kind, set_metadata=None):
     if explicit:
         card, card_set = explicit[0]
         valid = (len(explicit) == 1 and norm(card.name) == norm(payload["name"])
-                 and (kind == "sealed" and not card.rarity or kind == "cards" and number and norm(card.number) == norm(number)))
+                 and (kind == "sealed" and not card.rarity or kind == "cards" and number_matches(card.number, printed_number)))
         occupied = db.scalar(select(PPTProduct.id).where(PPTProduct.card_id == card.id, PPTProduct.status == "matched"))
         if valid and not occupied:
             product.card_id, product.status, product.match_method = card.id, "matched", "verified_tcgplayer_id"
@@ -165,7 +173,7 @@ def _map_product(db, payload, language, kind, set_metadata=None):
 
     candidates = list(db.scalars(select(Card).where(Card.set_id.in_([s.id for s in sets])))) if sets else []
     exact = [c for c in candidates if norm(c.name) == norm(payload["name"]) and
-             (kind == "sealed" and not c.number or kind == "cards" and number and norm(c.number) == norm(number))]
+             (kind == "sealed" and not c.number or kind == "cards" and number_matches(c.number, printed_number))]
     if len(exact) == 1 and db.scalar(select(PPTProduct.id).where(PPTProduct.card_id == exact[0].id, PPTProduct.status == "matched")):
         product.match_method = "multiple_provider_products"
         return product
@@ -173,7 +181,7 @@ def _map_product(db, payload, language, kind, set_metadata=None):
         product.card_id, product.status, product.match_method = exact[0].id, "matched", "language_set_name_number"
         return product
     # A same-number/name conflict must be reviewed, not duplicated as a new product.
-    conflicts = [c for c in candidates if norm(c.name) == norm(payload["name"]) or (number and norm(c.number) == norm(number))]
+    conflicts = [c for c in candidates if norm(c.name) == norm(payload["name"]) or (number and number_matches(c.number, printed_number))]
     if len(sets) > 1 or conflicts or (kind == "cards" and not number):
         product.match_method = "ambiguous_identity"
         return product

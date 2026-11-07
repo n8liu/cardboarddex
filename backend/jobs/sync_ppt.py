@@ -8,9 +8,9 @@ from sqlalchemy import func, or_, select, text
 from app.common.redis import get_durable_redis
 from app.config import get_settings
 from app.database import SessionLocal
-from app.models import Card, Set, PPTCheckpoint, PPTProduct
+from app.models import Card, CatalogPriceCandidate, Set, PPTCheckpoint, PPTProduct
 from app.providers.ppt import PPTBlocked, PPTClient, PREFIX, RELEASE
-from app.services.ppt_ingestion import ingest, map_product, index_legacy_identities
+from app.services.ppt_ingestion import ingest, map_product, index_legacy_identities, norm
 from app.services.passive_refresh import interest_scores, rank_priority, percentiles
 
 logger = logging.getLogger(__name__)
@@ -33,6 +33,32 @@ def checkpoint(db, key, default):
     return row
 
 
+def rank_discovery_sets(db, sets, segment):
+    """PPT set indices, most valuable unmapped catalog product first; PPT order breaks ties.
+
+    Unmapped cards keep only legacy prices, so the costliest stale cards are mapped first.
+    """
+    language, kind = segment.split(":")
+    number = func.coalesce(Card.number, "")
+    mapped = select(PPTProduct.id).where(PPTProduct.card_id == Card.id, PPTProduct.status == "matched").exists()
+    rows = db.execute(select(func.lower(Set.name), func.max(CatalogPriceCandidate.price))
+        .join(Card, Card.set_id == Set.id).join(CatalogPriceCandidate, CatalogPriceCandidate.card_id == Card.id)
+        .where(Set.series == "Pokemon Japan" if language == "japanese" else or_(Set.series.is_(None), Set.series != "Pokemon Japan"),
+               number != "" if kind == "cards" else number == "", ~mapped)
+        .group_by(func.lower(Set.name)))
+    value = {name: price for name, price in rows if price is not None}
+    return sorted(range(len(sets)), key=lambda i: (-value.get(norm(sets[i].get("name")), 0), i))
+
+
+def discovery_order(db, sets, segment, pos):
+    """Fix this scan's set order once; a cursor without one resumes its unfinished PPT-order sets."""
+    remaining = [i for i in rank_discovery_sets(db, sets, segment) if i >= pos["set"]]
+    if pos["offset"]:
+        remaining.remove(pos["set"])
+        remaining.insert(0, pos["set"])
+    return {**pos, "order": remaining, "set": 0}
+
+
 def discovery_step(db, client, segment, now):
     """One bounded request, checkpointed in the same transaction as discoveries."""
     if not index_legacy_identities(db):
@@ -51,14 +77,16 @@ def discovery_step(db, client, segment, now):
         return
     cursor = checkpoint(db, "discover:" + segment, {"set": 0, "offset": 0})
     pos = dict(cursor.payload)
-    if pos["set"] >= len(state["sets"]):
+    if "order" not in pos:
+        pos = discovery_order(db, state["sets"], segment, pos)
+    if pos["set"] >= len(pos["order"]):
         # Once a full scan completes, refresh the set index on the next UTC day.
         if pos.get("completed") == now.date().isoformat():
             raise PPTBlocked("discovery_complete")
         cursor.payload = {"set": 0, "offset": 0, "completed": now.date().isoformat()}
         sets_state.payload = {"offset": 0, "sets": [], "complete": False}
         return
-    metadata = state["sets"][pos["set"]]
+    metadata = state["sets"][pos["order"][pos["set"]]]
     set_id = metadata.get("tcgPlayerNumericId") or metadata.get("id")
     db.commit()
     rows = client.request("cards" if kind == "cards" else "sealed-products", lane="discovery",
