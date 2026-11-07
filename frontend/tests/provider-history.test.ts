@@ -34,15 +34,16 @@ it("fills calendar days for eBay-only history without inventing values", () => {
   expect(rows[3].rawPrice).toBeUndefined();
 });
 
-it("holds each recorded price on every later day without filling recorded data", () => {
+it("curves across gaps, holds the last price through today, and never fills recorded data", () => {
   const rows = mergeProviderHistory([], [series], "2026-10-12", "2026-10-18");
   const result = carryForward(rows, ["ppt"]);
   // The line starts at the first observation; nothing is drawn before it.
   expect(result[0]).toEqual({ date: "2026-10-14", ppt: 20, "ppt:line": 20, "ppt:source": "pokemonpricetracker" });
-  expect(result[1]).toEqual({ date: "2026-10-15", "ppt:line": 20, "ppt:carried": 20, "ppt:carriedFrom": "2026-10-14", "ppt:source": "pokemonpricetracker" });
-  // A new observation replaces the held price, which then continues through today.
+  // A gap between observations has no line value (the chart interpolates), but the tooltip still sees the held price.
+  expect(result[1]).toEqual({ date: "2026-10-15", "ppt:carried": 20, "ppt:carriedFrom": "2026-10-14", "ppt:source": "pokemonpricetracker" });
+  // After the last observation the price is held flat through today.
   expect(result.map((row) => [row.date, row["ppt:line"], row["ppt:carriedFrom"]])).toEqual([
-    ["2026-10-14", 20, undefined], ["2026-10-15", 20, "2026-10-14"], ["2026-10-16", 30, undefined],
+    ["2026-10-14", 20, undefined], ["2026-10-15", undefined, "2026-10-14"], ["2026-10-16", 30, undefined],
     ["2026-10-17", 30, "2026-10-16"], ["2026-10-18", 30, "2026-10-16"],
   ]);
   expect(result.every((row, index) => row.ppt === rows[index].ppt)).toBe(true);

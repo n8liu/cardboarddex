@@ -183,7 +183,7 @@ export function PriceHistoryChart({ data, currency, label = "eBay listings", obs
   }
 
   const activeKeys: (keyof ChartPoint)[] = ["rawPrice", "tcgPrice", "psa10Price", "psa9Price", "price", ...extraSeries.map((s) => s.key)];
-  // Each line holds its last recorded price through today; recorded data stays unfilled.
+  // Lines curve between recorded prices and hold the last one through today; recorded data stays unfilled.
   const chartData = carryForward(data, activeKeys as string[]);
 
   // Compute Y-axis domain based on currently displayed lines with 2 or more points
@@ -274,7 +274,7 @@ export function PriceHistoryChart({ data, currency, label = "eBay listings", obs
             iconType="line"
             iconSize={8}
           />
-          {extraSeries.map((s) => <Line key={s.key} dataKey={`${s.key}:line`} name={s.name} stroke={s.color} strokeWidth={2} connectNulls={true} dot={pointDot(s.key)} isAnimationActive={animate} animationDuration={LINE_DRAW_MS} animationEasing="ease-out" type="stepAfter" />)}
+          {extraSeries.map((s) => <Line key={s.key} dataKey={`${s.key}:line`} name={s.name} stroke={s.color} strokeWidth={2} connectNulls={true} dot={pointDot(s.key)} isAnimationActive={animate} animationDuration={LINE_DRAW_MS} animationEasing="ease-out" type="monotone" />)}
           {hasRaw && (
             <Area
               connectNulls={true}
@@ -286,7 +286,7 @@ export function PriceHistoryChart({ data, currency, label = "eBay listings", obs
               legendType="none"
               stroke="none"
               tooltipType="none"
-              type="stepAfter"
+              type="monotone"
             />
           )}
           {hasRaw && (
@@ -301,7 +301,7 @@ export function PriceHistoryChart({ data, currency, label = "eBay listings", obs
               name="Raw eBay"
               stroke="#10b981"
               strokeWidth={2.25}
-              type="stepAfter"
+              type="monotone"
             />
           )}
           {hasTcg && (
@@ -316,7 +316,7 @@ export function PriceHistoryChart({ data, currency, label = "eBay listings", obs
               name="PPT market"
               stroke="#8b5cf6"
               strokeWidth={2}
-              type="stepAfter"
+              type="monotone"
             />
           )}
           {hasPsa10 && (
@@ -331,7 +331,7 @@ export function PriceHistoryChart({ data, currency, label = "eBay listings", obs
               name="PSA 10 eBay"
               stroke="#f59e0b"
               strokeWidth={2}
-              type="stepAfter"
+              type="monotone"
             />
           )}
           {hasPsa9 && (
@@ -346,7 +346,7 @@ export function PriceHistoryChart({ data, currency, label = "eBay listings", obs
               name="PSA 9 eBay"
               stroke="#0284c7"
               strokeWidth={2}
-              type="stepAfter"
+              type="monotone"
             />
           )}
           {hasLegacyPrice && (
@@ -361,7 +361,7 @@ export function PriceHistoryChart({ data, currency, label = "eBay listings", obs
               name={label}
               stroke="#65a30d"
               strokeWidth={2}
-              type="stepAfter"
+              type="monotone"
             />
           )}
         </ComposedChart>

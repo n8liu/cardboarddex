@@ -31,13 +31,18 @@ export function mergeProviderHistory(legacy: ChartPoint[], series: ProviderHisto
 }
 
 /**
- * Display-only fill: `${key}:line` holds each recorded price until the next one (from the
- * key's first observation through the last row), and `:carried` marks held days for the
- * tooltip. Recorded keys are never filled.
+ * Display-only fill for `${key}:line`: recorded days carry their price; days between two
+ * observations stay empty so the chart curves across the gap; days after the key's last
+ * observation hold that price through the last row. Every held day gets `:carried` and
+ * `:carriedFrom` for the tooltip. Recorded keys are never filled.
  */
 export function carryForward(rows: ChartPoint[], keys: string[]): ChartPoint[] {
+  const lastIndex = new Map<string, number>();
+  rows.forEach((row, index) => {
+    for (const key of keys) if (typeof row[key] === "number") lastIndex.set(key, index);
+  });
   const last = new Map<string, ChartPoint>();
-  return rows.map((row) => {
+  return rows.map((row, index) => {
     const out: ChartPoint = { ...row };
     for (const key of keys) {
       if (typeof row[key] === "number") {
@@ -47,7 +52,7 @@ export function carryForward(rows: ChartPoint[], keys: string[]): ChartPoint[] {
       }
       const known = last.get(key);
       if (!known) continue;
-      out[`${key}:line`] = known[key];
+      if (index > (lastIndex.get(key) ?? -1)) out[`${key}:line`] = known[key];
       out[`${key}:carried`] = known[key];
       out[`${key}:carriedFrom`] = known.date;
       for (const meta of ["source", "condition"]) if (known[`${key}:${meta}`] !== undefined) out[`${key}:${meta}`] = known[`${key}:${meta}`];
