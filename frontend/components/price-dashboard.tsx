@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/lib/format";
 
 import { AnimatedNumber } from "@/components/ui/animated-number";
 
@@ -150,16 +151,6 @@ function buildMultiSeriesHistory(observations: PriceObservation[]): {
   };
 }
 
-function money(value: number | null | undefined, currency = "USD", compact = false): string {
-  if (value === null || value === undefined) return "—";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: compact ? 0 : 2,
-    notation: compact ? "compact" : "standard",
-  }).format(value);
-}
-
 function formatPercent(value: number | null | undefined): string | null {
   if (value === null || value === undefined) return null;
   const sign = value > 0 ? "+" : "";
@@ -212,7 +203,8 @@ function formatUpdatedDate(value: string | null): string {
       day: "numeric",
       year: "numeric",
     }).format(d);
-  } catch {
+  } catch (err) {
+    console.warn("[PriceDashboard] Date formatting failed:", err);
     return "Recent";
   }
 }
@@ -308,10 +300,7 @@ export function PriceDashboard({ pricing: originalPricing, cardMeta }: PriceDash
   // Calculates price dispersion (Coefficient of Variation CV = stdDev / mean) across active comps
   let volatilityPct: number | null = null;
   let volatilitySubtitle = "Insufficient data";
-  const volPrices =
-    rawEbayPrices.length >= 2
-      ? rawEbayPrices
-      : latest.filter(isEbayObservation).map((i) => i.price);
+  const volPrices = rawEbayPrices;
 
   if (volPrices.length >= 2) {
     const mean = volPrices.reduce((a, b) => a + b, 0) / volPrices.length;
@@ -320,7 +309,7 @@ export function PriceDashboard({ pricing: originalPricing, cardMeta }: PriceDash
     const cv = mean > 0 ? (stdDev / mean) * 100 : 0;
     volatilityPct = cv;
     const rating = cv < 15 ? "Low" : cv < 35 ? "Moderate" : "High";
-    volatilitySubtitle = `σ = ${money(stdDev, "USD", true)} · ${rating} Volatility`;
+    volatilitySubtitle = `σ = ${formatMoney(stdDev, "USD", true)} · ${rating} Volatility`;
   } else if (p30d !== null && p30d !== undefined) {
     volatilityPct = Math.abs(p30d);
     volatilitySubtitle = "30-day price momentum";
@@ -446,7 +435,7 @@ export function PriceDashboard({ pricing: originalPricing, cardMeta }: PriceDash
             )}
           </div>
           <p className="mt-2 text-2xl font-black tracking-tight text-slate-950">
-            {tcgPrimary?.price != null ? <AnimatedNumber value={tcgPrimary.price} format={(value) => money(value, tcgPrimary.currency)} /> : "—"}
+            {tcgPrimary?.price != null ? <AnimatedNumber value={tcgPrimary.price} format={(value) => formatMoney(value, tcgPrimary.currency)} /> : "—"}
           </p>
           {pptPrimary && <p className="mt-1.5">
             <PriceSourceBadge stale={pptPrimary.stale}
@@ -500,7 +489,7 @@ export function PriceDashboard({ pricing: originalPricing, cardMeta }: PriceDash
         <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Lowest Matched Listing</p>
           <p className="mt-2 text-2xl font-bold tracking-tight text-slate-950">
-            {lowestMatched != null ? <AnimatedNumber value={lowestMatched} format={money} /> : "—"}
+            {lowestMatched != null ? <AnimatedNumber value={lowestMatched} format={(value) => formatMoney(value)} /> : "—"}
           </p>
           <p className="mt-2 truncate text-xs text-slate-400" title={lowestMatchedSubtitle}>
             {lowestMatchedSubtitle}
@@ -511,7 +500,7 @@ export function PriceDashboard({ pricing: originalPricing, cardMeta }: PriceDash
         <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Avg Listing (Raw, 7d)</p>
           <p className="mt-2 text-2xl font-bold tracking-tight text-slate-950">
-            {avgListingPrice != null ? <AnimatedNumber value={avgListingPrice} format={money} /> : "—"}
+            {avgListingPrice != null ? <AnimatedNumber value={avgListingPrice} format={(value) => formatMoney(value)} /> : "—"}
           </p>
           <p className="mt-2 truncate text-xs text-slate-400" title={avgListingSubtitle}>
             {avgListingSubtitle}
@@ -522,7 +511,7 @@ export function PriceDashboard({ pricing: originalPricing, cardMeta }: PriceDash
         <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Median Listing (Raw, 7d)</p>
           <p className="mt-2 text-2xl font-bold tracking-tight text-slate-950">
-            {medianListing != null ? <AnimatedNumber value={medianListing} format={money} /> : "—"}
+            {medianListing != null ? <AnimatedNumber value={medianListing} format={(value) => formatMoney(value)} /> : "—"}
           </p>
           <p className="mt-2 truncate text-xs text-slate-400" title={medianListingSubtitle}>
             {medianListingSubtitle}
@@ -570,12 +559,12 @@ export function PriceDashboard({ pricing: originalPricing, cardMeta }: PriceDash
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Metric
           label={pricing.ppt_mapped ? "PSA 10 · 7-day median" : "PSA 10 Comps"}
-          value={money(psaTen?.price ?? null, psaTen?.currency)}
+          value={formatMoney(psaTen?.price ?? null, psaTen?.currency)}
           note={pricing.ppt_mapped ? "Provider-reported eBay / Fanatics Collect sales" : psaTen ? providerName(psaTen.provider) : "No recent exact match"}
         />
         <Metric
           label={pricing.ppt_mapped ? "PSA 9 · 7-day median" : "Graded Range"}
-          value={pricing.ppt_mapped ? money(pptPsaNine?.price ?? null, pptPsaNine?.currency) : gradedMin === null ? "—" : `${money(gradedMin)}–${money(gradedMax)}`}
+          value={pricing.ppt_mapped ? formatMoney(pptPsaNine?.price ?? null, pptPsaNine?.currency) : gradedMin === null ? "—" : `${formatMoney(gradedMin)}–${formatMoney(gradedMax)}`}
           note={pricing.ppt_mapped ? "Provider-reported eBay / Fanatics Collect sales" : `${graded.length} graded variants`}
         />
         <Metric
@@ -831,16 +820,16 @@ export function PriceDashboard({ pricing: originalPricing, cardMeta }: PriceDash
                       )}
                     </td>
                     <td className="px-5 py-3 text-xs text-zinc-600">
-                      {item.low_price !== null && item.low_price !== undefined ? money(item.low_price) : "—"}
+                      {item.low_price !== null && item.low_price !== undefined ? formatMoney(item.low_price) : "—"}
                     </td>
-                    <td className="px-5 py-3 text-xs text-zinc-600">{money(item.median_price)}</td>
-                    <td className="px-5 py-3 text-xs text-zinc-600">{money(item.buylist_price)}</td>
+                    <td className="px-5 py-3 text-xs text-zinc-600">{formatMoney(item.median_price)}</td>
+                    <td className="px-5 py-3 text-xs text-zinc-600">{formatMoney(item.buylist_price)}</td>
                     <td className="px-5 py-3 text-xs text-zinc-500">
                       {formatUpdatedDate(item.provider_updated_at ?? item.observed_at)}
                       {item.stale && <span className="block text-amber-700">Last known price</span>}
                     </td>
                     <td className="px-5 py-3 text-right font-mono text-sm font-bold text-zinc-950">
-                      {money(item.price, item.currency)}
+                      {formatMoney(item.price, item.currency)}
                     </td>
                   </tr>
                 );

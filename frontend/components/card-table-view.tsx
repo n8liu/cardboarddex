@@ -1,4 +1,5 @@
 "use client";
+import { formatRelativeTime } from "@/lib/format";
 
 import Image from "@/components/card-image";
 import { useState } from "react";
@@ -13,25 +14,6 @@ type CardTableViewProps = {
   cards: CardSummary[];
   query?: string;
 };
-
-function formatRelativeTime(dateStr: string | null | undefined): string {
-  if (!dateStr) return "Pending";
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return "Pending";
-    const diffMs = Date.now() - d.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    if (diffMins < 1) return "Just now";
-    if (diffMins < 60) return `${diffMins}m ago`;
-    const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `${diffHours}h ago`;
-    const diffDays = Math.floor(diffHours / 24);
-    if (diffDays < 30) return `${diffDays}d ago`;
-    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(d);
-  } catch {
-    return "Pending";
-  }
-}
 
 function TableRowThumbnail({ card }: { card: CardSummary }) {
   const [failed, setFailed] = useState(false);
@@ -99,7 +81,7 @@ export function CardTableView({ cards, query }: CardTableViewProps) {
               <td className="py-2.5 px-3">
                 <CardLink
                   href={`/cards/${encodeURIComponent(card.id)}`}
-                  className="flex items-center gap-2.5 focus:outline-none"
+                  className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
                 >
                   <TableRowThumbnail card={card} />
                   <div className="min-w-0">
@@ -124,7 +106,7 @@ export function CardTableView({ cards, query }: CardTableViewProps) {
                 {formatPrice(card.market_price, { showPending: true })}
               </td>
               <td className="hidden lg:table-cell py-2.5 px-3 text-right text-[11px] text-slate-400">
-                {formatRelativeTime(card.last_updated_at)}
+                {formatRelativeTime(card.last_updated_at, "Pending")}
               </td>
               <td className="py-2.5 pr-4 pl-2 text-right">
                 <CardLink

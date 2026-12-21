@@ -2,6 +2,7 @@
 import { CacheNotice, useCacheNotice } from "@/components/cache-notice";
 
 import { useSearchParams } from "next/navigation";
+import { currentUrlParams } from "@/lib/url-state";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { SectionLoadingBar } from "@/components/section-loading-bar";
@@ -38,6 +39,23 @@ type CatalogBrowserProps = {
   sets: CardSetOption[];
 };
 
+function parseCatalogParams(params: URLSearchParams) {
+  const q = params.get("q")?.trim() ?? "";
+  const s = params.get("set")?.trim() ?? "";
+  const validSorts: CardSort[] = ["price_desc", "price_asc", "number_asc", "number_desc", "name", "set"];
+  const rawSort = params.get("sort") as CardSort;
+  const sort = validSorts.includes(rawSort) ? rawSort : "price_desc";
+  const hs = params.get("hide_sealed") === "false" || params.get("sealed") === "true" ? false : true;
+  const g = (params.get("game") as GameLanguage) || "all";
+  const rawMin = params.get("min_price");
+  const parsedMin = rawMin ? parseFloat(rawMin) : undefined;
+  const minP = parsedMin !== undefined && !isNaN(parsedMin) ? parsedMin : null;
+  const rawMax = params.get("max_price");
+  const parsedMax = rawMax ? parseFloat(rawMax) : undefined;
+  const maxP = parsedMax !== undefined && !isNaN(parsedMax) ? parsedMax : null;
+  return { q, s, sort, hs, g, minP, maxP };
+}
+
 export function CatalogBrowser({
   initialCards,
   initialHideSealed = true,
@@ -51,25 +69,6 @@ export function CatalogBrowser({
 }: CatalogBrowserProps) {
   const searchParams = useSearchParams();
 
-  const getUrlParams = useCallback(() => {
-    const params = typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search)
-      : searchParams;
-    const q = params.get("q")?.trim() ?? "";
-    const s = params.get("set")?.trim() ?? "";
-    const validSorts: CardSort[] = ["price_desc", "price_asc", "number_asc", "number_desc", "name", "set"];
-    const rawSort = params.get("sort") as CardSort;
-    const sort = validSorts.includes(rawSort) ? rawSort : "price_desc";
-    const hs = params.get("hide_sealed") === "false" || params.get("sealed") === "true" ? false : true;
-    const g = (params.get("game") as GameLanguage) || "all";
-    const rawMin = params.get("min_price");
-    const parsedMin = rawMin ? parseFloat(rawMin) : undefined;
-    const minP = parsedMin !== undefined && !isNaN(parsedMin) ? parsedMin : null;
-    const rawMax = params.get("max_price");
-    const parsedMax = rawMax ? parseFloat(rawMax) : undefined;
-    const maxP = parsedMax !== undefined && !isNaN(parsedMax) ? parsedMax : null;
-    return { q, s, sort, hs, g, minP, maxP };
-  }, [initialHideSealed, initialMinPrice, initialMaxPrice, initialQuery, initialSetId, initialSortBy, searchParams]);
 
   const { formatPrice } = useCurrency();
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
@@ -176,7 +175,7 @@ export function CatalogBrowser({
   const previousRequest = useRef<{ query: string; minPrice: number | null; maxPrice: number | null; discrete: string; retry: number } | null>(null);
 
   useEffect(() => {
-    const { q, s, sort, hs, g, minP, maxP } = getUrlParams();
+    const { q, s, sort, hs, g, minP, maxP } = parseCatalogParams(currentUrlParams(searchParams));
     setQuery(q);
     setSetId(s);
     setSortBy(sort);
@@ -188,7 +187,7 @@ export function CatalogBrowser({
     isInitialized.current = true;
 
   }, [
-    getUrlParams,
+    searchParams,
     initialCards.length,
     initialHideSealed,
     initialMinPrice,
@@ -295,6 +294,7 @@ export function CatalogBrowser({
       setHasMore(nextCards.length === CARD_PAGE_SIZE);
       setError(null);
     } catch (requestError) {
+      console.error("[CatalogBrowser] Loading more cards failed:", requestError);
       if (requestVersion.current !== version) return;
       setError(requestError instanceof Error ? requestError.message : "Could not load more cards.");
     } finally {

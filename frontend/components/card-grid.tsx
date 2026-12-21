@@ -1,4 +1,5 @@
 "use client";
+import { formatRelativeTime } from "@/lib/format";
 
 import Image from "@/components/card-image";
 import { useState } from "react";
@@ -21,28 +22,9 @@ function numberLabel(card: CardSummary): string {
   return card.printed_total ? `${card.number}/${card.printed_total}` : card.number;
 }
 
-function formatRelativeTime(dateStr: string | null | undefined): string | null {
-  if (!dateStr) return null;
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return null;
-    const diffMs = Date.now() - d.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    if (diffMins < 1) return "Just now";
-    if (diffMins < 60) return `${diffMins}m ago`;
-    const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `${diffHours}h ago`;
-    const diffDays = Math.floor(diffHours / 24);
-    if (diffDays < 30) return `${diffDays}d ago`;
-    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(d);
-  } catch {
-    return null;
-  }
-}
-
 function CardThumbnail({ card }: { card: CardSummary }) {
   const [failed, setFailed] = useState(false);
-  const updatedLabel = formatRelativeTime(card.last_updated_at);
+  const updatedLabel = formatRelativeTime(card.last_updated_at, null);
   const stale = isStalePriceDate(card.last_updated_at);
 
   return (

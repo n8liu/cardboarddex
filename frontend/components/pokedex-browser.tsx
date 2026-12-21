@@ -13,6 +13,7 @@ import {
   getEvolutionFamilyIds,
   getEvolutionRelation,
   type EvolutionRelation,
+  type EvolutionRelationType,
 } from "@/lib/pokemon-evolutions";
 import type { PokedexEntry, PokemonType } from "@/types/pokemon";
 
@@ -659,6 +660,7 @@ export function PokedexBrowser() {
                 <PokemonCard
                   pokemon={p}
                   isRestored={restoredPokemonId === p.id}
+                  isMatch={directMatchIds.has(p.id)}
                   evolutionRelation={evoRelation}
                   onSelect={saveScrollState}
                 />
@@ -729,20 +731,50 @@ export function PokedexBrowser() {
   );
 }
 
+// Full class strings so Tailwind keeps them: purple pre-evolutions, orange matches, green evolutions.
+// The soft ring lives in `shadow` because the card's inline box-shadow would override a Tailwind ring.
+const RELATION_STYLES: Record<EvolutionRelationType, { label: string; card: string; shadow: string; badge: string; stage: string }> = {
+  "pre-evolution": {
+    label: "Pre-Evo",
+    card: "border-purple-300 bg-white hover:border-purple-400",
+    shadow: "0 0 0 1px rgba(216, 180, 254, 0.35), 0 2px 10px -2px rgba(168, 85, 247, 0.14)",
+    badge: "bg-purple-50 text-purple-700 border-purple-200/80",
+    stage: "text-purple-600/75",
+  },
+  direct: {
+    label: "★ Direct Match",
+    card: "border-orange-300 bg-white hover:border-orange-400",
+    shadow: "0 0 0 1px rgba(253, 186, 116, 0.35), 0 2px 10px -2px rgba(249, 115, 22, 0.14)",
+    badge: "bg-orange-50 text-orange-700 border-orange-200/80",
+    stage: "text-orange-600/75",
+  },
+  evolution: {
+    label: "Evolution",
+    card: "border-emerald-300 bg-white hover:border-emerald-400",
+    shadow: "0 0 0 1px rgba(110, 231, 183, 0.35), 0 2px 10px -2px rgba(16, 185, 129, 0.14)",
+    badge: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+    stage: "text-emerald-600/75",
+  },
+};
+
 function PokemonCard({
   pokemon,
   isRestored,
+  isMatch,
   evolutionRelation,
   onSelect,
 }: {
   pokemon: PokedexEntry;
   isRestored?: boolean;
+  isMatch?: boolean;
   evolutionRelation?: EvolutionRelation | null;
   onSelect?: (id: number) => void;
 }) {
   const primaryType = pokemon.types[0] || "normal";
   const theme = TYPE_THEMES[primaryType];
-  const isDirect = evolutionRelation?.type === "direct";
+  // Search results without evolution lines are all matches: outline them, but skip the badge.
+  const relationType = evolutionRelation?.type ?? (isMatch ? "direct" : null);
+  const relationStyle = relationType ? RELATION_STYLES[relationType] : null;
 
   return (
     <div
@@ -751,15 +783,15 @@ function PokemonCard({
       className={`card-cv group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl ${
         isRestored
           ? "border-emerald-500 bg-emerald-50/40 ring-2 ring-emerald-500/80 shadow-md"
-          : isDirect
-          ? "border-emerald-300 bg-white ring-1 ring-emerald-300/30 shadow-sm hover:border-emerald-400"
+          : relationStyle
+          ? `${relationStyle.card} shadow-sm`
           : "border-slate-200/90 bg-white hover:border-slate-300"
       }`}
       style={{
         boxShadow: isRestored
           ? "0 4px 14px -2px rgba(16, 185, 129, 0.2)"
-          : isDirect
-          ? "0 2px 10px -2px rgba(16, 185, 129, 0.12)"
+          : relationStyle
+          ? relationStyle.shadow
           : "0 2px 8px -2px rgba(0,0,0,0.05)",
         // Matches the enlarged artwork; the shared .card-cv estimate is 340px.
         containIntrinsicSize: "240px 364px",
@@ -807,24 +839,12 @@ function PokemonCard({
 
         {/* Name & Evolution Badge */}
         <div className="mt-3">
-          {evolutionRelation && (
+          {evolutionRelation && relationStyle && (
             <div className="mb-1.5 flex items-center">
-              {evolutionRelation.type === "direct" ? (
-                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100/70 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 border border-emerald-300/80 shadow-2xs">
-                  <span>★ Direct Match</span>
-                  <span className="text-emerald-700/70 font-normal">({evolutionRelation.stageName})</span>
-                </span>
-              ) : evolutionRelation.type === "pre-evolution" ? (
-                <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 border border-indigo-200/80 shadow-2xs">
-                  <span>Pre-Evo</span>
-                  <span className="text-indigo-600/75 font-normal">({evolutionRelation.stageName})</span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200/80 shadow-2xs">
-                  <span>Evolution</span>
-                  <span className="text-emerald-600/75 font-normal">({evolutionRelation.stageName})</span>
-                </span>
-              )}
+              <span className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-bold shadow-2xs ${relationStyle.badge}`}>
+                <span>{relationStyle.label}</span>
+                <span className={`font-normal ${relationStyle.stage}`}>({evolutionRelation.stageName})</span>
+              </span>
             </div>
           )}
           <Link

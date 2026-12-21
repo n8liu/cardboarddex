@@ -38,7 +38,7 @@ describe("CurrencyContext", () => {
     expect(result.current.rate).toBe(155.0);
     // 100 USD = 15,500 JPY
     expect(result.current.convertPrice(100)).toBe(15500);
-    expect(result.current.formatPrice(100)).toBe("￥15,500");
+    expect(result.current.formatPrice(100)).toBe("≈ ￥15,500");
   });
 
   it("switches to EUR and formats with € symbol", () => {
@@ -52,7 +52,7 @@ describe("CurrencyContext", () => {
     expect(result.current.symbol).toBe("€");
     expect(result.current.rate).toBe(0.92);
     expect(result.current.convertPrice(100)).toBe(92);
-    expect(result.current.formatPrice(100)).toBe("€92.00");
+    expect(result.current.formatPrice(100)).toBe("≈ €92.00");
   });
 
   it("persists currency selection in localStorage", () => {

@@ -4,8 +4,6 @@ import { Suspense } from "react";
 import { GradingProfitDashboard } from "@/components/grading-profit-dashboard";
 import type { GradingProfitResponse } from "@/types/card";
 
-export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 export const metadata: Metadata = {
   title: "Grading Profitability - Pokémon Card Arbitrage & Spreads | CardboardDex",

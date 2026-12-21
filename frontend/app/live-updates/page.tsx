@@ -7,8 +7,6 @@ export const metadata: Metadata = {
   description: "Streaming real-time feed of Pokémon card market updates, matched eBay asking listings, graded aggregates, and PPT market updates.",
 };
 
-export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 export default function LiveUpdatesPage() {
   const initialData: LiveFeedResponse = {

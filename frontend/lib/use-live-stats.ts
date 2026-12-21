@@ -13,6 +13,7 @@ export function useLiveStats() {
   const active = useRef<AbortController | null>(null);
   const lastAttempt = useRef<number | null>(null);
   const mounted = useRef(false);
+  const lastNow = useRef(0);
 
   const refresh = useCallback(async () => {
     if (document.hidden || active.current) return;
@@ -41,7 +42,11 @@ export function useLiveStats() {
   useEffect(() => {
     mounted.current = true;
     const tick = () => {
-      setNow(Date.now());
+      // Scheduling runs every second; the staleness clock only needs 15 s resolution.
+      if (Date.now() - lastNow.current >= 15_000) {
+        lastNow.current = Date.now();
+        setNow(lastNow.current);
+      }
       if (lastAttempt.current === null || Date.now() - lastAttempt.current >= 60_000) void refresh();
     };
     const visibility = () => {

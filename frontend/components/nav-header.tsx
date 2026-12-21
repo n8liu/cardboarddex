@@ -4,9 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { openCommandPalette } from "@/components/command-palette";
+import { openCommandPalette } from "@/lib/command-palette-events";
 import { useBinder } from "@/context/binder-context";
-import { SUPPORTED_CURRENCIES, useCurrency } from "@/context/currency-context";
+import { EXCHANGE_RATES_AS_OF, SUPPORTED_CURRENCIES, useCurrency } from "@/context/currency-context";
 import { usePaletteShortcutLabel } from "@/lib/shortcut";
 
 export function NavHeader() {
@@ -168,7 +168,9 @@ export function NavHeader() {
       sessionStorage.removeItem("cardboarddex_pokedex_in_profile");
       sessionStorage.removeItem("cardboarddex_pokedex_return_from_profile");
       sessionStorage.setItem("cardboarddex_pokedex_nav_reset", "true");
-    } catch {}
+    } catch (err) {
+      console.warn("[NavHeader] Resetting Pokédex session state failed:", err);
+    }
     if (linkHref === "/pokedex") {
       if (typeof window !== "undefined") {
         window.scrollTo({ top: 0, behavior: pathname === "/pokedex" ? "smooth" : "instant" });
@@ -265,6 +267,7 @@ export function NavHeader() {
             <span className="sr-only">Select display currency</span>
             <select
               aria-label="Display currency"
+              title={currency === "USD" ? undefined : `Approximate conversion at fixed rates from ${EXCHANGE_RATES_AS_OF}`}
               value={currency}
               onChange={(e) => setCurrency(e.target.value as any)}
               className="cursor-pointer appearance-none bg-transparent pl-1.5 pr-5 py-1 font-mono text-xs font-bold text-slate-800 outline-none hover:text-slate-950 focus:ring-1 focus:ring-emerald-500 rounded"
@@ -275,6 +278,7 @@ export function NavHeader() {
                 </option>
               ))}
             </select>
+            {currency !== "USD" && <span className="sr-only">Converted prices are approximate</span>}
             <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400">
               ▼
             </span>

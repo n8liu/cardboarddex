@@ -119,7 +119,9 @@ export function PokemonCycleHeader({
           onClick={() => {
             try {
               sessionStorage.setItem("cardboarddex_pokedex_return_from_profile", "true");
-            } catch {}
+            } catch (err) {
+              console.warn("[PokemonCycleNav] Session storage update failed:", err);
+            }
           }}
           className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         >

@@ -1,4 +1,5 @@
 "use client";
+import { formatRelativeTime } from "@/lib/format";
 
 import { useLiveStats } from "@/lib/use-live-stats";
 
@@ -8,6 +9,9 @@ import { SectionLoadingBar } from "@/components/section-loading-bar";
 import Image from "@/components/card-image";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+import { useCurrency } from "@/context/currency-context";
+import { currentUrlParams, usePopStateSync } from "@/lib/url-state";
 
 import { cardImageUrl, getLiveFeed } from "@/lib/api";
 import { BackToTop } from "@/components/ui/back-to-top";
@@ -26,32 +30,6 @@ import { CardLink } from "@/components/card-link";
 type LiveUpdatesDashboardProps = {
   initialData: LiveFeedResponse;
 };
-
-function formatMoney(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(value);
-}
-
-function formatRelativeTime(dateStr: string): string {
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return "Recently updated";
-    const diffMs = Date.now() - d.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    if (diffMins < 1) return "Just now";
-    if (diffMins < 60) return `${diffMins}m ago`;
-    const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `${diffHours}h ago`;
-    const diffDays = Math.floor(diffHours / 24);
-    if (diffDays < 30) return `${diffDays}d ago`;
-    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(d);
-  } catch {
-    return "Recently updated";
-  }
-}
 
 function GradeBadge({ item }: { item: LiveUpdateItem }) {
   if (item.grading_company && item.grade) {
@@ -93,8 +71,38 @@ function GradeBadge({ item }: { item: LiveUpdateItem }) {
 }
 
 const FRESH_ROW_MS = 1500;
+// Background polls prepend rows; cap growth so long sessions stay bounded.
+const LIVE_ITEMS_CAP = 240;
+
+function parseLiveParams(params: URLSearchParams) {
+  const p = (params.get("provider") as LiveUpdateProviderFilter) || "all";
+  const validProviders: LiveUpdateProviderFilter[] = ["all", "ebay", "tcgapi", "pokemonpricetracker"];
+  const provider = validProviders.includes(p) ? p : "all";
+
+  const gf = (params.get("grade") as LiveUpdateGradeFilter) || "all";
+  const validGrades: LiveUpdateGradeFilter[] = ["all", "psa10", "psa9", "graded", "raw"];
+  const gradeFilter = validGrades.includes(gf) ? gf : "all";
+
+  const vm = params.get("view");
+  const viewMode: "side-by-side" | "stacked" = vm === "stacked" ? "stacked" : "side-by-side";
+
+  const q = params.get("q")?.trim() ?? "";
+  return { provider, gradeFilter, viewMode, q };
+}
+
+function RefreshCountdown({ until }: { until: number | null }) {
+  const [, force] = useState(0);
+  useEffect(() => {
+    if (until === null) return;
+    const id = window.setInterval(() => force((n) => n + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [until]);
+  if (until === null) return null;
+  return <>{Math.max(0, Math.ceil((until - Date.now()) / 1000))}s</>;
+}
 
 function LiveUpdateRow({ item, grid = false, fresh = false }: { item: LiveUpdateItem; grid?: boolean; fresh?: boolean }) {
+  const { formatPrice } = useCurrency();
   const [imageFailed, setImageFailed] = useState(false);
   const isEbay = item.provider.toLowerCase().includes("ebay");
 
@@ -154,7 +162,7 @@ function LiveUpdateRow({ item, grid = false, fresh = false }: { item: LiveUpdate
       <div className={`flex shrink-0 gap-3 border-t border-slate-100 pt-2 ${grid ? "flex-col" : "items-center justify-between sm:flex-col sm:items-end sm:border-t-0 sm:pt-0"}`}>
         <div className={grid ? "text-left" : "text-left sm:text-right"}>
           <div className="text-base font-black tracking-tight text-slate-950">
-            {formatMoney(item.price)}
+            {formatPrice(item.price)}
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-medium text-slate-400">
             <span
@@ -165,7 +173,7 @@ function LiveUpdateRow({ item, grid = false, fresh = false }: { item: LiveUpdate
             <span>{isEbay ? "eBay matched asking listing" : item.provider === "pokemonpricetracker" ? (item.update_type === "graded_aggregate" ? "PPT graded aggregate · 7-day median" : "PPT market update") : "Legacy market record"}</span>
             {item.provider === "pokemonpricetracker" && item.price_date && <span className="text-[10px] text-slate-500">Price date {item.price_date.slice(0, 10)}</span>}
             <span>•</span>
-            <span>{formatRelativeTime(item.observed_at)}</span>
+            <span>{formatRelativeTime(item.observed_at, "Recently updated")}</span>
           </div>
         </div>
 
@@ -198,26 +206,8 @@ export function LiveUpdatesDashboard({ initialData }: LiveUpdatesDashboardProps)
   const searchParams = useSearchParams();
   const { stats, loading: statsLoading, error: statsError, stale: statsStale, paused: statsPaused, retry: retryStats } = useLiveStats();
 
-  const getUrlParams = useCallback(() => {
-    const params = typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search)
-      : searchParams;
-    const p = (params.get("provider") as LiveUpdateProviderFilter) || "all";
-    const validProviders: LiveUpdateProviderFilter[] = ["all", "ebay", "tcgapi", "pokemonpricetracker"];
-    const provider = validProviders.includes(p) ? p : "all";
 
-    const gf = (params.get("grade") as LiveUpdateGradeFilter) || "all";
-    const validGrades: LiveUpdateGradeFilter[] = ["all", "psa10", "psa9", "graded", "raw"];
-    const gradeFilter = validGrades.includes(gf) ? gf : "all";
-
-    const vm = params.get("view");
-    const viewMode: "side-by-side" | "stacked" = vm === "stacked" ? "stacked" : "side-by-side";
-
-    const q = params.get("q")?.trim() ?? "";
-    return { provider, gradeFilter, viewMode, q };
-  }, [searchParams]);
-
-  const initialParams = getUrlParams();
+  const [initialParams] = useState(() => parseLiveParams(currentUrlParams(searchParams)));
   const [error, setError] = useState<string | null>(null);
   const requestVersion = useRef(0);
   const [data, setData] = useState<LiveFeedResponse>(initialData);
@@ -229,7 +219,7 @@ export function LiveUpdatesDashboard({ initialData }: LiveUpdatesDashboardProps)
   const [autoRefreshInterval, setAutoRefreshInterval] = useState<number | null>(15);
   const [isLoading, setIsLoading] = useState(initialData.items.length === 0);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [secondsUntilRefresh, setSecondsUntilRefresh] = useState<number>(15);
+  const [nextRefreshAt, setNextRefreshAt] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<"side-by-side" | "stacked">(initialParams.viewMode);
   const isFirstMount = useRef(true);
   // Rows a background poll prepended; they get a one-off tint (see .animate-fresh-row).
@@ -243,17 +233,13 @@ export function LiveUpdatesDashboard({ initialData }: LiveUpdatesDashboardProps)
   }, [freshIds]);
 
   // Sync browser back/forward buttons
-  useEffect(() => {
-    const handlePopState = () => {
-      const params = getUrlParams();
-      setProvider(params.provider);
-      setGradeFilter(params.gradeFilter);
-      setViewMode(params.viewMode);
-      setSearchQuery(params.q);
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, [getUrlParams]);
+  usePopStateSync((urlParams) => {
+    const params = parseLiveParams(urlParams);
+    setProvider(params.provider);
+    setGradeFilter(params.gradeFilter);
+    setViewMode(params.viewMode);
+    setSearchQuery(params.q);
+  });
 
   // Keep URL in sync with active filters
   useEffect(() => {
@@ -374,7 +360,7 @@ export function LiveUpdatesDashboard({ initialData }: LiveUpdatesDashboardProps)
     if (!autoRefreshInterval) return;
     let remaining = autoRefreshInterval;
     let disposed = false;
-    setSecondsUntilRefresh(remaining);
+    setNextRefreshAt(Date.now() + remaining * 1000);
     const refresh = async () => {
       if (disposed || document.hidden || activeRequests.current > 0) return;
       const controller = new AbortController();
@@ -391,7 +377,8 @@ export function LiveUpdatesDashboard({ initialData }: LiveUpdatesDashboardProps)
         if (added.length > 0) setFreshIds(new Set(added));
         setItems((existing) => {
           const ids = new Set(existing.map((item) => item.id));
-          return [...res.items.filter((item) => !ids.has(item.id)), ...existing];
+          const fresh = res.items.filter((item) => !ids.has(item.id));
+          return [...fresh, ...existing].slice(0, Math.max(LIVE_ITEMS_CAP, existing.length));
         });
         // A first-page poll must not overwrite the pagination state of loaded later pages.
         setData((previous) => previous.page === 1 ? res : previous);
@@ -404,13 +391,16 @@ export function LiveUpdatesDashboard({ initialData }: LiveUpdatesDashboardProps)
     };
     const visibility = () => {
       if (document.hidden) pollController.current?.abort();
-      else { remaining = autoRefreshInterval; setSecondsUntilRefresh(remaining); void refresh(); }
+      else { remaining = autoRefreshInterval; setNextRefreshAt(Date.now() + remaining * 1000); void refresh(); }
     };
     const interval = setInterval(() => {
       if (document.hidden) return;
       remaining--;
-      if (remaining <= 0) { remaining = autoRefreshInterval; void refresh(); }
-      setSecondsUntilRefresh(remaining);
+      if (remaining <= 0) {
+        remaining = autoRefreshInterval;
+        setNextRefreshAt(Date.now() + remaining * 1000);
+        void refresh();
+      }
     }, 1000);
     timerRef.current = interval;
     document.addEventListener("visibilitychange", visibility);
@@ -419,6 +409,7 @@ export function LiveUpdatesDashboard({ initialData }: LiveUpdatesDashboardProps)
       clearInterval(interval);
       document.removeEventListener("visibilitychange", visibility);
       pollController.current?.abort();
+      setNextRefreshAt(null);
     };
   }, [autoRefreshInterval, provider, gradeFilter, searchQuery]);
 
@@ -578,7 +569,7 @@ export function LiveUpdatesDashboard({ initialData }: LiveUpdatesDashboardProps)
                 />
               </span>
               <span className="text-[11px] font-medium">
-                {autoRefreshInterval ? `Auto-refresh: ${secondsUntilRefresh}s` : "Auto-refresh: Paused"}
+                {autoRefreshInterval ? <>Auto-refresh: <RefreshCountdown until={nextRefreshAt} /></> : "Auto-refresh: Paused"}
               </span>
               <button
                 type="button"

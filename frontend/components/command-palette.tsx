@@ -7,13 +7,17 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useBinder } from "@/context/binder-context";
 import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from "@/context/currency-context";
 import { cardImageUrl, getCardSets, searchCards } from "@/lib/api";
+import { OPEN_COMMAND_PALETTE_EVENT } from "@/lib/command-palette-events";
 import { POKEDEX_DATA } from "@/lib/pokedex-data";
 import { shimmerBlurDataUrl } from "@/lib/shimmer";
 import type { CardSetOption, CardSummary } from "@/types/card";
 
-export function openCommandPalette() {
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("open-command-palette"));
+function safeDecode(value: string): string | null {
+  try {
+    return decodeURIComponent(value);
+  } catch (err) {
+    console.warn("[CommandPalette] Ignoring malformed card path:", err);
+    return null;
   }
 }
 
@@ -56,10 +60,10 @@ export function CommandPalette() {
     const handleOpenEvent = () => setIsOpen(true);
 
     window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("open-command-palette", handleOpenEvent);
+    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, handleOpenEvent);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("open-command-palette", handleOpenEvent);
+      window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, handleOpenEvent);
     };
   }, []);
 
@@ -100,16 +104,20 @@ export function CommandPalette() {
     }
 
     let isCancelled = false;
+    const controller = new AbortController();
     setIsSearchingCards(true);
 
     const timer = setTimeout(async () => {
       try {
-        const cards = await searchCards(query, { limit: 5 });
+        const cards = await searchCards(query, { limit: 5, abortSignal: controller.signal });
         if (!isCancelled) {
           setCardResults(cards);
         }
-      } catch {
-        if (!isCancelled) setCardResults([]);
+      } catch (err) {
+        if (!isCancelled) {
+          console.warn("[CommandPalette] Card search failed:", err);
+          setCardResults([]);
+        }
       } finally {
         if (!isCancelled) setIsSearchingCards(false);
       }
@@ -118,6 +126,7 @@ export function CommandPalette() {
     return () => {
       isCancelled = true;
       clearTimeout(timer);
+      controller.abort();
     };
   }, [search]);
 
@@ -162,7 +171,7 @@ export function CommandPalette() {
     });
 
     // 2. Binder actions
-    const currentCardId = pathname?.startsWith("/cards/") ? decodeURIComponent(pathname.slice("/cards/".length).split("/")[0]) : null;
+    const currentCardId = pathname?.startsWith("/cards/") ? safeDecode(pathname.slice("/cards/".length).split("/")[0]) : null;
     const binderActions: PaletteActionItem[] = [{
       id: "binder-open", category: "Binder", title: "Open my binder", subtitle: "Your collection and its value", badge: "Page",
       onSelect: () => closeAndNavigate("/binder"),

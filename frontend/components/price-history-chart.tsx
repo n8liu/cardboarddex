@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/lib/format";
 
 import { useEffect, useState } from "react";
 import {
@@ -46,15 +47,6 @@ type PriceHistoryChartProps = {
 };
 
 const LINE_DRAW_MS = 700;
-
-function money(value: number, currency: string, compact = false): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: compact ? 0 : 2,
-    notation: compact ? "compact" : "standard",
-  }).format(value);
-}
 
 function shortDate(value: unknown): string {
   return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
@@ -143,7 +135,7 @@ function MultiLineTooltip({
 }
 
 export function PriceHistoryChart({ data, currency, label = "eBay listings", obsCounts, extraSeries = [], formatValue }: PriceHistoryChartProps) {
-  const format: ValueFormatter = formatValue ?? ((value, compact) => money(value, currency, compact));
+  const format: ValueFormatter = formatValue ?? ((value, compact) => formatMoney(value, currency, compact));
   // Lines draw in once on mount ("auto" honours prefers-reduced-motion); range and series
   // toggles afterwards update in place instead of replaying the draw.
   const [animate, setAnimate] = useState<"auto" | false>("auto");

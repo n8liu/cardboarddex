@@ -6,7 +6,7 @@ import type { HomeOverview } from "@/types/home";
 
 vi.mock("@/components/card-image", () => ({ default: () => null }));
 vi.mock("@/components/search-autocomplete", () => ({ SearchAutocomplete: () => <input aria-label="Search cards" /> }));
-vi.mock("@/components/command-palette", () => ({ openCommandPalette: vi.fn() }));
+vi.mock("@/lib/command-palette-events", () => ({ openCommandPalette: vi.fn() }));
 vi.mock("@/lib/api", () => ({ getHomeOverview: vi.fn(), getHomeStats: vi.fn(), getTrendingDashboard: vi.fn(), cardImageUrl: (s: string) => s }));
 const overview: HomeOverview = {
   calculated_at: "2026-10-12T00:00:00Z", catalog_updated_at: "2026-10-10T00:00:00Z", latest_observation_at: "2026-10-09T00:00:00Z",

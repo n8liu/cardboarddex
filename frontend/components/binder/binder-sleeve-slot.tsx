@@ -66,7 +66,9 @@ export function BinderSleeveSlot({
           onMove(source.pageIndex, source.slotIndex, pageIndex, slotIndex);
         }
       }
-    } catch {}
+    } catch (err) {
+      console.warn("[BinderSleeveSlot] Drag data failed:", err);
+    }
   };
 
   // --- EMPTY SLOT ---

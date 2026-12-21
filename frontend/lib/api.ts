@@ -109,6 +109,12 @@ export function buildQueryString(
   return str ? `?${str}` : "";
 }
 
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 export type CacheMetadata = {
   status: string;
   generatedAt: number | null;
@@ -206,7 +212,7 @@ async function request<T>(path: string, options: RequestInit = {}, policy: Cache
         ...(!isClient && browserTtl(path) ? { cache: "no-store" as const, next: undefined } : {}),
         signal: controller.signal,
       });
-      if (!response.ok) throw new Error(`CardboardDex API ${path} returned ${response.status}`);
+      if (!response.ok) throw new ApiError(`CardboardDex API ${path} returned ${response.status}`, response.status);
       const data = await response.json();
       const parseDate = (name: string) => {
         const value = response.headers.get(name);
@@ -260,7 +266,7 @@ export function searchCards(query: string, options: SearchCardOptions = {}): Pro
     hide_sealed: options.hideSealed === false ? "false" : "true",
     set_id: options.setId,
     sealed_only: options.sealedOnly ? "true" : undefined,
-    game: options.game && options.game !== "all" ? options.game : undefined,
+    game: options.game,
     min_price: options.minPrice != null && options.minPrice > 0 ? options.minPrice : undefined,
     max_price: options.maxPrice != null ? options.maxPrice : undefined,
   });
@@ -287,7 +293,7 @@ export function getSetStats(
     q: options.q,
     hide_sealed: options.hideSealed === false ? "false" : "true",
     sealed_only: options.sealedOnly ? "true" : undefined,
-    game: options.game && options.game !== "all" ? options.game : undefined,
+    game: options.game,
     min_price: options.minPrice != null && options.minPrice > 0 ? options.minPrice : undefined,
     max_price: options.maxPrice != null ? options.maxPrice : undefined,
   });
@@ -314,7 +320,7 @@ export function getPokemonCards(
     offset: options.offset ?? 0,
     sort_by: options.sortBy ?? "price_desc",
     set_id: options.setId,
-    game: options.game && options.game !== "all" ? options.game : undefined,
+    game: options.game,
     ref: options.ref,
   });
   return request<PokemonCardsResponse>(
@@ -361,7 +367,7 @@ export async function getCard(
     // still revalidate via max-age=0), and Next keeps no data cache of its own here.
     return await request<CardDetail>(`/cards/${encodeURIComponent(cardId)}${qs}`);
   } catch (err: unknown) {
-    if (err instanceof Error && err.message.includes("404")) {
+    if (err instanceof ApiError && err.status === 404) {
       return null;
     }
     throw err;
@@ -372,7 +378,7 @@ export async function getCardPricing(cardId: string): Promise<CardPricing | null
   try {
     return await request<CardPricing>(`/cards/${encodeURIComponent(cardId)}/prices?days=365`);
   } catch (err: unknown) {
-    if (err instanceof Error && err.message.includes("404")) {
+    if (err instanceof ApiError && err.status === 404) {
       return null;
     }
     throw err;
@@ -483,8 +489,10 @@ export function trackUserAction(data: TrackActionPayload): void {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       keepalive: true,
-    }).catch(() => {});
-  } catch {}
+    }).catch((err) => console.warn("[analytics] track-action failed:", err));
+  } catch (err) {
+    console.warn("[analytics] track-action failed:", err);
+  }
 }
 
 export function getLiveUpdates(options: CacheOptions & {
@@ -535,7 +543,8 @@ export function getLiveStats(options: CacheOptions = {}): Promise<LiveStatsRespo
 
 export async function getPortfolioValuation(
   cardIds: string[],
-  days: number = 365
+  days: number = 365,
+  options: CacheOptions = {}
 ): Promise<PortfolioValuationResponse> {
   if (!cardIds || cardIds.length === 0) {
     return {
@@ -559,7 +568,7 @@ export async function getPortfolioValuation(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ card_ids: cardIds, days }),
     cache: "no-store",
-  });
+  }, options);
 }
 
 export function cardImageUrl(path: string): string {

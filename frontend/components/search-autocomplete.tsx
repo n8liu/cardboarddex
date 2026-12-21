@@ -59,19 +59,25 @@ export function SearchAutocomplete({ fullWidth = false }: { fullWidth?: boolean 
     }
 
     setIsLoadingCards(true);
+    const controller = new AbortController();
     const timer = setTimeout(() => {
-      searchCards(cleanQuery, { limit: 5, hideSealed: false })
+      searchCards(cleanQuery, { limit: 5, hideSealed: false, abortSignal: controller.signal })
         .then((cards) => {
+          if (controller.signal.aborted) return;
           setCardsResults(cards);
           setIsLoadingCards(false);
         })
         .catch((err) => {
+          if (controller.signal.aborted) return;
           console.error("Failed to search cards for autocomplete:", err);
           setIsLoadingCards(false);
         });
     }, 180);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [query]);
 
   // 3. Close dropdown when clicking outside

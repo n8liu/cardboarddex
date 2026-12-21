@@ -4,6 +4,7 @@ import { CacheNotice, useCacheNotice } from "@/components/cache-notice";
 import { SectionLoadingBar } from "@/components/section-loading-bar";
 import Image from "@/components/card-image";
 import { useSearchParams } from "next/navigation";
+import { currentUrlParams, usePopStateSync } from "@/lib/url-state";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { cardImageUrl, getGradingProfit } from "@/lib/api";
@@ -27,33 +28,31 @@ type GradingProfitDashboardProps = {
   initialData: GradingProfitResponse;
 };
 
+function parseGradingParams(params: URLSearchParams, defaultSort: string | undefined, defaultFee: number | undefined) {
+  const pf = (params.get("preset") as PresetFilter) || "all";
+  const validPresets: PresetFilter[] = ["all", "safe", "high_profit", "high_roi", "budget", "high_spread"];
+  const presetFilter = validPresets.includes(pf) ? pf : "all";
+
+  const sb = (params.get("sort") as GradingSortOption) || (defaultSort as GradingSortOption) || "psa10_profit_desc";
+  const validSorts: GradingSortOption[] = ["psa10_profit_desc", "psa10_roi_desc", "psa9_profit_desc", "psa9_roi_desc", "ev_desc", "spread_desc", "raw_price_asc", "raw_price_desc"];
+  const sortBy = validSorts.includes(sb) ? sb : "psa10_profit_desc";
+
+  const tg = (params.get("grade") as "all" | "psa10" | "psa9") || "all";
+  const validGrades = ["all", "psa10", "psa9"];
+  const targetGrade = validGrades.includes(tg) ? tg : "all";
+
+  const feeRaw = params.get("fee");
+  const gradingFee = feeRaw && !isNaN(Number(feeRaw)) ? Number(feeRaw) : (defaultFee || 24.99);
+
+  const q = params.get("q")?.trim() ?? "";
+  return { presetFilter, sortBy, targetGrade, gradingFee, q };
+}
+
 export function GradingProfitDashboard({ initialData }: GradingProfitDashboardProps) {
   const searchParams = useSearchParams();
 
-  const getUrlParams = useCallback(() => {
-    const params = typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search)
-      : searchParams;
-    const pf = (params.get("preset") as PresetFilter) || "all";
-    const validPresets: PresetFilter[] = ["all", "safe", "high_profit", "high_roi", "budget", "high_spread"];
-    const presetFilter = validPresets.includes(pf) ? pf : "all";
 
-    const sb = (params.get("sort") as GradingSortOption) || (initialData.sort_by as GradingSortOption) || "psa10_profit_desc";
-    const validSorts: GradingSortOption[] = ["psa10_profit_desc", "psa10_roi_desc", "psa9_profit_desc", "psa9_roi_desc", "ev_desc", "spread_desc", "raw_price_asc", "raw_price_desc"];
-    const sortBy = validSorts.includes(sb) ? sb : "psa10_profit_desc";
-
-    const tg = (params.get("grade") as "all" | "psa10" | "psa9") || "all";
-    const validGrades = ["all", "psa10", "psa9"];
-    const targetGrade = validGrades.includes(tg) ? tg : "all";
-
-    const feeRaw = params.get("fee");
-    const gradingFee = feeRaw && !isNaN(Number(feeRaw)) ? Number(feeRaw) : (initialData.grading_fee || 24.99);
-
-    const q = params.get("q")?.trim() ?? "";
-    return { presetFilter, sortBy, targetGrade, gradingFee, q };
-  }, [initialData.grading_fee, initialData.sort_by, searchParams]);
-
-  const initialParams = getUrlParams();
+  const [initialParams] = useState(() => parseGradingParams(currentUrlParams(searchParams), initialData.sort_by, initialData.grading_fee));
   const [error, setError] = useState<string | null>(null);
   const requestVersion = useRef(0);
   const [cacheMetadata, setCacheMetadata] = useCacheNotice();
@@ -76,19 +75,15 @@ export function GradingProfitDashboard({ initialData }: GradingProfitDashboardPr
   const isFirstMount = useRef(true);
 
   // Sync browser back/forward buttons
-  useEffect(() => {
-    const handlePopState = () => {
-      const params = getUrlParams();
-      setPresetFilter(params.presetFilter);
-      setSortBy(params.sortBy);
-      setTargetGrade(params.targetGrade);
-      setGradingFee(params.gradingFee);
-      setSearchQuery(params.q);
-      setDebouncedQuery(params.q);
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, [getUrlParams]);
+  usePopStateSync((urlParams) => {
+    const params = parseGradingParams(urlParams, initialData.sort_by, initialData.grading_fee);
+    setPresetFilter(params.presetFilter);
+    setSortBy(params.sortBy);
+    setTargetGrade(params.targetGrade);
+    setGradingFee(params.gradingFee);
+    setSearchQuery(params.q);
+    setDebouncedQuery(params.q);
+  });
 
   // Keep URL in sync with active filters
   useEffect(() => {
@@ -607,7 +602,7 @@ export function GradingProfitDashboard({ initialData }: GradingProfitDashboardPr
                         </div>
                         <div className="mt-1 flex items-center justify-between text-[11px]">
                           <span className="font-semibold text-emerald-700">
-                            {item.psa10_profit >= 0 ? "+" : ""}${item.psa10_profit.toFixed(2)} Net
+                            {item.psa10_profit >= 0 ? "+" : "−"}${Math.abs(item.psa10_profit).toFixed(2)} Net
                           </span>
                           {typeof item.psa10_roi === "number" && (
                             <span className="rounded-md bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
@@ -635,7 +630,7 @@ export function GradingProfitDashboard({ initialData }: GradingProfitDashboardPr
                               item.psa9_profit >= 0 ? "text-emerald-700" : "text-rose-600"
                             }`}
                           >
-                            {item.psa9_profit >= 0 ? "+" : ""}${item.psa9_profit.toFixed(2)} Net
+                            {item.psa9_profit >= 0 ? "+" : "−"}${Math.abs(item.psa9_profit).toFixed(2)} Net
                           </span>
                           {typeof item.psa9_roi === "number" && (
                             <span

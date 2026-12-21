@@ -1,10 +1,9 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { StoredBinder, StoredBinderPage } from "@/types/binder";
 
 const BINDER_STORAGE_KEY = "cardboarddex_binder";
-const BINDER_EVENT_KEY = "cardboarddex_binder_updated";
 export const SLOTS_PER_PAGE = 9; // 3x3 standard 9-pocket collector's sleeve
 
 function createEmptyPage(index: number): StoredBinderPage {
@@ -36,10 +35,36 @@ interface BinderContextType {
   clearBinder: () => void;
   totalCardCount: number;
   allCardIds: string[];
+  slotCardIds: string[];
   quickAddCard: (cardId: string) => { pageIndex: number; slotIndex: number } | null;
   isCardInBinder: (cardId: string) => boolean;
   findCardSlot: (cardId: string) => { pageIndex: number; slotIndex: number } | null;
   isHydrated: boolean;
+}
+
+function sanitizeBinder(raw: unknown): StoredBinder | null {
+  const parsed = raw as { name?: unknown; pages?: unknown } | null;
+  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.pages) || parsed.pages.length === 0) return null;
+  return {
+    version: 1,
+    name: typeof parsed.name === "string" && parsed.name ? parsed.name : "My Collection Binder",
+    pages: parsed.pages.map((p: any, idx: number) => {
+      const cleanSlots: Record<number, string> = {};
+      if (p && typeof p.slots === "object" && p.slots) {
+        for (const [k, v] of Object.entries(p.slots)) {
+          const sNum = parseInt(k, 10);
+          if (!isNaN(sNum) && sNum >= 0 && sNum < SLOTS_PER_PAGE && typeof v === "string" && v.trim()) {
+            cleanSlots[sNum] = v.trim();
+          }
+        }
+      }
+      return {
+        id: p?.id || `page-${idx}`,
+        name: p?.name || `Page ${idx + 1}`,
+        slots: cleanSlots,
+      };
+    }),
+  };
 }
 
 const BinderContext = createContext<BinderContextType | null>(null);
@@ -48,67 +73,17 @@ export function BinderProvider({ children }: { children: React.ReactNode }) {
   const [binder, setBinder] = useState<StoredBinder>(getDefaultBinder);
   const [activePageIndex, setActivePageIndex] = useState<number>(0);
   const [isHydrated, setIsHydrated] = useState<boolean>(false);
-
-  // Helper to persist only clean card ID mapping
-  const persist = useCallback((nextBinder: StoredBinder) => {
-    // Sanitize: ensure only card IDs and valid slot numbers are kept
-    const sanitized: StoredBinder = {
-      version: 1,
-      name: nextBinder.name || "My Collection Binder",
-      pages: nextBinder.pages.map((p, idx) => {
-        const cleanSlots: Record<number, string> = {};
-        for (const [sKey, cid] of Object.entries(p.slots)) {
-          const sNum = parseInt(sKey, 10);
-          if (!isNaN(sNum) && sNum >= 0 && sNum < SLOTS_PER_PAGE && typeof cid === "string" && cid.trim()) {
-            cleanSlots[sNum] = cid.trim();
-          }
-        }
-        return {
-          id: p.id || `page-${idx}`,
-          name: p.name || `Page ${idx + 1}`,
-          slots: cleanSlots,
-        };
-      }),
-    };
-
-    setBinder(sanitized);
-    try {
-      localStorage.setItem(BINDER_STORAGE_KEY, JSON.stringify(sanitized));
-      window.dispatchEvent(new Event(BINDER_EVENT_KEY));
-    } catch (err) {
-      console.error("[BinderContext] Failed persisting to localStorage:", err);
-    }
-  }, []);
+  const lastWritten = useRef<string | null>(null);
 
   // Hydrate from localStorage on mount
   useEffect(() => {
     try {
       const stored = localStorage.getItem(BINDER_STORAGE_KEY);
       if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && Array.isArray(parsed.pages) && parsed.pages.length > 0) {
-          // Normalize slots to ensure strictly card IDs only
-          const normalized: StoredBinder = {
-            version: 1,
-            name: typeof parsed.name === "string" ? parsed.name : "My Collection Binder",
-            pages: parsed.pages.map((p: any, idx: number) => {
-              const cleanSlots: Record<number, string> = {};
-              if (p && typeof p.slots === "object") {
-                for (const [k, v] of Object.entries(p.slots)) {
-                  const sNum = parseInt(k, 10);
-                  if (!isNaN(sNum) && sNum >= 0 && sNum < SLOTS_PER_PAGE && typeof v === "string" && v.trim()) {
-                    cleanSlots[sNum] = v.trim();
-                  }
-                }
-              }
-              return {
-                id: p?.id || `page-${idx}`,
-                name: p?.name || `Page ${idx + 1}`,
-                slots: cleanSlots,
-              };
-            }),
-          };
-          setBinder(normalized);
+        const clean = sanitizeBinder(JSON.parse(stored));
+        if (clean) {
+          lastWritten.current = JSON.stringify(clean);
+          setBinder(clean);
         }
       }
     } catch (err) {
@@ -117,173 +92,125 @@ export function BinderProvider({ children }: { children: React.ReactNode }) {
       setIsHydrated(true);
     }
 
+    // Cross-tab sync only; this tab persists through the effect below.
     const handleSync = () => {
       try {
         const stored = localStorage.getItem(BINDER_STORAGE_KEY);
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (parsed && Array.isArray(parsed.pages)) {
-            setBinder(parsed);
-          }
-        }
-      } catch {}
+        if (!stored) return;
+        const clean = sanitizeBinder(JSON.parse(stored));
+        if (!clean) return;
+        lastWritten.current = JSON.stringify(clean);
+        setBinder(clean);
+      } catch (err) {
+        console.warn("[BinderContext] Ignoring unreadable binder sync:", err);
+      }
     };
 
     window.addEventListener("storage", handleSync);
-    window.addEventListener(BINDER_EVENT_KEY, handleSync);
-    return () => {
-      window.removeEventListener("storage", handleSync);
-      window.removeEventListener(BINDER_EVENT_KEY, handleSync);
-    };
+    return () => window.removeEventListener("storage", handleSync);
   }, []);
 
-  // Compute all unique card IDs across all pages
-  const allCardIds = useMemo(() => {
-    const ids = new Set<string>();
-    for (const page of binder.pages) {
-      for (const cid of Object.values(page.slots)) {
-        if (cid) ids.add(cid);
+  useEffect(() => {
+    if (!isHydrated) return;
+    const clean = sanitizeBinder(binder);
+    if (!clean) return;
+    const raw = JSON.stringify(clean);
+    if (raw === lastWritten.current) return;
+    lastWritten.current = raw;
+    try {
+      localStorage.setItem(BINDER_STORAGE_KEY, raw);
+    } catch (err) {
+      console.error("[BinderContext] Failed persisting to localStorage:", err);
+    }
+  }, [binder, isHydrated]);
+
+  // Every filled slot's ID (duplicates kept), sorted; identity changes only with the multiset.
+  const slotKey = useMemo(
+    () => binder.pages.flatMap((p) => Object.values(p.slots).filter(Boolean)).sort().join("\u0000"),
+    [binder]
+  );
+  const slotCardIds = useMemo(() => (slotKey ? slotKey.split("\u0000") : []), [slotKey]);
+  const allCardIds = useMemo(() => Array.from(new Set(slotCardIds)), [slotCardIds]);
+  const totalCardCount = slotCardIds.length;
+
+  const addCardToSlot = useCallback((pageIndex: number, slotIndex: number, cardId: string) => {
+    if (!cardId) return;
+    setBinder((prev) => {
+      const newPages = [...prev.pages];
+      if (pageIndex < 0 || pageIndex >= newPages.length) return prev;
+      const targetPage = { ...newPages[pageIndex], slots: { ...newPages[pageIndex].slots } };
+      targetPage.slots[slotIndex] = cardId;
+      newPages[pageIndex] = targetPage;
+      return { ...prev, pages: newPages };
+    });
+  }, []);
+
+  const removeCardFromSlot = useCallback((pageIndex: number, slotIndex: number) => {
+    setBinder((prev) => {
+      const newPages = [...prev.pages];
+      if (pageIndex < 0 || pageIndex >= newPages.length) return prev;
+      const targetPage = { ...newPages[pageIndex], slots: { ...newPages[pageIndex].slots } };
+      delete targetPage.slots[slotIndex];
+      newPages[pageIndex] = targetPage;
+      return { ...prev, pages: newPages };
+    });
+  }, []);
+
+  const moveCard = useCallback((fromPage: number, fromSlot: number, toPage: number, toSlot: number) => {
+    setBinder((prev) => {
+      const newPages = [...prev.pages];
+      if (fromPage < 0 || fromPage >= newPages.length || toPage < 0 || toPage >= newPages.length) {
+        return prev;
       }
-    }
-    return Array.from(ids);
-  }, [binder]);
 
-  // Compute total filled slots count
-  const totalCardCount = useMemo(() => {
-    let count = 0;
-    for (const page of binder.pages) {
-      count += Object.keys(page.slots).length;
-    }
-    return count;
-  }, [binder]);
+      const sourcePage = { ...newPages[fromPage], slots: { ...newPages[fromPage].slots } };
+      const destPage =
+        fromPage === toPage ? sourcePage : { ...newPages[toPage], slots: { ...newPages[toPage].slots } };
 
-  const addCardToSlot = useCallback(
-    (pageIndex: number, slotIndex: number, cardId: string) => {
-      if (!cardId) return;
-      setBinder((prev) => {
-        const newPages = [...prev.pages];
-        if (pageIndex < 0 || pageIndex >= newPages.length) return prev;
-        const targetPage = { ...newPages[pageIndex], slots: { ...newPages[pageIndex].slots } };
-        targetPage.slots[slotIndex] = cardId;
-        newPages[pageIndex] = targetPage;
-        const next = { ...prev, pages: newPages };
-        persist(next);
-        return next;
-      });
-    },
-    [persist]
-  );
+      const movingCardId = sourcePage.slots[fromSlot];
+      const existingCardId = destPage.slots[toSlot];
 
-  const removeCardFromSlot = useCallback(
-    (pageIndex: number, slotIndex: number) => {
-      setBinder((prev) => {
-        const newPages = [...prev.pages];
-        if (pageIndex < 0 || pageIndex >= newPages.length) return prev;
-        const targetPage = { ...newPages[pageIndex], slots: { ...newPages[pageIndex].slots } };
-        delete targetPage.slots[slotIndex];
-        newPages[pageIndex] = targetPage;
-        const next = { ...prev, pages: newPages };
-        persist(next);
-        return next;
-      });
-    },
-    [persist]
-  );
+      if (!movingCardId) return prev;
 
-  const moveCard = useCallback(
-    (fromPage: number, fromSlot: number, toPage: number, toSlot: number) => {
-      setBinder((prev) => {
-        const newPages = [...prev.pages];
-        if (
-          fromPage < 0 ||
-          fromPage >= newPages.length ||
-          toPage < 0 ||
-          toPage >= newPages.length
-        ) {
-          return prev;
-        }
+      // Perform swap
+      if (existingCardId) {
+        sourcePage.slots[fromSlot] = existingCardId;
+      } else {
+        delete sourcePage.slots[fromSlot];
+      }
+      destPage.slots[toSlot] = movingCardId;
 
-        const sourcePage = { ...newPages[fromPage], slots: { ...newPages[fromPage].slots } };
-        const destPage =
-          fromPage === toPage
-            ? sourcePage
-            : { ...newPages[toPage], slots: { ...newPages[toPage].slots } };
-
-        const movingCardId = sourcePage.slots[fromSlot];
-        const existingCardId = destPage.slots[toSlot];
-
-        if (!movingCardId) return prev;
-
-        // Perform swap
-        if (existingCardId) {
-          sourcePage.slots[fromSlot] = existingCardId;
-        } else {
-          delete sourcePage.slots[fromSlot];
-        }
-        destPage.slots[toSlot] = movingCardId;
-
-        newPages[fromPage] = sourcePage;
-        newPages[toPage] = destPage;
-
-        const next = { ...prev, pages: newPages };
-        persist(next);
-        return next;
-      });
-    },
-    [persist]
-  );
+      newPages[fromPage] = sourcePage;
+      newPages[toPage] = destPage;
+      return { ...prev, pages: newPages };
+    });
+  }, []);
 
   const addPage = useCallback(() => {
-    setBinder((prev) => {
-      const next = {
-        ...prev,
-        pages: [...prev.pages, createEmptyPage(prev.pages.length)],
-      };
-      persist(next);
-      setActivePageIndex(next.pages.length - 1);
-      return next;
-    });
-  }, [persist]);
+    setBinder((prev) => ({ ...prev, pages: [...prev.pages, createEmptyPage(prev.pages.length)] }));
+    setActivePageIndex(binder.pages.length);
+  }, [binder.pages.length]);
 
   const removePage = useCallback(
     (pageIndex: number) => {
       setBinder((prev) => {
-        if (prev.pages.length <= 1) {
-          // Reset to 1 empty page rather than 0
-          const next = {
-            ...prev,
-            pages: [createEmptyPage(0)],
-          };
-          persist(next);
-          setActivePageIndex(0);
-          return next;
-        }
-        const newPages = prev.pages.filter((_, idx) => idx !== pageIndex);
-        const next = { ...prev, pages: newPages };
-        persist(next);
-        setActivePageIndex((curr) => Math.min(curr, newPages.length - 1));
-        return next;
+        // Reset to 1 empty page rather than 0
+        if (prev.pages.length <= 1) return { ...prev, pages: [createEmptyPage(0)] };
+        return { ...prev, pages: prev.pages.filter((_, idx) => idx !== pageIndex) };
       });
+      setActivePageIndex((curr) => Math.min(curr, Math.max(0, binder.pages.length - 2)));
     },
-    [persist]
+    [binder.pages.length]
   );
 
-  const setBinderName = useCallback(
-    (name: string) => {
-      setBinder((prev) => {
-        const next = { ...prev, name: name.trim() || "My Collection Binder" };
-        persist(next);
-        return next;
-      });
-    },
-    [persist]
-  );
+  const setBinderName = useCallback((name: string) => {
+    setBinder((prev) => ({ ...prev, name: name.trim() || "My Collection Binder" }));
+  }, []);
 
   const clearBinder = useCallback(() => {
-    const next = getDefaultBinder();
-    persist(next);
+    setBinder(getDefaultBinder());
     setActivePageIndex(0);
-  }, [persist]);
+  }, []);
 
   const quickAddCard = useCallback(
     (cardId: string): { pageIndex: number; slotIndex: number } | null => {
@@ -348,6 +275,7 @@ export function BinderProvider({ children }: { children: React.ReactNode }) {
         clearBinder,
         totalCardCount,
         allCardIds,
+        slotCardIds,
         quickAddCard,
         isCardInBinder,
         findCardSlot,

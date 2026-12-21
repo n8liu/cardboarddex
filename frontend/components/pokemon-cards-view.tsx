@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "@/components/card-image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { currentUrlParams, usePopStateSync } from "@/lib/url-state";
 import type { CardSort, CardSummary, GameLanguage } from "@/types/card";
 import type { PokemonSetCount } from "@/types/pokemon";
 import { cardImageUrl, getPokemonCards } from "@/lib/api";
@@ -25,6 +26,17 @@ type Props = {
   availableSets: PokemonSetCount[];
 };
 
+function parsePokemonCardsParams(params: URLSearchParams) {
+  const s = params.get("set")?.trim() ?? "";
+  const sortRaw = params.get("sort") as CardSort;
+  const validSorts: CardSort[] = ["price_desc", "price_asc", "number_asc", "number_desc", "name", "set"];
+  const sort = validSorts.includes(sortRaw) ? sortRaw : "price_desc";
+  const g = (params.get("game") as GameLanguage) || "all";
+  const game: GameLanguage = ["all", "pokemon", "pokemon-japan"].includes(g) ? g : "all";
+  const q = params.get("q")?.trim() ?? "";
+  return { s, sort, game, q, hideSealed: params.get("hide_sealed") !== "false" };
+}
+
 export function PokemonCardsView({
   pokemonName,
   refParam,
@@ -34,21 +46,8 @@ export function PokemonCardsView({
   const searchParams = useSearchParams();
   const { formatPrice } = useCurrency();
 
-  const getUrlParams = useCallback(() => {
-    const params = typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search)
-      : searchParams;
-    const s = params.get("set")?.trim() ?? "";
-    const sortRaw = params.get("sort") as CardSort;
-    const validSorts: CardSort[] = ["price_desc", "price_asc", "number_asc", "number_desc", "name", "set"];
-    const sort = validSorts.includes(sortRaw) ? sortRaw : "price_desc";
-    const g = (params.get("game") as GameLanguage) || "all";
-    const game: GameLanguage = ["all", "pokemon", "pokemon-japan"].includes(g) ? g : "all";
-    const q = params.get("q")?.trim() ?? "";
-    return { s, sort, game, q, hideSealed: params.get("hide_sealed") !== "false" };
-  }, [searchParams]);
 
-  const initialParams = getUrlParams();
+  const [initialParams] = useState(() => parsePokemonCardsParams(currentUrlParams(searchParams)));
   const [cards, setCards] = useState<CardSummary[]>(initialCards);
   const [sets, setSets] = useState(availableSets);
   const [hideSealed, setHideSealed] = useState(initialParams.hideSealed);
@@ -64,18 +63,14 @@ export function PokemonCardsView({
   const [retry, setRetry] = useState(0);
 
   // Sync browser back/forward buttons
-  useEffect(() => {
-    const handlePopState = () => {
-      const params = getUrlParams();
-      setSelectedSet(params.s);
-      setSortBy(params.sort);
-      setGame(params.game);
-      setSearchFilter(params.q);
-      setHideSealed(params.hideSealed);
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, [getUrlParams]);
+  usePopStateSync((urlParams) => {
+    const params = parsePokemonCardsParams(urlParams);
+    setSelectedSet(params.s);
+    setSortBy(params.sort);
+    setGame(params.game);
+    setSearchFilter(params.q);
+    setHideSealed(params.hideSealed);
+  });
 
   // Keep local-only search and sealed visibility shareable, including browser navigation.
   useEffect(() => {

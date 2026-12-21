@@ -4,8 +4,6 @@ import { Suspense } from "react";
 import { MarketMoversDashboard } from "@/components/market-movers-dashboard";
 import type { MarketMoversResponse } from "@/types/card";
 
-export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 export const metadata: Metadata = {
   title: "Market Movers - Pokémon Card Price Gainers & Drops | CardboardDex",

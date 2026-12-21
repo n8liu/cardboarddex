@@ -1,4 +1,4 @@
-import { getCard, getCardPricing, getPortfolioValuation } from "@/lib/api";
+import { getCard, getCardPricing, getPortfolioValuation, type CacheOptions } from "@/lib/api";
 import type {
   PortfolioCardItem,
   PortfolioHistoryPoint,
@@ -7,9 +7,13 @@ import type {
 
 export async function fetchPortfolioDataWithFallback(
   cardIds: string[],
-  days: number = 365
+  days: number = 365,
+  options: CacheOptions = {}
 ): Promise<PortfolioValuationResponse> {
-  const uniqueIds = Array.from(new Set(cardIds.filter(Boolean)));
+  const ids = cardIds.filter(Boolean);
+  const copies = new Map<string, number>();
+  for (const id of ids) copies.set(id, (copies.get(id) ?? 0) + 1);
+  const uniqueIds = Array.from(copies.keys());
   if (uniqueIds.length === 0) {
     return {
       total_cards: 0,
@@ -29,11 +33,12 @@ export async function fetchPortfolioDataWithFallback(
 
   // 1. Try server batch portfolio endpoint
   try {
-    const serverResult = await getPortfolioValuation(uniqueIds, days);
+    const serverResult = await getPortfolioValuation(ids, days, options);
     if (serverResult && Array.isArray(serverResult.cards)) {
       return serverResult;
     }
   } catch (err) {
+    if (options.abortSignal?.aborted) throw err;
     console.warn(
       "[portfolio] Server batch valuation failed, falling back to client-side hydration:",
       err
@@ -108,7 +113,7 @@ export async function fetchPortfolioDataWithFallback(
 
   // Sort descending by price
   cards.sort((a, b) => (b.market_price ?? 0) - (a.market_price ?? 0));
-  const totalVal = cards.reduce((sum, c) => sum + (c.market_price ?? 0), 0);
+  const totalVal = cards.reduce((sum, c) => sum + (c.market_price ?? 0) * (copies.get(c.id) ?? 1), 0);
 
   // Generate combined historical timeline
   const allDates = new Set<string>();
@@ -127,20 +132,20 @@ export async function fetchPortfolioDataWithFallback(
       for (const ch of cardHistories) {
         const matchingPt = ch.points.find((p) => p.date === d);
         if (matchingPt) {
-          runningPrices[ch.cardId] = matchingPt.price;
+          runningPrices[ch.cardId] = matchingPt.price * (copies.get(ch.cardId) ?? 1);
         }
       }
       const dayTotal = Object.values(runningPrices).reduce((a, b) => a + b, 0);
       history.push({
         date: d,
         total_value: Math.round(dayTotal * 100) / 100,
-        card_count: Object.keys(runningPrices).length,
+        card_count: Object.keys(runningPrices).reduce((n, id) => n + (copies.get(id) ?? 1), 0),
       });
     }
   }
 
   return {
-    total_cards: cards.length,
+    total_cards: cards.reduce((n, c) => n + (copies.get(c.id) ?? 1), 0),
     total_current_value: Math.round(totalVal * 100) / 100,
     currency: "USD",
     delta_24h_amount: null,

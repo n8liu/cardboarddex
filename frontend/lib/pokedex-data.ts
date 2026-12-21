@@ -1,6 +1,6 @@
 import type { PokedexEntry } from "@/types/pokemon";
 
-export const POKEDEX_DATA: PokedexEntry[] = [
+const POKEDEX_RAW: Omit<PokedexEntry, "artwork" | "sprite">[] = [
   {
     "id": 1,
     "name": "Bulbasaur",
@@ -10,9 +10,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png"
+    "region": "Kanto"
   },
   {
     "id": 2,
@@ -23,9 +21,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/2.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/2.png"
+    "region": "Kanto"
   },
   {
     "id": 3,
@@ -36,9 +32,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/3.png"
+    "region": "Kanto"
   },
   {
     "id": 4,
@@ -48,9 +42,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/4.png"
+    "region": "Kanto"
   },
   {
     "id": 5,
@@ -60,9 +52,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/5.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/5.png"
+    "region": "Kanto"
   },
   {
     "id": 6,
@@ -73,9 +63,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/6.png"
+    "region": "Kanto"
   },
   {
     "id": 7,
@@ -85,9 +73,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/7.png"
+    "region": "Kanto"
   },
   {
     "id": 8,
@@ -97,9 +83,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/8.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/8.png"
+    "region": "Kanto"
   },
   {
     "id": 9,
@@ -109,9 +93,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/9.png"
+    "region": "Kanto"
   },
   {
     "id": 10,
@@ -121,9 +103,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10.png"
+    "region": "Kanto"
   },
   {
     "id": 11,
@@ -133,9 +113,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/11.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/11.png"
+    "region": "Kanto"
   },
   {
     "id": 12,
@@ -146,9 +124,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/12.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/12.png"
+    "region": "Kanto"
   },
   {
     "id": 13,
@@ -159,9 +135,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/13.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/13.png"
+    "region": "Kanto"
   },
   {
     "id": 14,
@@ -172,9 +146,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/14.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/14.png"
+    "region": "Kanto"
   },
   {
     "id": 15,
@@ -185,9 +157,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/15.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/15.png"
+    "region": "Kanto"
   },
   {
     "id": 16,
@@ -198,9 +168,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/16.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/16.png"
+    "region": "Kanto"
   },
   {
     "id": 17,
@@ -211,9 +179,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/17.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/17.png"
+    "region": "Kanto"
   },
   {
     "id": 18,
@@ -224,9 +190,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/18.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/18.png"
+    "region": "Kanto"
   },
   {
     "id": 19,
@@ -236,9 +200,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/19.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/19.png"
+    "region": "Kanto"
   },
   {
     "id": 20,
@@ -248,9 +210,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/20.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/20.png"
+    "region": "Kanto"
   },
   {
     "id": 21,
@@ -261,9 +221,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/21.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/21.png"
+    "region": "Kanto"
   },
   {
     "id": 22,
@@ -274,9 +232,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/22.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/22.png"
+    "region": "Kanto"
   },
   {
     "id": 23,
@@ -286,9 +242,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/23.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/23.png"
+    "region": "Kanto"
   },
   {
     "id": 24,
@@ -298,9 +252,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/24.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/24.png"
+    "region": "Kanto"
   },
   {
     "id": 25,
@@ -310,9 +262,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png"
+    "region": "Kanto"
   },
   {
     "id": 26,
@@ -322,9 +272,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/26.png"
+    "region": "Kanto"
   },
   {
     "id": 27,
@@ -334,9 +282,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/27.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/27.png"
+    "region": "Kanto"
   },
   {
     "id": 28,
@@ -346,9 +292,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/28.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/28.png"
+    "region": "Kanto"
   },
   {
     "id": 29,
@@ -358,9 +302,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/29.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/29.png"
+    "region": "Kanto"
   },
   {
     "id": 30,
@@ -370,9 +312,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/30.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/30.png"
+    "region": "Kanto"
   },
   {
     "id": 31,
@@ -383,9 +323,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/31.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/31.png"
+    "region": "Kanto"
   },
   {
     "id": 32,
@@ -395,9 +333,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/32.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/32.png"
+    "region": "Kanto"
   },
   {
     "id": 33,
@@ -407,9 +343,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/33.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/33.png"
+    "region": "Kanto"
   },
   {
     "id": 34,
@@ -420,9 +354,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/34.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/34.png"
+    "region": "Kanto"
   },
   {
     "id": 35,
@@ -432,9 +364,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/35.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/35.png"
+    "region": "Kanto"
   },
   {
     "id": 36,
@@ -444,9 +374,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/36.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/36.png"
+    "region": "Kanto"
   },
   {
     "id": 37,
@@ -456,9 +384,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/37.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/37.png"
+    "region": "Kanto"
   },
   {
     "id": 38,
@@ -468,9 +394,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/38.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/38.png"
+    "region": "Kanto"
   },
   {
     "id": 39,
@@ -481,9 +405,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/39.png"
+    "region": "Kanto"
   },
   {
     "id": 40,
@@ -494,9 +416,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/40.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/40.png"
+    "region": "Kanto"
   },
   {
     "id": 41,
@@ -507,9 +427,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/41.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/41.png"
+    "region": "Kanto"
   },
   {
     "id": 42,
@@ -520,9 +438,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/42.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/42.png"
+    "region": "Kanto"
   },
   {
     "id": 43,
@@ -533,9 +449,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/43.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/43.png"
+    "region": "Kanto"
   },
   {
     "id": 44,
@@ -546,9 +460,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/44.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/44.png"
+    "region": "Kanto"
   },
   {
     "id": 45,
@@ -559,9 +471,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/45.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/45.png"
+    "region": "Kanto"
   },
   {
     "id": 46,
@@ -572,9 +482,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/46.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/46.png"
+    "region": "Kanto"
   },
   {
     "id": 47,
@@ -585,9 +493,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/47.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/47.png"
+    "region": "Kanto"
   },
   {
     "id": 48,
@@ -598,9 +504,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/48.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/48.png"
+    "region": "Kanto"
   },
   {
     "id": 49,
@@ -611,9 +515,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/49.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/49.png"
+    "region": "Kanto"
   },
   {
     "id": 50,
@@ -623,9 +525,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/50.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/50.png"
+    "region": "Kanto"
   },
   {
     "id": 51,
@@ -635,9 +535,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/51.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/51.png"
+    "region": "Kanto"
   },
   {
     "id": 52,
@@ -647,9 +545,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/52.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/52.png"
+    "region": "Kanto"
   },
   {
     "id": 53,
@@ -659,9 +555,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/53.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/53.png"
+    "region": "Kanto"
   },
   {
     "id": 54,
@@ -671,9 +565,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/54.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/54.png"
+    "region": "Kanto"
   },
   {
     "id": 55,
@@ -683,9 +575,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/55.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/55.png"
+    "region": "Kanto"
   },
   {
     "id": 56,
@@ -695,9 +585,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/56.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/56.png"
+    "region": "Kanto"
   },
   {
     "id": 57,
@@ -707,9 +595,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/57.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/57.png"
+    "region": "Kanto"
   },
   {
     "id": 58,
@@ -719,9 +605,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/58.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/58.png"
+    "region": "Kanto"
   },
   {
     "id": 59,
@@ -731,9 +615,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/59.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/59.png"
+    "region": "Kanto"
   },
   {
     "id": 60,
@@ -743,9 +625,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/60.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/60.png"
+    "region": "Kanto"
   },
   {
     "id": 61,
@@ -755,9 +635,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/61.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/61.png"
+    "region": "Kanto"
   },
   {
     "id": 62,
@@ -768,9 +646,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/62.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/62.png"
+    "region": "Kanto"
   },
   {
     "id": 63,
@@ -780,9 +656,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/63.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/63.png"
+    "region": "Kanto"
   },
   {
     "id": 64,
@@ -792,9 +666,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/64.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/64.png"
+    "region": "Kanto"
   },
   {
     "id": 65,
@@ -804,9 +676,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/65.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/65.png"
+    "region": "Kanto"
   },
   {
     "id": 66,
@@ -816,9 +686,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/66.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/66.png"
+    "region": "Kanto"
   },
   {
     "id": 67,
@@ -828,9 +696,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/67.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/67.png"
+    "region": "Kanto"
   },
   {
     "id": 68,
@@ -840,9 +706,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/68.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/68.png"
+    "region": "Kanto"
   },
   {
     "id": 69,
@@ -853,9 +717,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/69.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/69.png"
+    "region": "Kanto"
   },
   {
     "id": 70,
@@ -866,9 +728,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/70.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/70.png"
+    "region": "Kanto"
   },
   {
     "id": 71,
@@ -879,9 +739,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/71.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/71.png"
+    "region": "Kanto"
   },
   {
     "id": 72,
@@ -892,9 +750,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/72.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/72.png"
+    "region": "Kanto"
   },
   {
     "id": 73,
@@ -905,9 +761,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/73.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/73.png"
+    "region": "Kanto"
   },
   {
     "id": 74,
@@ -918,9 +772,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/74.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/74.png"
+    "region": "Kanto"
   },
   {
     "id": 75,
@@ -931,9 +783,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/75.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/75.png"
+    "region": "Kanto"
   },
   {
     "id": 76,
@@ -944,9 +794,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/76.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/76.png"
+    "region": "Kanto"
   },
   {
     "id": 77,
@@ -956,9 +804,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/77.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/77.png"
+    "region": "Kanto"
   },
   {
     "id": 78,
@@ -968,9 +814,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/78.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/78.png"
+    "region": "Kanto"
   },
   {
     "id": 79,
@@ -981,9 +825,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/79.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/79.png"
+    "region": "Kanto"
   },
   {
     "id": 80,
@@ -994,9 +836,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/80.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/80.png"
+    "region": "Kanto"
   },
   {
     "id": 81,
@@ -1007,9 +847,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/81.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/81.png"
+    "region": "Kanto"
   },
   {
     "id": 82,
@@ -1020,9 +858,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/82.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/82.png"
+    "region": "Kanto"
   },
   {
     "id": 83,
@@ -1033,9 +869,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/83.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/83.png"
+    "region": "Kanto"
   },
   {
     "id": 84,
@@ -1046,9 +880,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/84.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/84.png"
+    "region": "Kanto"
   },
   {
     "id": 85,
@@ -1059,9 +891,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/85.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/85.png"
+    "region": "Kanto"
   },
   {
     "id": 86,
@@ -1071,9 +901,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/86.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/86.png"
+    "region": "Kanto"
   },
   {
     "id": 87,
@@ -1084,9 +912,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/87.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/87.png"
+    "region": "Kanto"
   },
   {
     "id": 88,
@@ -1096,9 +922,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/88.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/88.png"
+    "region": "Kanto"
   },
   {
     "id": 89,
@@ -1108,9 +932,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/89.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/89.png"
+    "region": "Kanto"
   },
   {
     "id": 90,
@@ -1120,9 +942,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/90.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/90.png"
+    "region": "Kanto"
   },
   {
     "id": 91,
@@ -1133,9 +953,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/91.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/91.png"
+    "region": "Kanto"
   },
   {
     "id": 92,
@@ -1146,9 +964,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/92.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/92.png"
+    "region": "Kanto"
   },
   {
     "id": 93,
@@ -1159,9 +975,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/93.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/93.png"
+    "region": "Kanto"
   },
   {
     "id": 94,
@@ -1172,9 +986,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/94.png"
+    "region": "Kanto"
   },
   {
     "id": 95,
@@ -1185,9 +997,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/95.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/95.png"
+    "region": "Kanto"
   },
   {
     "id": 96,
@@ -1197,9 +1007,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/96.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/96.png"
+    "region": "Kanto"
   },
   {
     "id": 97,
@@ -1209,9 +1017,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/97.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/97.png"
+    "region": "Kanto"
   },
   {
     "id": 98,
@@ -1221,9 +1027,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/98.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/98.png"
+    "region": "Kanto"
   },
   {
     "id": 99,
@@ -1233,9 +1037,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/99.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/99.png"
+    "region": "Kanto"
   },
   {
     "id": 100,
@@ -1245,9 +1047,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/100.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/100.png"
+    "region": "Kanto"
   },
   {
     "id": 101,
@@ -1257,9 +1057,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/101.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/101.png"
+    "region": "Kanto"
   },
   {
     "id": 102,
@@ -1270,9 +1068,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/102.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/102.png"
+    "region": "Kanto"
   },
   {
     "id": 103,
@@ -1283,9 +1079,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/103.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/103.png"
+    "region": "Kanto"
   },
   {
     "id": 104,
@@ -1295,9 +1089,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/104.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/104.png"
+    "region": "Kanto"
   },
   {
     "id": 105,
@@ -1307,9 +1099,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/105.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/105.png"
+    "region": "Kanto"
   },
   {
     "id": 106,
@@ -1319,9 +1109,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/106.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/106.png"
+    "region": "Kanto"
   },
   {
     "id": 107,
@@ -1331,9 +1119,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/107.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/107.png"
+    "region": "Kanto"
   },
   {
     "id": 108,
@@ -1343,9 +1129,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/108.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/108.png"
+    "region": "Kanto"
   },
   {
     "id": 109,
@@ -1355,9 +1139,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/109.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/109.png"
+    "region": "Kanto"
   },
   {
     "id": 110,
@@ -1367,9 +1149,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/110.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/110.png"
+    "region": "Kanto"
   },
   {
     "id": 111,
@@ -1380,9 +1160,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/111.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/111.png"
+    "region": "Kanto"
   },
   {
     "id": 112,
@@ -1393,9 +1171,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/112.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/112.png"
+    "region": "Kanto"
   },
   {
     "id": 113,
@@ -1405,9 +1181,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/113.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/113.png"
+    "region": "Kanto"
   },
   {
     "id": 114,
@@ -1417,9 +1191,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/114.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/114.png"
+    "region": "Kanto"
   },
   {
     "id": 115,
@@ -1429,9 +1201,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/115.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/115.png"
+    "region": "Kanto"
   },
   {
     "id": 116,
@@ -1441,9 +1211,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/116.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/116.png"
+    "region": "Kanto"
   },
   {
     "id": 117,
@@ -1453,9 +1221,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/117.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/117.png"
+    "region": "Kanto"
   },
   {
     "id": 118,
@@ -1465,9 +1231,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/118.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/118.png"
+    "region": "Kanto"
   },
   {
     "id": 119,
@@ -1477,9 +1241,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/119.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/119.png"
+    "region": "Kanto"
   },
   {
     "id": 120,
@@ -1489,9 +1251,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/120.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/120.png"
+    "region": "Kanto"
   },
   {
     "id": 121,
@@ -1502,9 +1262,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/121.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/121.png"
+    "region": "Kanto"
   },
   {
     "id": 122,
@@ -1515,9 +1273,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/122.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/122.png"
+    "region": "Kanto"
   },
   {
     "id": 123,
@@ -1528,9 +1284,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/123.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/123.png"
+    "region": "Kanto"
   },
   {
     "id": 124,
@@ -1541,9 +1295,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/124.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/124.png"
+    "region": "Kanto"
   },
   {
     "id": 125,
@@ -1553,9 +1305,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/125.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/125.png"
+    "region": "Kanto"
   },
   {
     "id": 126,
@@ -1565,9 +1315,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/126.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/126.png"
+    "region": "Kanto"
   },
   {
     "id": 127,
@@ -1577,9 +1325,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/127.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/127.png"
+    "region": "Kanto"
   },
   {
     "id": 128,
@@ -1589,9 +1335,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/128.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/128.png"
+    "region": "Kanto"
   },
   {
     "id": 129,
@@ -1601,9 +1345,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/129.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/129.png"
+    "region": "Kanto"
   },
   {
     "id": 130,
@@ -1614,9 +1356,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/130.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/130.png"
+    "region": "Kanto"
   },
   {
     "id": 131,
@@ -1627,9 +1367,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/131.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/131.png"
+    "region": "Kanto"
   },
   {
     "id": 132,
@@ -1639,9 +1377,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/132.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/132.png"
+    "region": "Kanto"
   },
   {
     "id": 133,
@@ -1651,9 +1387,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/133.png"
+    "region": "Kanto"
   },
   {
     "id": 134,
@@ -1663,9 +1397,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/134.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/134.png"
+    "region": "Kanto"
   },
   {
     "id": 135,
@@ -1675,9 +1407,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/135.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/135.png"
+    "region": "Kanto"
   },
   {
     "id": 136,
@@ -1687,9 +1417,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/136.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/136.png"
+    "region": "Kanto"
   },
   {
     "id": 137,
@@ -1699,9 +1427,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/137.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/137.png"
+    "region": "Kanto"
   },
   {
     "id": 138,
@@ -1712,9 +1438,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/138.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/138.png"
+    "region": "Kanto"
   },
   {
     "id": 139,
@@ -1725,9 +1449,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/139.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/139.png"
+    "region": "Kanto"
   },
   {
     "id": 140,
@@ -1738,9 +1460,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/140.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/140.png"
+    "region": "Kanto"
   },
   {
     "id": 141,
@@ -1751,9 +1471,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/141.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/141.png"
+    "region": "Kanto"
   },
   {
     "id": 142,
@@ -1764,9 +1482,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/142.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/142.png"
+    "region": "Kanto"
   },
   {
     "id": 143,
@@ -1776,9 +1492,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/143.png"
+    "region": "Kanto"
   },
   {
     "id": 144,
@@ -1789,9 +1503,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/144.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/144.png"
+    "region": "Kanto"
   },
   {
     "id": 145,
@@ -1802,9 +1514,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/145.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/145.png"
+    "region": "Kanto"
   },
   {
     "id": 146,
@@ -1815,9 +1525,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/146.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/146.png"
+    "region": "Kanto"
   },
   {
     "id": 147,
@@ -1827,9 +1535,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/147.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/147.png"
+    "region": "Kanto"
   },
   {
     "id": 148,
@@ -1839,9 +1545,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/148.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/148.png"
+    "region": "Kanto"
   },
   {
     "id": 149,
@@ -1852,9 +1556,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/149.png"
+    "region": "Kanto"
   },
   {
     "id": 150,
@@ -1864,9 +1566,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/150.png"
+    "region": "Kanto"
   },
   {
     "id": 151,
@@ -1876,9 +1576,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 1,
-    "region": "Kanto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/151.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/151.png"
+    "region": "Kanto"
   },
   {
     "id": 152,
@@ -1888,9 +1586,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/152.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/152.png"
+    "region": "Johto"
   },
   {
     "id": 153,
@@ -1900,9 +1596,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/153.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/153.png"
+    "region": "Johto"
   },
   {
     "id": 154,
@@ -1912,9 +1606,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/154.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/154.png"
+    "region": "Johto"
   },
   {
     "id": 155,
@@ -1924,9 +1616,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/155.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/155.png"
+    "region": "Johto"
   },
   {
     "id": 156,
@@ -1936,9 +1626,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/156.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/156.png"
+    "region": "Johto"
   },
   {
     "id": 157,
@@ -1948,9 +1636,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/157.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/157.png"
+    "region": "Johto"
   },
   {
     "id": 158,
@@ -1960,9 +1646,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/158.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/158.png"
+    "region": "Johto"
   },
   {
     "id": 159,
@@ -1972,9 +1656,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/159.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/159.png"
+    "region": "Johto"
   },
   {
     "id": 160,
@@ -1984,9 +1666,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/160.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/160.png"
+    "region": "Johto"
   },
   {
     "id": 161,
@@ -1996,9 +1676,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/161.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/161.png"
+    "region": "Johto"
   },
   {
     "id": 162,
@@ -2008,9 +1686,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/162.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/162.png"
+    "region": "Johto"
   },
   {
     "id": 163,
@@ -2021,9 +1697,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/163.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/163.png"
+    "region": "Johto"
   },
   {
     "id": 164,
@@ -2034,9 +1708,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/164.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/164.png"
+    "region": "Johto"
   },
   {
     "id": 165,
@@ -2047,9 +1719,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/165.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/165.png"
+    "region": "Johto"
   },
   {
     "id": 166,
@@ -2060,9 +1730,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/166.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/166.png"
+    "region": "Johto"
   },
   {
     "id": 167,
@@ -2073,9 +1741,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/167.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/167.png"
+    "region": "Johto"
   },
   {
     "id": 168,
@@ -2086,9 +1752,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/168.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/168.png"
+    "region": "Johto"
   },
   {
     "id": 169,
@@ -2099,9 +1763,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/169.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/169.png"
+    "region": "Johto"
   },
   {
     "id": 170,
@@ -2112,9 +1774,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/170.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/170.png"
+    "region": "Johto"
   },
   {
     "id": 171,
@@ -2125,9 +1785,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/171.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/171.png"
+    "region": "Johto"
   },
   {
     "id": 172,
@@ -2137,9 +1795,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/172.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/172.png"
+    "region": "Johto"
   },
   {
     "id": 173,
@@ -2149,9 +1805,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/173.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/173.png"
+    "region": "Johto"
   },
   {
     "id": 174,
@@ -2162,9 +1816,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/174.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/174.png"
+    "region": "Johto"
   },
   {
     "id": 175,
@@ -2174,9 +1826,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/175.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/175.png"
+    "region": "Johto"
   },
   {
     "id": 176,
@@ -2187,9 +1837,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/176.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/176.png"
+    "region": "Johto"
   },
   {
     "id": 177,
@@ -2200,9 +1848,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/177.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/177.png"
+    "region": "Johto"
   },
   {
     "id": 178,
@@ -2213,9 +1859,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/178.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/178.png"
+    "region": "Johto"
   },
   {
     "id": 179,
@@ -2225,9 +1869,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/179.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/179.png"
+    "region": "Johto"
   },
   {
     "id": 180,
@@ -2237,9 +1879,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/180.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/180.png"
+    "region": "Johto"
   },
   {
     "id": 181,
@@ -2249,9 +1889,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/181.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/181.png"
+    "region": "Johto"
   },
   {
     "id": 182,
@@ -2261,9 +1899,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/182.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/182.png"
+    "region": "Johto"
   },
   {
     "id": 183,
@@ -2274,9 +1910,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/183.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/183.png"
+    "region": "Johto"
   },
   {
     "id": 184,
@@ -2287,9 +1921,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/184.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/184.png"
+    "region": "Johto"
   },
   {
     "id": 185,
@@ -2299,9 +1931,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/185.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/185.png"
+    "region": "Johto"
   },
   {
     "id": 186,
@@ -2311,9 +1941,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/186.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/186.png"
+    "region": "Johto"
   },
   {
     "id": 187,
@@ -2324,9 +1952,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/187.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/187.png"
+    "region": "Johto"
   },
   {
     "id": 188,
@@ -2337,9 +1963,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/188.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/188.png"
+    "region": "Johto"
   },
   {
     "id": 189,
@@ -2350,9 +1974,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/189.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/189.png"
+    "region": "Johto"
   },
   {
     "id": 190,
@@ -2362,9 +1984,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/190.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/190.png"
+    "region": "Johto"
   },
   {
     "id": 191,
@@ -2374,9 +1994,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/191.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/191.png"
+    "region": "Johto"
   },
   {
     "id": 192,
@@ -2386,9 +2004,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/192.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/192.png"
+    "region": "Johto"
   },
   {
     "id": 193,
@@ -2399,9 +2015,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/193.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/193.png"
+    "region": "Johto"
   },
   {
     "id": 194,
@@ -2412,9 +2026,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/194.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/194.png"
+    "region": "Johto"
   },
   {
     "id": 195,
@@ -2425,9 +2037,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/195.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/195.png"
+    "region": "Johto"
   },
   {
     "id": 196,
@@ -2437,9 +2047,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/196.png"
+    "region": "Johto"
   },
   {
     "id": 197,
@@ -2449,9 +2057,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/197.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/197.png"
+    "region": "Johto"
   },
   {
     "id": 198,
@@ -2462,9 +2068,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/198.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/198.png"
+    "region": "Johto"
   },
   {
     "id": 199,
@@ -2475,9 +2079,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/199.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/199.png"
+    "region": "Johto"
   },
   {
     "id": 200,
@@ -2487,9 +2089,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/200.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/200.png"
+    "region": "Johto"
   },
   {
     "id": 201,
@@ -2499,9 +2099,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/201.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/201.png"
+    "region": "Johto"
   },
   {
     "id": 202,
@@ -2511,9 +2109,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/202.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/202.png"
+    "region": "Johto"
   },
   {
     "id": 203,
@@ -2524,9 +2120,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/203.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/203.png"
+    "region": "Johto"
   },
   {
     "id": 204,
@@ -2536,9 +2130,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/204.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/204.png"
+    "region": "Johto"
   },
   {
     "id": 205,
@@ -2549,9 +2141,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/205.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/205.png"
+    "region": "Johto"
   },
   {
     "id": 206,
@@ -2561,9 +2151,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/206.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/206.png"
+    "region": "Johto"
   },
   {
     "id": 207,
@@ -2574,9 +2162,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/207.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/207.png"
+    "region": "Johto"
   },
   {
     "id": 208,
@@ -2587,9 +2173,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/208.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/208.png"
+    "region": "Johto"
   },
   {
     "id": 209,
@@ -2599,9 +2183,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/209.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/209.png"
+    "region": "Johto"
   },
   {
     "id": 210,
@@ -2611,9 +2193,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/210.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/210.png"
+    "region": "Johto"
   },
   {
     "id": 211,
@@ -2624,9 +2204,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/211.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/211.png"
+    "region": "Johto"
   },
   {
     "id": 212,
@@ -2637,9 +2215,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/212.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/212.png"
+    "region": "Johto"
   },
   {
     "id": 213,
@@ -2650,9 +2226,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/213.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/213.png"
+    "region": "Johto"
   },
   {
     "id": 214,
@@ -2663,9 +2237,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/214.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/214.png"
+    "region": "Johto"
   },
   {
     "id": 215,
@@ -2676,9 +2248,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/215.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/215.png"
+    "region": "Johto"
   },
   {
     "id": 216,
@@ -2688,9 +2258,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/216.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/216.png"
+    "region": "Johto"
   },
   {
     "id": 217,
@@ -2700,9 +2268,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/217.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/217.png"
+    "region": "Johto"
   },
   {
     "id": 218,
@@ -2712,9 +2278,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/218.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/218.png"
+    "region": "Johto"
   },
   {
     "id": 219,
@@ -2725,9 +2289,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/219.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/219.png"
+    "region": "Johto"
   },
   {
     "id": 220,
@@ -2738,9 +2300,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/220.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/220.png"
+    "region": "Johto"
   },
   {
     "id": 221,
@@ -2751,9 +2311,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/221.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/221.png"
+    "region": "Johto"
   },
   {
     "id": 222,
@@ -2764,9 +2322,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/222.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/222.png"
+    "region": "Johto"
   },
   {
     "id": 223,
@@ -2776,9 +2332,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/223.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/223.png"
+    "region": "Johto"
   },
   {
     "id": 224,
@@ -2788,9 +2342,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/224.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/224.png"
+    "region": "Johto"
   },
   {
     "id": 225,
@@ -2801,9 +2353,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/225.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/225.png"
+    "region": "Johto"
   },
   {
     "id": 226,
@@ -2814,9 +2364,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/226.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/226.png"
+    "region": "Johto"
   },
   {
     "id": 227,
@@ -2827,9 +2375,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/227.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/227.png"
+    "region": "Johto"
   },
   {
     "id": 228,
@@ -2840,9 +2386,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/228.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/228.png"
+    "region": "Johto"
   },
   {
     "id": 229,
@@ -2853,9 +2397,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/229.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/229.png"
+    "region": "Johto"
   },
   {
     "id": 230,
@@ -2866,9 +2408,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/230.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/230.png"
+    "region": "Johto"
   },
   {
     "id": 231,
@@ -2878,9 +2418,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/231.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/231.png"
+    "region": "Johto"
   },
   {
     "id": 232,
@@ -2890,9 +2428,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/232.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/232.png"
+    "region": "Johto"
   },
   {
     "id": 233,
@@ -2902,9 +2438,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/233.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/233.png"
+    "region": "Johto"
   },
   {
     "id": 234,
@@ -2914,9 +2448,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/234.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/234.png"
+    "region": "Johto"
   },
   {
     "id": 235,
@@ -2926,9 +2458,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/235.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/235.png"
+    "region": "Johto"
   },
   {
     "id": 236,
@@ -2938,9 +2468,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/236.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/236.png"
+    "region": "Johto"
   },
   {
     "id": 237,
@@ -2950,9 +2478,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/237.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/237.png"
+    "region": "Johto"
   },
   {
     "id": 238,
@@ -2963,9 +2489,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/238.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/238.png"
+    "region": "Johto"
   },
   {
     "id": 239,
@@ -2975,9 +2499,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/239.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/239.png"
+    "region": "Johto"
   },
   {
     "id": 240,
@@ -2987,9 +2509,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/240.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/240.png"
+    "region": "Johto"
   },
   {
     "id": 241,
@@ -2999,9 +2519,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/241.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/241.png"
+    "region": "Johto"
   },
   {
     "id": 242,
@@ -3011,9 +2529,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/242.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/242.png"
+    "region": "Johto"
   },
   {
     "id": 243,
@@ -3023,9 +2539,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/243.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/243.png"
+    "region": "Johto"
   },
   {
     "id": 244,
@@ -3035,9 +2549,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/244.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/244.png"
+    "region": "Johto"
   },
   {
     "id": 245,
@@ -3047,9 +2559,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/245.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/245.png"
+    "region": "Johto"
   },
   {
     "id": 246,
@@ -3060,9 +2570,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/246.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/246.png"
+    "region": "Johto"
   },
   {
     "id": 247,
@@ -3073,9 +2581,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/247.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/247.png"
+    "region": "Johto"
   },
   {
     "id": 248,
@@ -3086,9 +2592,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/248.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/248.png"
+    "region": "Johto"
   },
   {
     "id": 249,
@@ -3099,9 +2603,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/249.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/249.png"
+    "region": "Johto"
   },
   {
     "id": 250,
@@ -3112,9 +2614,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/250.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/250.png"
+    "region": "Johto"
   },
   {
     "id": 251,
@@ -3125,9 +2625,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 2,
-    "region": "Johto",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/251.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/251.png"
+    "region": "Johto"
   },
   {
     "id": 252,
@@ -3137,9 +2635,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/252.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/252.png"
+    "region": "Hoenn"
   },
   {
     "id": 253,
@@ -3149,9 +2645,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/253.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/253.png"
+    "region": "Hoenn"
   },
   {
     "id": 254,
@@ -3161,9 +2655,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/254.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/254.png"
+    "region": "Hoenn"
   },
   {
     "id": 255,
@@ -3173,9 +2665,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/255.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/255.png"
+    "region": "Hoenn"
   },
   {
     "id": 256,
@@ -3186,9 +2676,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/256.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/256.png"
+    "region": "Hoenn"
   },
   {
     "id": 257,
@@ -3199,9 +2687,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/257.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/257.png"
+    "region": "Hoenn"
   },
   {
     "id": 258,
@@ -3211,9 +2697,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/258.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/258.png"
+    "region": "Hoenn"
   },
   {
     "id": 259,
@@ -3224,9 +2708,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/259.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/259.png"
+    "region": "Hoenn"
   },
   {
     "id": 260,
@@ -3237,9 +2719,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/260.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/260.png"
+    "region": "Hoenn"
   },
   {
     "id": 261,
@@ -3249,9 +2729,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/261.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/261.png"
+    "region": "Hoenn"
   },
   {
     "id": 262,
@@ -3261,9 +2739,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/262.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/262.png"
+    "region": "Hoenn"
   },
   {
     "id": 263,
@@ -3273,9 +2749,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/263.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/263.png"
+    "region": "Hoenn"
   },
   {
     "id": 264,
@@ -3285,9 +2759,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/264.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/264.png"
+    "region": "Hoenn"
   },
   {
     "id": 265,
@@ -3297,9 +2769,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/265.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/265.png"
+    "region": "Hoenn"
   },
   {
     "id": 266,
@@ -3309,9 +2779,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/266.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/266.png"
+    "region": "Hoenn"
   },
   {
     "id": 267,
@@ -3322,9 +2790,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/267.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/267.png"
+    "region": "Hoenn"
   },
   {
     "id": 268,
@@ -3334,9 +2800,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/268.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/268.png"
+    "region": "Hoenn"
   },
   {
     "id": 269,
@@ -3347,9 +2811,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/269.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/269.png"
+    "region": "Hoenn"
   },
   {
     "id": 270,
@@ -3360,9 +2822,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/270.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/270.png"
+    "region": "Hoenn"
   },
   {
     "id": 271,
@@ -3373,9 +2833,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/271.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/271.png"
+    "region": "Hoenn"
   },
   {
     "id": 272,
@@ -3386,9 +2844,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/272.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/272.png"
+    "region": "Hoenn"
   },
   {
     "id": 273,
@@ -3398,9 +2854,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/273.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/273.png"
+    "region": "Hoenn"
   },
   {
     "id": 274,
@@ -3411,9 +2865,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/274.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/274.png"
+    "region": "Hoenn"
   },
   {
     "id": 275,
@@ -3424,9 +2876,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/275.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/275.png"
+    "region": "Hoenn"
   },
   {
     "id": 276,
@@ -3437,9 +2887,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/276.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/276.png"
+    "region": "Hoenn"
   },
   {
     "id": 277,
@@ -3450,9 +2898,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/277.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/277.png"
+    "region": "Hoenn"
   },
   {
     "id": 278,
@@ -3463,9 +2909,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/278.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/278.png"
+    "region": "Hoenn"
   },
   {
     "id": 279,
@@ -3476,9 +2920,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/279.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/279.png"
+    "region": "Hoenn"
   },
   {
     "id": 280,
@@ -3489,9 +2931,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/280.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/280.png"
+    "region": "Hoenn"
   },
   {
     "id": 281,
@@ -3502,9 +2942,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/281.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/281.png"
+    "region": "Hoenn"
   },
   {
     "id": 282,
@@ -3515,9 +2953,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/282.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/282.png"
+    "region": "Hoenn"
   },
   {
     "id": 283,
@@ -3528,9 +2964,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/283.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/283.png"
+    "region": "Hoenn"
   },
   {
     "id": 284,
@@ -3541,9 +2975,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/284.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/284.png"
+    "region": "Hoenn"
   },
   {
     "id": 285,
@@ -3553,9 +2985,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/285.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/285.png"
+    "region": "Hoenn"
   },
   {
     "id": 286,
@@ -3566,9 +2996,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/286.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/286.png"
+    "region": "Hoenn"
   },
   {
     "id": 287,
@@ -3578,9 +3006,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/287.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/287.png"
+    "region": "Hoenn"
   },
   {
     "id": 288,
@@ -3590,9 +3016,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/288.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/288.png"
+    "region": "Hoenn"
   },
   {
     "id": 289,
@@ -3602,9 +3026,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/289.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/289.png"
+    "region": "Hoenn"
   },
   {
     "id": 290,
@@ -3615,9 +3037,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/290.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/290.png"
+    "region": "Hoenn"
   },
   {
     "id": 291,
@@ -3628,9 +3048,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/291.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/291.png"
+    "region": "Hoenn"
   },
   {
     "id": 292,
@@ -3641,9 +3059,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/292.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/292.png"
+    "region": "Hoenn"
   },
   {
     "id": 293,
@@ -3653,9 +3069,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/293.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/293.png"
+    "region": "Hoenn"
   },
   {
     "id": 294,
@@ -3665,9 +3079,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/294.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/294.png"
+    "region": "Hoenn"
   },
   {
     "id": 295,
@@ -3677,9 +3089,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/295.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/295.png"
+    "region": "Hoenn"
   },
   {
     "id": 296,
@@ -3689,9 +3099,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/296.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/296.png"
+    "region": "Hoenn"
   },
   {
     "id": 297,
@@ -3701,9 +3109,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/297.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/297.png"
+    "region": "Hoenn"
   },
   {
     "id": 298,
@@ -3714,9 +3120,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/298.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/298.png"
+    "region": "Hoenn"
   },
   {
     "id": 299,
@@ -3726,9 +3130,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/299.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/299.png"
+    "region": "Hoenn"
   },
   {
     "id": 300,
@@ -3738,9 +3140,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/300.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/300.png"
+    "region": "Hoenn"
   },
   {
     "id": 301,
@@ -3750,9 +3150,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/301.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/301.png"
+    "region": "Hoenn"
   },
   {
     "id": 302,
@@ -3763,9 +3161,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/302.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/302.png"
+    "region": "Hoenn"
   },
   {
     "id": 303,
@@ -3776,9 +3172,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/303.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/303.png"
+    "region": "Hoenn"
   },
   {
     "id": 304,
@@ -3789,9 +3183,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/304.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/304.png"
+    "region": "Hoenn"
   },
   {
     "id": 305,
@@ -3802,9 +3194,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/305.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/305.png"
+    "region": "Hoenn"
   },
   {
     "id": 306,
@@ -3815,9 +3205,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/306.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/306.png"
+    "region": "Hoenn"
   },
   {
     "id": 307,
@@ -3828,9 +3216,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/307.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/307.png"
+    "region": "Hoenn"
   },
   {
     "id": 308,
@@ -3841,9 +3227,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/308.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/308.png"
+    "region": "Hoenn"
   },
   {
     "id": 309,
@@ -3853,9 +3237,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/309.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/309.png"
+    "region": "Hoenn"
   },
   {
     "id": 310,
@@ -3865,9 +3247,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/310.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/310.png"
+    "region": "Hoenn"
   },
   {
     "id": 311,
@@ -3877,9 +3257,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/311.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/311.png"
+    "region": "Hoenn"
   },
   {
     "id": 312,
@@ -3889,9 +3267,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/312.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/312.png"
+    "region": "Hoenn"
   },
   {
     "id": 313,
@@ -3901,9 +3277,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/313.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/313.png"
+    "region": "Hoenn"
   },
   {
     "id": 314,
@@ -3913,9 +3287,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/314.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/314.png"
+    "region": "Hoenn"
   },
   {
     "id": 315,
@@ -3926,9 +3298,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/315.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/315.png"
+    "region": "Hoenn"
   },
   {
     "id": 316,
@@ -3938,9 +3308,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/316.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/316.png"
+    "region": "Hoenn"
   },
   {
     "id": 317,
@@ -3950,9 +3318,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/317.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/317.png"
+    "region": "Hoenn"
   },
   {
     "id": 318,
@@ -3963,9 +3329,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/318.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/318.png"
+    "region": "Hoenn"
   },
   {
     "id": 319,
@@ -3976,9 +3340,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/319.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/319.png"
+    "region": "Hoenn"
   },
   {
     "id": 320,
@@ -3988,9 +3350,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/320.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/320.png"
+    "region": "Hoenn"
   },
   {
     "id": 321,
@@ -4000,9 +3360,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/321.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/321.png"
+    "region": "Hoenn"
   },
   {
     "id": 322,
@@ -4013,9 +3371,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/322.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/322.png"
+    "region": "Hoenn"
   },
   {
     "id": 323,
@@ -4026,9 +3382,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/323.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/323.png"
+    "region": "Hoenn"
   },
   {
     "id": 324,
@@ -4038,9 +3392,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/324.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/324.png"
+    "region": "Hoenn"
   },
   {
     "id": 325,
@@ -4050,9 +3402,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/325.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/325.png"
+    "region": "Hoenn"
   },
   {
     "id": 326,
@@ -4062,9 +3412,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/326.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/326.png"
+    "region": "Hoenn"
   },
   {
     "id": 327,
@@ -4074,9 +3422,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/327.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/327.png"
+    "region": "Hoenn"
   },
   {
     "id": 328,
@@ -4086,9 +3432,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/328.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/328.png"
+    "region": "Hoenn"
   },
   {
     "id": 329,
@@ -4099,9 +3443,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/329.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/329.png"
+    "region": "Hoenn"
   },
   {
     "id": 330,
@@ -4112,9 +3454,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/330.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/330.png"
+    "region": "Hoenn"
   },
   {
     "id": 331,
@@ -4124,9 +3464,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/331.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/331.png"
+    "region": "Hoenn"
   },
   {
     "id": 332,
@@ -4137,9 +3475,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/332.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/332.png"
+    "region": "Hoenn"
   },
   {
     "id": 333,
@@ -4150,9 +3486,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/333.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/333.png"
+    "region": "Hoenn"
   },
   {
     "id": 334,
@@ -4163,9 +3497,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/334.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/334.png"
+    "region": "Hoenn"
   },
   {
     "id": 335,
@@ -4175,9 +3507,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/335.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/335.png"
+    "region": "Hoenn"
   },
   {
     "id": 336,
@@ -4187,9 +3517,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/336.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/336.png"
+    "region": "Hoenn"
   },
   {
     "id": 337,
@@ -4200,9 +3528,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/337.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/337.png"
+    "region": "Hoenn"
   },
   {
     "id": 338,
@@ -4213,9 +3539,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/338.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/338.png"
+    "region": "Hoenn"
   },
   {
     "id": 339,
@@ -4226,9 +3550,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/339.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/339.png"
+    "region": "Hoenn"
   },
   {
     "id": 340,
@@ -4239,9 +3561,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/340.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/340.png"
+    "region": "Hoenn"
   },
   {
     "id": 341,
@@ -4251,9 +3571,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/341.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/341.png"
+    "region": "Hoenn"
   },
   {
     "id": 342,
@@ -4264,9 +3582,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/342.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/342.png"
+    "region": "Hoenn"
   },
   {
     "id": 343,
@@ -4277,9 +3593,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/343.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/343.png"
+    "region": "Hoenn"
   },
   {
     "id": 344,
@@ -4290,9 +3604,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/344.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/344.png"
+    "region": "Hoenn"
   },
   {
     "id": 345,
@@ -4303,9 +3615,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/345.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/345.png"
+    "region": "Hoenn"
   },
   {
     "id": 346,
@@ -4316,9 +3626,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/346.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/346.png"
+    "region": "Hoenn"
   },
   {
     "id": 347,
@@ -4329,9 +3637,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/347.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/347.png"
+    "region": "Hoenn"
   },
   {
     "id": 348,
@@ -4342,9 +3648,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/348.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/348.png"
+    "region": "Hoenn"
   },
   {
     "id": 349,
@@ -4354,9 +3658,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/349.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/349.png"
+    "region": "Hoenn"
   },
   {
     "id": 350,
@@ -4366,9 +3668,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/350.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/350.png"
+    "region": "Hoenn"
   },
   {
     "id": 351,
@@ -4378,9 +3678,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/351.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/351.png"
+    "region": "Hoenn"
   },
   {
     "id": 352,
@@ -4390,9 +3688,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/352.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/352.png"
+    "region": "Hoenn"
   },
   {
     "id": 353,
@@ -4402,9 +3698,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/353.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/353.png"
+    "region": "Hoenn"
   },
   {
     "id": 354,
@@ -4414,9 +3708,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/354.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/354.png"
+    "region": "Hoenn"
   },
   {
     "id": 355,
@@ -4426,9 +3718,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/355.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/355.png"
+    "region": "Hoenn"
   },
   {
     "id": 356,
@@ -4438,9 +3728,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/356.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/356.png"
+    "region": "Hoenn"
   },
   {
     "id": 357,
@@ -4451,9 +3739,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/357.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/357.png"
+    "region": "Hoenn"
   },
   {
     "id": 358,
@@ -4463,9 +3749,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/358.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/358.png"
+    "region": "Hoenn"
   },
   {
     "id": 359,
@@ -4475,9 +3759,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/359.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/359.png"
+    "region": "Hoenn"
   },
   {
     "id": 360,
@@ -4487,9 +3769,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/360.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/360.png"
+    "region": "Hoenn"
   },
   {
     "id": 361,
@@ -4499,9 +3779,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/361.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/361.png"
+    "region": "Hoenn"
   },
   {
     "id": 362,
@@ -4511,9 +3789,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/362.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/362.png"
+    "region": "Hoenn"
   },
   {
     "id": 363,
@@ -4524,9 +3800,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/363.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/363.png"
+    "region": "Hoenn"
   },
   {
     "id": 364,
@@ -4537,9 +3811,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/364.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/364.png"
+    "region": "Hoenn"
   },
   {
     "id": 365,
@@ -4550,9 +3822,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/365.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/365.png"
+    "region": "Hoenn"
   },
   {
     "id": 366,
@@ -4562,9 +3832,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/366.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/366.png"
+    "region": "Hoenn"
   },
   {
     "id": 367,
@@ -4574,9 +3842,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/367.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/367.png"
+    "region": "Hoenn"
   },
   {
     "id": 368,
@@ -4586,9 +3852,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/368.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/368.png"
+    "region": "Hoenn"
   },
   {
     "id": 369,
@@ -4599,9 +3863,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/369.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/369.png"
+    "region": "Hoenn"
   },
   {
     "id": 370,
@@ -4611,9 +3873,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/370.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/370.png"
+    "region": "Hoenn"
   },
   {
     "id": 371,
@@ -4623,9 +3883,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/371.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/371.png"
+    "region": "Hoenn"
   },
   {
     "id": 372,
@@ -4635,9 +3893,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/372.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/372.png"
+    "region": "Hoenn"
   },
   {
     "id": 373,
@@ -4648,9 +3904,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/373.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/373.png"
+    "region": "Hoenn"
   },
   {
     "id": 374,
@@ -4661,9 +3915,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/374.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/374.png"
+    "region": "Hoenn"
   },
   {
     "id": 375,
@@ -4674,9 +3926,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/375.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/375.png"
+    "region": "Hoenn"
   },
   {
     "id": 376,
@@ -4687,9 +3937,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/376.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/376.png"
+    "region": "Hoenn"
   },
   {
     "id": 377,
@@ -4699,9 +3947,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/377.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/377.png"
+    "region": "Hoenn"
   },
   {
     "id": 378,
@@ -4711,9 +3957,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/378.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/378.png"
+    "region": "Hoenn"
   },
   {
     "id": 379,
@@ -4723,9 +3967,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/379.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/379.png"
+    "region": "Hoenn"
   },
   {
     "id": 380,
@@ -4736,9 +3978,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/380.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/380.png"
+    "region": "Hoenn"
   },
   {
     "id": 381,
@@ -4749,9 +3989,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/381.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/381.png"
+    "region": "Hoenn"
   },
   {
     "id": 382,
@@ -4761,9 +3999,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/382.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/382.png"
+    "region": "Hoenn"
   },
   {
     "id": 383,
@@ -4773,9 +4009,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/383.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/383.png"
+    "region": "Hoenn"
   },
   {
     "id": 384,
@@ -4786,9 +4020,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/384.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/384.png"
+    "region": "Hoenn"
   },
   {
     "id": 385,
@@ -4799,9 +4031,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/385.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/385.png"
+    "region": "Hoenn"
   },
   {
     "id": 386,
@@ -4811,9 +4041,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 3,
-    "region": "Hoenn",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/386.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/386.png"
+    "region": "Hoenn"
   },
   {
     "id": 387,
@@ -4823,9 +4051,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/387.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/387.png"
+    "region": "Sinnoh"
   },
   {
     "id": 388,
@@ -4835,9 +4061,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/388.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/388.png"
+    "region": "Sinnoh"
   },
   {
     "id": 389,
@@ -4848,9 +4072,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/389.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/389.png"
+    "region": "Sinnoh"
   },
   {
     "id": 390,
@@ -4860,9 +4082,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/390.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/390.png"
+    "region": "Sinnoh"
   },
   {
     "id": 391,
@@ -4873,9 +4093,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/391.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/391.png"
+    "region": "Sinnoh"
   },
   {
     "id": 392,
@@ -4886,9 +4104,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/392.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/392.png"
+    "region": "Sinnoh"
   },
   {
     "id": 393,
@@ -4898,9 +4114,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/393.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/393.png"
+    "region": "Sinnoh"
   },
   {
     "id": 394,
@@ -4910,9 +4124,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/394.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/394.png"
+    "region": "Sinnoh"
   },
   {
     "id": 395,
@@ -4923,9 +4135,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/395.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/395.png"
+    "region": "Sinnoh"
   },
   {
     "id": 396,
@@ -4936,9 +4146,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/396.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/396.png"
+    "region": "Sinnoh"
   },
   {
     "id": 397,
@@ -4949,9 +4157,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/397.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/397.png"
+    "region": "Sinnoh"
   },
   {
     "id": 398,
@@ -4962,9 +4168,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/398.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/398.png"
+    "region": "Sinnoh"
   },
   {
     "id": 399,
@@ -4974,9 +4178,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/399.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/399.png"
+    "region": "Sinnoh"
   },
   {
     "id": 400,
@@ -4987,9 +4189,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/400.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/400.png"
+    "region": "Sinnoh"
   },
   {
     "id": 401,
@@ -4999,9 +4199,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/401.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/401.png"
+    "region": "Sinnoh"
   },
   {
     "id": 402,
@@ -5011,9 +4209,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/402.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/402.png"
+    "region": "Sinnoh"
   },
   {
     "id": 403,
@@ -5023,9 +4219,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/403.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/403.png"
+    "region": "Sinnoh"
   },
   {
     "id": 404,
@@ -5035,9 +4229,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/404.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/404.png"
+    "region": "Sinnoh"
   },
   {
     "id": 405,
@@ -5047,9 +4239,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/405.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/405.png"
+    "region": "Sinnoh"
   },
   {
     "id": 406,
@@ -5060,9 +4250,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/406.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/406.png"
+    "region": "Sinnoh"
   },
   {
     "id": 407,
@@ -5073,9 +4261,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/407.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/407.png"
+    "region": "Sinnoh"
   },
   {
     "id": 408,
@@ -5085,9 +4271,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/408.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/408.png"
+    "region": "Sinnoh"
   },
   {
     "id": 409,
@@ -5097,9 +4281,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/409.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/409.png"
+    "region": "Sinnoh"
   },
   {
     "id": 410,
@@ -5110,9 +4292,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/410.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/410.png"
+    "region": "Sinnoh"
   },
   {
     "id": 411,
@@ -5123,9 +4303,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/411.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/411.png"
+    "region": "Sinnoh"
   },
   {
     "id": 412,
@@ -5135,9 +4313,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/412.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/412.png"
+    "region": "Sinnoh"
   },
   {
     "id": 413,
@@ -5148,9 +4324,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/413.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/413.png"
+    "region": "Sinnoh"
   },
   {
     "id": 414,
@@ -5161,9 +4335,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/414.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/414.png"
+    "region": "Sinnoh"
   },
   {
     "id": 415,
@@ -5174,9 +4346,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/415.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/415.png"
+    "region": "Sinnoh"
   },
   {
     "id": 416,
@@ -5187,9 +4357,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/416.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/416.png"
+    "region": "Sinnoh"
   },
   {
     "id": 417,
@@ -5199,9 +4367,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/417.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/417.png"
+    "region": "Sinnoh"
   },
   {
     "id": 418,
@@ -5211,9 +4377,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/418.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/418.png"
+    "region": "Sinnoh"
   },
   {
     "id": 419,
@@ -5223,9 +4387,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/419.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/419.png"
+    "region": "Sinnoh"
   },
   {
     "id": 420,
@@ -5235,9 +4397,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/420.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/420.png"
+    "region": "Sinnoh"
   },
   {
     "id": 421,
@@ -5247,9 +4407,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/421.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/421.png"
+    "region": "Sinnoh"
   },
   {
     "id": 422,
@@ -5259,9 +4417,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/422.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/422.png"
+    "region": "Sinnoh"
   },
   {
     "id": 423,
@@ -5272,9 +4428,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/423.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/423.png"
+    "region": "Sinnoh"
   },
   {
     "id": 424,
@@ -5284,9 +4438,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/424.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/424.png"
+    "region": "Sinnoh"
   },
   {
     "id": 425,
@@ -5297,9 +4449,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/425.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/425.png"
+    "region": "Sinnoh"
   },
   {
     "id": 426,
@@ -5310,9 +4460,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/426.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/426.png"
+    "region": "Sinnoh"
   },
   {
     "id": 427,
@@ -5322,9 +4470,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/427.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/427.png"
+    "region": "Sinnoh"
   },
   {
     "id": 428,
@@ -5334,9 +4480,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/428.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/428.png"
+    "region": "Sinnoh"
   },
   {
     "id": 429,
@@ -5346,9 +4490,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/429.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/429.png"
+    "region": "Sinnoh"
   },
   {
     "id": 430,
@@ -5359,9 +4501,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/430.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/430.png"
+    "region": "Sinnoh"
   },
   {
     "id": 431,
@@ -5371,9 +4511,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/431.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/431.png"
+    "region": "Sinnoh"
   },
   {
     "id": 432,
@@ -5383,9 +4521,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/432.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/432.png"
+    "region": "Sinnoh"
   },
   {
     "id": 433,
@@ -5395,9 +4531,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/433.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/433.png"
+    "region": "Sinnoh"
   },
   {
     "id": 434,
@@ -5408,9 +4542,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/434.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/434.png"
+    "region": "Sinnoh"
   },
   {
     "id": 435,
@@ -5421,9 +4553,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/435.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/435.png"
+    "region": "Sinnoh"
   },
   {
     "id": 436,
@@ -5434,9 +4564,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/436.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/436.png"
+    "region": "Sinnoh"
   },
   {
     "id": 437,
@@ -5447,9 +4575,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/437.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/437.png"
+    "region": "Sinnoh"
   },
   {
     "id": 438,
@@ -5459,9 +4585,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/438.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/438.png"
+    "region": "Sinnoh"
   },
   {
     "id": 439,
@@ -5472,9 +4596,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/439.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/439.png"
+    "region": "Sinnoh"
   },
   {
     "id": 440,
@@ -5484,9 +4606,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/440.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/440.png"
+    "region": "Sinnoh"
   },
   {
     "id": 441,
@@ -5497,9 +4617,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/441.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/441.png"
+    "region": "Sinnoh"
   },
   {
     "id": 442,
@@ -5510,9 +4628,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/442.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/442.png"
+    "region": "Sinnoh"
   },
   {
     "id": 443,
@@ -5523,9 +4639,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/443.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/443.png"
+    "region": "Sinnoh"
   },
   {
     "id": 444,
@@ -5536,9 +4650,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/444.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/444.png"
+    "region": "Sinnoh"
   },
   {
     "id": 445,
@@ -5549,9 +4661,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/445.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/445.png"
+    "region": "Sinnoh"
   },
   {
     "id": 446,
@@ -5561,9 +4671,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/446.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/446.png"
+    "region": "Sinnoh"
   },
   {
     "id": 447,
@@ -5573,9 +4681,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/447.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/447.png"
+    "region": "Sinnoh"
   },
   {
     "id": 448,
@@ -5586,9 +4692,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/448.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/448.png"
+    "region": "Sinnoh"
   },
   {
     "id": 449,
@@ -5598,9 +4702,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/449.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/449.png"
+    "region": "Sinnoh"
   },
   {
     "id": 450,
@@ -5610,9 +4712,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/450.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/450.png"
+    "region": "Sinnoh"
   },
   {
     "id": 451,
@@ -5623,9 +4723,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/451.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/451.png"
+    "region": "Sinnoh"
   },
   {
     "id": 452,
@@ -5636,9 +4734,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/452.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/452.png"
+    "region": "Sinnoh"
   },
   {
     "id": 453,
@@ -5649,9 +4745,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/453.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/453.png"
+    "region": "Sinnoh"
   },
   {
     "id": 454,
@@ -5662,9 +4756,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/454.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/454.png"
+    "region": "Sinnoh"
   },
   {
     "id": 455,
@@ -5674,9 +4766,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/455.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/455.png"
+    "region": "Sinnoh"
   },
   {
     "id": 456,
@@ -5686,9 +4776,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/456.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/456.png"
+    "region": "Sinnoh"
   },
   {
     "id": 457,
@@ -5698,9 +4786,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/457.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/457.png"
+    "region": "Sinnoh"
   },
   {
     "id": 458,
@@ -5711,9 +4797,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/458.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/458.png"
+    "region": "Sinnoh"
   },
   {
     "id": 459,
@@ -5724,9 +4808,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/459.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/459.png"
+    "region": "Sinnoh"
   },
   {
     "id": 460,
@@ -5737,9 +4819,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/460.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/460.png"
+    "region": "Sinnoh"
   },
   {
     "id": 461,
@@ -5750,9 +4830,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/461.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/461.png"
+    "region": "Sinnoh"
   },
   {
     "id": 462,
@@ -5763,9 +4841,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/462.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/462.png"
+    "region": "Sinnoh"
   },
   {
     "id": 463,
@@ -5775,9 +4851,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/463.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/463.png"
+    "region": "Sinnoh"
   },
   {
     "id": 464,
@@ -5788,9 +4862,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/464.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/464.png"
+    "region": "Sinnoh"
   },
   {
     "id": 465,
@@ -5800,9 +4872,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/465.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/465.png"
+    "region": "Sinnoh"
   },
   {
     "id": 466,
@@ -5812,9 +4882,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/466.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/466.png"
+    "region": "Sinnoh"
   },
   {
     "id": 467,
@@ -5824,9 +4892,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/467.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/467.png"
+    "region": "Sinnoh"
   },
   {
     "id": 468,
@@ -5837,9 +4903,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/468.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/468.png"
+    "region": "Sinnoh"
   },
   {
     "id": 469,
@@ -5850,9 +4914,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/469.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/469.png"
+    "region": "Sinnoh"
   },
   {
     "id": 470,
@@ -5862,9 +4924,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/470.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/470.png"
+    "region": "Sinnoh"
   },
   {
     "id": 471,
@@ -5874,9 +4934,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/471.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/471.png"
+    "region": "Sinnoh"
   },
   {
     "id": 472,
@@ -5887,9 +4945,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/472.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/472.png"
+    "region": "Sinnoh"
   },
   {
     "id": 473,
@@ -5900,9 +4956,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/473.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/473.png"
+    "region": "Sinnoh"
   },
   {
     "id": 474,
@@ -5912,9 +4966,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/474.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/474.png"
+    "region": "Sinnoh"
   },
   {
     "id": 475,
@@ -5925,9 +4977,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/475.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/475.png"
+    "region": "Sinnoh"
   },
   {
     "id": 476,
@@ -5938,9 +4988,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/476.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/476.png"
+    "region": "Sinnoh"
   },
   {
     "id": 477,
@@ -5950,9 +4998,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/477.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/477.png"
+    "region": "Sinnoh"
   },
   {
     "id": 478,
@@ -5963,9 +5009,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/478.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/478.png"
+    "region": "Sinnoh"
   },
   {
     "id": 479,
@@ -5976,9 +5020,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/479.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/479.png"
+    "region": "Sinnoh"
   },
   {
     "id": 480,
@@ -5988,9 +5030,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/480.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/480.png"
+    "region": "Sinnoh"
   },
   {
     "id": 481,
@@ -6000,9 +5040,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/481.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/481.png"
+    "region": "Sinnoh"
   },
   {
     "id": 482,
@@ -6012,9 +5050,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/482.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/482.png"
+    "region": "Sinnoh"
   },
   {
     "id": 483,
@@ -6025,9 +5061,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/483.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/483.png"
+    "region": "Sinnoh"
   },
   {
     "id": 484,
@@ -6038,9 +5072,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/484.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/484.png"
+    "region": "Sinnoh"
   },
   {
     "id": 485,
@@ -6051,9 +5083,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/485.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/485.png"
+    "region": "Sinnoh"
   },
   {
     "id": 486,
@@ -6063,9 +5093,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/486.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/486.png"
+    "region": "Sinnoh"
   },
   {
     "id": 487,
@@ -6076,9 +5104,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/487.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/487.png"
+    "region": "Sinnoh"
   },
   {
     "id": 488,
@@ -6088,9 +5114,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/488.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/488.png"
+    "region": "Sinnoh"
   },
   {
     "id": 489,
@@ -6100,9 +5124,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/489.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/489.png"
+    "region": "Sinnoh"
   },
   {
     "id": 490,
@@ -6112,9 +5134,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/490.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/490.png"
+    "region": "Sinnoh"
   },
   {
     "id": 491,
@@ -6124,9 +5144,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/491.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/491.png"
+    "region": "Sinnoh"
   },
   {
     "id": 492,
@@ -6136,9 +5154,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/492.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/492.png"
+    "region": "Sinnoh"
   },
   {
     "id": 493,
@@ -6148,9 +5164,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 4,
-    "region": "Sinnoh",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/493.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/493.png"
+    "region": "Sinnoh"
   },
   {
     "id": 494,
@@ -6161,9 +5175,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/494.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/494.png"
+    "region": "Unova"
   },
   {
     "id": 495,
@@ -6173,9 +5185,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/495.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/495.png"
+    "region": "Unova"
   },
   {
     "id": 496,
@@ -6185,9 +5195,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/496.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/496.png"
+    "region": "Unova"
   },
   {
     "id": 497,
@@ -6197,9 +5205,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/497.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/497.png"
+    "region": "Unova"
   },
   {
     "id": 498,
@@ -6209,9 +5215,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/498.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/498.png"
+    "region": "Unova"
   },
   {
     "id": 499,
@@ -6222,9 +5226,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/499.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/499.png"
+    "region": "Unova"
   },
   {
     "id": 500,
@@ -6235,9 +5237,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/500.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/500.png"
+    "region": "Unova"
   },
   {
     "id": 501,
@@ -6247,9 +5247,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/501.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/501.png"
+    "region": "Unova"
   },
   {
     "id": 502,
@@ -6259,9 +5257,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/502.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/502.png"
+    "region": "Unova"
   },
   {
     "id": 503,
@@ -6271,9 +5267,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/503.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/503.png"
+    "region": "Unova"
   },
   {
     "id": 504,
@@ -6283,9 +5277,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/504.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/504.png"
+    "region": "Unova"
   },
   {
     "id": 505,
@@ -6295,9 +5287,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/505.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/505.png"
+    "region": "Unova"
   },
   {
     "id": 506,
@@ -6307,9 +5297,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/506.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/506.png"
+    "region": "Unova"
   },
   {
     "id": 507,
@@ -6319,9 +5307,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/507.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/507.png"
+    "region": "Unova"
   },
   {
     "id": 508,
@@ -6331,9 +5317,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/508.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/508.png"
+    "region": "Unova"
   },
   {
     "id": 509,
@@ -6343,9 +5327,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/509.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/509.png"
+    "region": "Unova"
   },
   {
     "id": 510,
@@ -6355,9 +5337,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/510.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/510.png"
+    "region": "Unova"
   },
   {
     "id": 511,
@@ -6367,9 +5347,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/511.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/511.png"
+    "region": "Unova"
   },
   {
     "id": 512,
@@ -6379,9 +5357,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/512.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/512.png"
+    "region": "Unova"
   },
   {
     "id": 513,
@@ -6391,9 +5367,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/513.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/513.png"
+    "region": "Unova"
   },
   {
     "id": 514,
@@ -6403,9 +5377,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/514.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/514.png"
+    "region": "Unova"
   },
   {
     "id": 515,
@@ -6415,9 +5387,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/515.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/515.png"
+    "region": "Unova"
   },
   {
     "id": 516,
@@ -6427,9 +5397,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/516.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/516.png"
+    "region": "Unova"
   },
   {
     "id": 517,
@@ -6439,9 +5407,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/517.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/517.png"
+    "region": "Unova"
   },
   {
     "id": 518,
@@ -6451,9 +5417,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/518.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/518.png"
+    "region": "Unova"
   },
   {
     "id": 519,
@@ -6464,9 +5428,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/519.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/519.png"
+    "region": "Unova"
   },
   {
     "id": 520,
@@ -6477,9 +5439,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/520.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/520.png"
+    "region": "Unova"
   },
   {
     "id": 521,
@@ -6490,9 +5450,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/521.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/521.png"
+    "region": "Unova"
   },
   {
     "id": 522,
@@ -6502,9 +5460,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/522.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/522.png"
+    "region": "Unova"
   },
   {
     "id": 523,
@@ -6514,9 +5470,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/523.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/523.png"
+    "region": "Unova"
   },
   {
     "id": 524,
@@ -6526,9 +5480,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/524.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/524.png"
+    "region": "Unova"
   },
   {
     "id": 525,
@@ -6538,9 +5490,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/525.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/525.png"
+    "region": "Unova"
   },
   {
     "id": 526,
@@ -6550,9 +5500,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/526.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/526.png"
+    "region": "Unova"
   },
   {
     "id": 527,
@@ -6563,9 +5511,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/527.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/527.png"
+    "region": "Unova"
   },
   {
     "id": 528,
@@ -6576,9 +5522,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/528.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/528.png"
+    "region": "Unova"
   },
   {
     "id": 529,
@@ -6588,9 +5532,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/529.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/529.png"
+    "region": "Unova"
   },
   {
     "id": 530,
@@ -6601,9 +5543,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/530.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/530.png"
+    "region": "Unova"
   },
   {
     "id": 531,
@@ -6613,9 +5553,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/531.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/531.png"
+    "region": "Unova"
   },
   {
     "id": 532,
@@ -6625,9 +5563,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/532.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/532.png"
+    "region": "Unova"
   },
   {
     "id": 533,
@@ -6637,9 +5573,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/533.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/533.png"
+    "region": "Unova"
   },
   {
     "id": 534,
@@ -6649,9 +5583,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/534.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/534.png"
+    "region": "Unova"
   },
   {
     "id": 535,
@@ -6661,9 +5593,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/535.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/535.png"
+    "region": "Unova"
   },
   {
     "id": 536,
@@ -6674,9 +5604,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/536.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/536.png"
+    "region": "Unova"
   },
   {
     "id": 537,
@@ -6687,9 +5615,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/537.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/537.png"
+    "region": "Unova"
   },
   {
     "id": 538,
@@ -6699,9 +5625,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/538.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/538.png"
+    "region": "Unova"
   },
   {
     "id": 539,
@@ -6711,9 +5635,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/539.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/539.png"
+    "region": "Unova"
   },
   {
     "id": 540,
@@ -6724,9 +5646,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/540.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/540.png"
+    "region": "Unova"
   },
   {
     "id": 541,
@@ -6737,9 +5657,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/541.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/541.png"
+    "region": "Unova"
   },
   {
     "id": 542,
@@ -6750,9 +5668,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/542.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/542.png"
+    "region": "Unova"
   },
   {
     "id": 543,
@@ -6763,9 +5679,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/543.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/543.png"
+    "region": "Unova"
   },
   {
     "id": 544,
@@ -6776,9 +5690,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/544.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/544.png"
+    "region": "Unova"
   },
   {
     "id": 545,
@@ -6789,9 +5701,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/545.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/545.png"
+    "region": "Unova"
   },
   {
     "id": 546,
@@ -6802,9 +5712,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/546.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/546.png"
+    "region": "Unova"
   },
   {
     "id": 547,
@@ -6815,9 +5723,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/547.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/547.png"
+    "region": "Unova"
   },
   {
     "id": 548,
@@ -6827,9 +5733,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/548.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/548.png"
+    "region": "Unova"
   },
   {
     "id": 549,
@@ -6839,9 +5743,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/549.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/549.png"
+    "region": "Unova"
   },
   {
     "id": 550,
@@ -6851,9 +5753,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/550.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/550.png"
+    "region": "Unova"
   },
   {
     "id": 551,
@@ -6864,9 +5764,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/551.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/551.png"
+    "region": "Unova"
   },
   {
     "id": 552,
@@ -6877,9 +5775,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/552.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/552.png"
+    "region": "Unova"
   },
   {
     "id": 553,
@@ -6890,9 +5786,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/553.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/553.png"
+    "region": "Unova"
   },
   {
     "id": 554,
@@ -6902,9 +5796,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/554.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/554.png"
+    "region": "Unova"
   },
   {
     "id": 555,
@@ -6914,9 +5806,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/555.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/555.png"
+    "region": "Unova"
   },
   {
     "id": 556,
@@ -6926,9 +5816,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/556.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/556.png"
+    "region": "Unova"
   },
   {
     "id": 557,
@@ -6939,9 +5827,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/557.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/557.png"
+    "region": "Unova"
   },
   {
     "id": 558,
@@ -6952,9 +5838,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/558.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/558.png"
+    "region": "Unova"
   },
   {
     "id": 559,
@@ -6965,9 +5849,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/559.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/559.png"
+    "region": "Unova"
   },
   {
     "id": 560,
@@ -6978,9 +5860,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/560.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/560.png"
+    "region": "Unova"
   },
   {
     "id": 561,
@@ -6991,9 +5871,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/561.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/561.png"
+    "region": "Unova"
   },
   {
     "id": 562,
@@ -7003,9 +5881,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/562.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/562.png"
+    "region": "Unova"
   },
   {
     "id": 563,
@@ -7015,9 +5891,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/563.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/563.png"
+    "region": "Unova"
   },
   {
     "id": 564,
@@ -7028,9 +5902,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/564.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/564.png"
+    "region": "Unova"
   },
   {
     "id": 565,
@@ -7041,9 +5913,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/565.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/565.png"
+    "region": "Unova"
   },
   {
     "id": 566,
@@ -7054,9 +5924,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/566.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/566.png"
+    "region": "Unova"
   },
   {
     "id": 567,
@@ -7067,9 +5935,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/567.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/567.png"
+    "region": "Unova"
   },
   {
     "id": 568,
@@ -7079,9 +5945,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/568.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/568.png"
+    "region": "Unova"
   },
   {
     "id": 569,
@@ -7091,9 +5955,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/569.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/569.png"
+    "region": "Unova"
   },
   {
     "id": 570,
@@ -7103,9 +5965,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/570.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/570.png"
+    "region": "Unova"
   },
   {
     "id": 571,
@@ -7115,9 +5975,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/571.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/571.png"
+    "region": "Unova"
   },
   {
     "id": 572,
@@ -7127,9 +5985,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/572.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/572.png"
+    "region": "Unova"
   },
   {
     "id": 573,
@@ -7139,9 +5995,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/573.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/573.png"
+    "region": "Unova"
   },
   {
     "id": 574,
@@ -7151,9 +6005,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/574.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/574.png"
+    "region": "Unova"
   },
   {
     "id": 575,
@@ -7163,9 +6015,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/575.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/575.png"
+    "region": "Unova"
   },
   {
     "id": 576,
@@ -7175,9 +6025,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/576.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/576.png"
+    "region": "Unova"
   },
   {
     "id": 577,
@@ -7187,9 +6035,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/577.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/577.png"
+    "region": "Unova"
   },
   {
     "id": 578,
@@ -7199,9 +6045,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/578.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/578.png"
+    "region": "Unova"
   },
   {
     "id": 579,
@@ -7211,9 +6055,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/579.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/579.png"
+    "region": "Unova"
   },
   {
     "id": 580,
@@ -7224,9 +6066,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/580.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/580.png"
+    "region": "Unova"
   },
   {
     "id": 581,
@@ -7237,9 +6077,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/581.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/581.png"
+    "region": "Unova"
   },
   {
     "id": 582,
@@ -7249,9 +6087,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/582.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/582.png"
+    "region": "Unova"
   },
   {
     "id": 583,
@@ -7261,9 +6097,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/583.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/583.png"
+    "region": "Unova"
   },
   {
     "id": 584,
@@ -7273,9 +6107,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/584.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/584.png"
+    "region": "Unova"
   },
   {
     "id": 585,
@@ -7286,9 +6118,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/585.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/585.png"
+    "region": "Unova"
   },
   {
     "id": 586,
@@ -7299,9 +6129,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/586.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/586.png"
+    "region": "Unova"
   },
   {
     "id": 587,
@@ -7312,9 +6140,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/587.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/587.png"
+    "region": "Unova"
   },
   {
     "id": 588,
@@ -7324,9 +6150,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/588.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/588.png"
+    "region": "Unova"
   },
   {
     "id": 589,
@@ -7337,9 +6161,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/589.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/589.png"
+    "region": "Unova"
   },
   {
     "id": 590,
@@ -7350,9 +6172,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/590.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/590.png"
+    "region": "Unova"
   },
   {
     "id": 591,
@@ -7363,9 +6183,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/591.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/591.png"
+    "region": "Unova"
   },
   {
     "id": 592,
@@ -7376,9 +6194,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/592.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/592.png"
+    "region": "Unova"
   },
   {
     "id": 593,
@@ -7389,9 +6205,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/593.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/593.png"
+    "region": "Unova"
   },
   {
     "id": 594,
@@ -7401,9 +6215,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/594.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/594.png"
+    "region": "Unova"
   },
   {
     "id": 595,
@@ -7414,9 +6226,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/595.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/595.png"
+    "region": "Unova"
   },
   {
     "id": 596,
@@ -7427,9 +6237,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/596.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/596.png"
+    "region": "Unova"
   },
   {
     "id": 597,
@@ -7440,9 +6248,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/597.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/597.png"
+    "region": "Unova"
   },
   {
     "id": 598,
@@ -7453,9 +6259,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/598.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/598.png"
+    "region": "Unova"
   },
   {
     "id": 599,
@@ -7465,9 +6269,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/599.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/599.png"
+    "region": "Unova"
   },
   {
     "id": 600,
@@ -7477,9 +6279,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/600.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/600.png"
+    "region": "Unova"
   },
   {
     "id": 601,
@@ -7489,9 +6289,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/601.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/601.png"
+    "region": "Unova"
   },
   {
     "id": 602,
@@ -7501,9 +6299,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/602.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/602.png"
+    "region": "Unova"
   },
   {
     "id": 603,
@@ -7513,9 +6309,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/603.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/603.png"
+    "region": "Unova"
   },
   {
     "id": 604,
@@ -7525,9 +6319,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/604.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/604.png"
+    "region": "Unova"
   },
   {
     "id": 605,
@@ -7537,9 +6329,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/605.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/605.png"
+    "region": "Unova"
   },
   {
     "id": 606,
@@ -7549,9 +6339,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/606.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/606.png"
+    "region": "Unova"
   },
   {
     "id": 607,
@@ -7562,9 +6350,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/607.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/607.png"
+    "region": "Unova"
   },
   {
     "id": 608,
@@ -7575,9 +6361,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/608.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/608.png"
+    "region": "Unova"
   },
   {
     "id": 609,
@@ -7588,9 +6372,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/609.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/609.png"
+    "region": "Unova"
   },
   {
     "id": 610,
@@ -7600,9 +6382,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/610.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/610.png"
+    "region": "Unova"
   },
   {
     "id": 611,
@@ -7612,9 +6392,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/611.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/611.png"
+    "region": "Unova"
   },
   {
     "id": 612,
@@ -7624,9 +6402,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/612.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/612.png"
+    "region": "Unova"
   },
   {
     "id": 613,
@@ -7636,9 +6412,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/613.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/613.png"
+    "region": "Unova"
   },
   {
     "id": 614,
@@ -7648,9 +6422,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/614.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/614.png"
+    "region": "Unova"
   },
   {
     "id": 615,
@@ -7660,9 +6432,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/615.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/615.png"
+    "region": "Unova"
   },
   {
     "id": 616,
@@ -7672,9 +6442,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/616.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/616.png"
+    "region": "Unova"
   },
   {
     "id": 617,
@@ -7684,9 +6452,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/617.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/617.png"
+    "region": "Unova"
   },
   {
     "id": 618,
@@ -7697,9 +6463,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/618.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/618.png"
+    "region": "Unova"
   },
   {
     "id": 619,
@@ -7709,9 +6473,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/619.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/619.png"
+    "region": "Unova"
   },
   {
     "id": 620,
@@ -7721,9 +6483,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/620.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/620.png"
+    "region": "Unova"
   },
   {
     "id": 621,
@@ -7733,9 +6493,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/621.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/621.png"
+    "region": "Unova"
   },
   {
     "id": 622,
@@ -7746,9 +6504,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/622.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/622.png"
+    "region": "Unova"
   },
   {
     "id": 623,
@@ -7759,9 +6515,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/623.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/623.png"
+    "region": "Unova"
   },
   {
     "id": 624,
@@ -7772,9 +6526,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/624.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/624.png"
+    "region": "Unova"
   },
   {
     "id": 625,
@@ -7785,9 +6537,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/625.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/625.png"
+    "region": "Unova"
   },
   {
     "id": 626,
@@ -7797,9 +6547,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/626.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/626.png"
+    "region": "Unova"
   },
   {
     "id": 627,
@@ -7810,9 +6558,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/627.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/627.png"
+    "region": "Unova"
   },
   {
     "id": 628,
@@ -7823,9 +6569,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/628.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/628.png"
+    "region": "Unova"
   },
   {
     "id": 629,
@@ -7836,9 +6580,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/629.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/629.png"
+    "region": "Unova"
   },
   {
     "id": 630,
@@ -7849,9 +6591,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/630.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/630.png"
+    "region": "Unova"
   },
   {
     "id": 631,
@@ -7861,9 +6601,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/631.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/631.png"
+    "region": "Unova"
   },
   {
     "id": 632,
@@ -7874,9 +6612,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/632.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/632.png"
+    "region": "Unova"
   },
   {
     "id": 633,
@@ -7887,9 +6623,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/633.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/633.png"
+    "region": "Unova"
   },
   {
     "id": 634,
@@ -7900,9 +6634,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/634.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/634.png"
+    "region": "Unova"
   },
   {
     "id": 635,
@@ -7913,9 +6645,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/635.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/635.png"
+    "region": "Unova"
   },
   {
     "id": 636,
@@ -7926,9 +6656,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/636.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/636.png"
+    "region": "Unova"
   },
   {
     "id": 637,
@@ -7939,9 +6667,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/637.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/637.png"
+    "region": "Unova"
   },
   {
     "id": 638,
@@ -7952,9 +6678,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/638.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/638.png"
+    "region": "Unova"
   },
   {
     "id": 639,
@@ -7965,9 +6689,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/639.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/639.png"
+    "region": "Unova"
   },
   {
     "id": 640,
@@ -7978,9 +6700,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/640.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/640.png"
+    "region": "Unova"
   },
   {
     "id": 641,
@@ -7990,9 +6710,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/641.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/641.png"
+    "region": "Unova"
   },
   {
     "id": 642,
@@ -8003,9 +6721,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/642.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/642.png"
+    "region": "Unova"
   },
   {
     "id": 643,
@@ -8016,9 +6732,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/643.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/643.png"
+    "region": "Unova"
   },
   {
     "id": 644,
@@ -8029,9 +6743,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/644.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/644.png"
+    "region": "Unova"
   },
   {
     "id": 645,
@@ -8042,9 +6754,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/645.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/645.png"
+    "region": "Unova"
   },
   {
     "id": 646,
@@ -8055,9 +6765,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/646.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/646.png"
+    "region": "Unova"
   },
   {
     "id": 647,
@@ -8068,9 +6776,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/647.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/647.png"
+    "region": "Unova"
   },
   {
     "id": 648,
@@ -8081,9 +6787,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/648.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/648.png"
+    "region": "Unova"
   },
   {
     "id": 649,
@@ -8094,9 +6798,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 5,
-    "region": "Unova",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/649.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/649.png"
+    "region": "Unova"
   },
   {
     "id": 650,
@@ -8106,9 +6808,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/650.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/650.png"
+    "region": "Kalos"
   },
   {
     "id": 651,
@@ -8118,9 +6818,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/651.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/651.png"
+    "region": "Kalos"
   },
   {
     "id": 652,
@@ -8131,9 +6829,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/652.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/652.png"
+    "region": "Kalos"
   },
   {
     "id": 653,
@@ -8143,9 +6839,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/653.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/653.png"
+    "region": "Kalos"
   },
   {
     "id": 654,
@@ -8155,9 +6849,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/654.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/654.png"
+    "region": "Kalos"
   },
   {
     "id": 655,
@@ -8168,9 +6860,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/655.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/655.png"
+    "region": "Kalos"
   },
   {
     "id": 656,
@@ -8180,9 +6870,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/656.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/656.png"
+    "region": "Kalos"
   },
   {
     "id": 657,
@@ -8192,9 +6880,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/657.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/657.png"
+    "region": "Kalos"
   },
   {
     "id": 658,
@@ -8205,9 +6891,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/658.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/658.png"
+    "region": "Kalos"
   },
   {
     "id": 659,
@@ -8217,9 +6901,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/659.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/659.png"
+    "region": "Kalos"
   },
   {
     "id": 660,
@@ -8230,9 +6912,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/660.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/660.png"
+    "region": "Kalos"
   },
   {
     "id": 661,
@@ -8243,9 +6923,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/661.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/661.png"
+    "region": "Kalos"
   },
   {
     "id": 662,
@@ -8256,9 +6934,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/662.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/662.png"
+    "region": "Kalos"
   },
   {
     "id": 663,
@@ -8269,9 +6945,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/663.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/663.png"
+    "region": "Kalos"
   },
   {
     "id": 664,
@@ -8281,9 +6955,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/664.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/664.png"
+    "region": "Kalos"
   },
   {
     "id": 665,
@@ -8293,9 +6965,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/665.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/665.png"
+    "region": "Kalos"
   },
   {
     "id": 666,
@@ -8306,9 +6976,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/666.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/666.png"
+    "region": "Kalos"
   },
   {
     "id": 667,
@@ -8319,9 +6987,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/667.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/667.png"
+    "region": "Kalos"
   },
   {
     "id": 668,
@@ -8332,9 +6998,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/668.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/668.png"
+    "region": "Kalos"
   },
   {
     "id": 669,
@@ -8344,9 +7008,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/669.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/669.png"
+    "region": "Kalos"
   },
   {
     "id": 670,
@@ -8356,9 +7018,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/670.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/670.png"
+    "region": "Kalos"
   },
   {
     "id": 671,
@@ -8368,9 +7028,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/671.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/671.png"
+    "region": "Kalos"
   },
   {
     "id": 672,
@@ -8380,9 +7038,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/672.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/672.png"
+    "region": "Kalos"
   },
   {
     "id": 673,
@@ -8392,9 +7048,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/673.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/673.png"
+    "region": "Kalos"
   },
   {
     "id": 674,
@@ -8404,9 +7058,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/674.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/674.png"
+    "region": "Kalos"
   },
   {
     "id": 675,
@@ -8417,9 +7069,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/675.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/675.png"
+    "region": "Kalos"
   },
   {
     "id": 676,
@@ -8429,9 +7079,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/676.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/676.png"
+    "region": "Kalos"
   },
   {
     "id": 677,
@@ -8441,9 +7089,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/677.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/677.png"
+    "region": "Kalos"
   },
   {
     "id": 678,
@@ -8453,9 +7099,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/678.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/678.png"
+    "region": "Kalos"
   },
   {
     "id": 679,
@@ -8466,9 +7110,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/679.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/679.png"
+    "region": "Kalos"
   },
   {
     "id": 680,
@@ -8479,9 +7121,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/680.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/680.png"
+    "region": "Kalos"
   },
   {
     "id": 681,
@@ -8492,9 +7132,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/681.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/681.png"
+    "region": "Kalos"
   },
   {
     "id": 682,
@@ -8504,9 +7142,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/682.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/682.png"
+    "region": "Kalos"
   },
   {
     "id": 683,
@@ -8516,9 +7152,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/683.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/683.png"
+    "region": "Kalos"
   },
   {
     "id": 684,
@@ -8528,9 +7162,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/684.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/684.png"
+    "region": "Kalos"
   },
   {
     "id": 685,
@@ -8540,9 +7172,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/685.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/685.png"
+    "region": "Kalos"
   },
   {
     "id": 686,
@@ -8553,9 +7183,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/686.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/686.png"
+    "region": "Kalos"
   },
   {
     "id": 687,
@@ -8566,9 +7194,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/687.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/687.png"
+    "region": "Kalos"
   },
   {
     "id": 688,
@@ -8579,9 +7205,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/688.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/688.png"
+    "region": "Kalos"
   },
   {
     "id": 689,
@@ -8592,9 +7216,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/689.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/689.png"
+    "region": "Kalos"
   },
   {
     "id": 690,
@@ -8605,9 +7227,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/690.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/690.png"
+    "region": "Kalos"
   },
   {
     "id": 691,
@@ -8618,9 +7238,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/691.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/691.png"
+    "region": "Kalos"
   },
   {
     "id": 692,
@@ -8630,9 +7248,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/692.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/692.png"
+    "region": "Kalos"
   },
   {
     "id": 693,
@@ -8642,9 +7258,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/693.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/693.png"
+    "region": "Kalos"
   },
   {
     "id": 694,
@@ -8655,9 +7269,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/694.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/694.png"
+    "region": "Kalos"
   },
   {
     "id": 695,
@@ -8668,9 +7280,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/695.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/695.png"
+    "region": "Kalos"
   },
   {
     "id": 696,
@@ -8681,9 +7291,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/696.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/696.png"
+    "region": "Kalos"
   },
   {
     "id": 697,
@@ -8694,9 +7302,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/697.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/697.png"
+    "region": "Kalos"
   },
   {
     "id": 698,
@@ -8707,9 +7313,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/698.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/698.png"
+    "region": "Kalos"
   },
   {
     "id": 699,
@@ -8720,9 +7324,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/699.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/699.png"
+    "region": "Kalos"
   },
   {
     "id": 700,
@@ -8732,9 +7334,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/700.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/700.png"
+    "region": "Kalos"
   },
   {
     "id": 701,
@@ -8745,9 +7345,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/701.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/701.png"
+    "region": "Kalos"
   },
   {
     "id": 702,
@@ -8758,9 +7356,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/702.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/702.png"
+    "region": "Kalos"
   },
   {
     "id": 703,
@@ -8771,9 +7367,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/703.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/703.png"
+    "region": "Kalos"
   },
   {
     "id": 704,
@@ -8783,9 +7377,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/704.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/704.png"
+    "region": "Kalos"
   },
   {
     "id": 705,
@@ -8795,9 +7387,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/705.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/705.png"
+    "region": "Kalos"
   },
   {
     "id": 706,
@@ -8807,9 +7397,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/706.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/706.png"
+    "region": "Kalos"
   },
   {
     "id": 707,
@@ -8820,9 +7408,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/707.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/707.png"
+    "region": "Kalos"
   },
   {
     "id": 708,
@@ -8833,9 +7419,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/708.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/708.png"
+    "region": "Kalos"
   },
   {
     "id": 709,
@@ -8846,9 +7430,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/709.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/709.png"
+    "region": "Kalos"
   },
   {
     "id": 710,
@@ -8859,9 +7441,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/710.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/710.png"
+    "region": "Kalos"
   },
   {
     "id": 711,
@@ -8872,9 +7452,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/711.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/711.png"
+    "region": "Kalos"
   },
   {
     "id": 712,
@@ -8884,9 +7462,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/712.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/712.png"
+    "region": "Kalos"
   },
   {
     "id": 713,
@@ -8896,9 +7472,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/713.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/713.png"
+    "region": "Kalos"
   },
   {
     "id": 714,
@@ -8909,9 +7483,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/714.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/714.png"
+    "region": "Kalos"
   },
   {
     "id": 715,
@@ -8922,9 +7494,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/715.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/715.png"
+    "region": "Kalos"
   },
   {
     "id": 716,
@@ -8934,9 +7504,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/716.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/716.png"
+    "region": "Kalos"
   },
   {
     "id": 717,
@@ -8947,9 +7515,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/717.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/717.png"
+    "region": "Kalos"
   },
   {
     "id": 718,
@@ -8960,9 +7526,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/718.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/718.png"
+    "region": "Kalos"
   },
   {
     "id": 719,
@@ -8973,9 +7537,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/719.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/719.png"
+    "region": "Kalos"
   },
   {
     "id": 720,
@@ -8986,9 +7548,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/720.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/720.png"
+    "region": "Kalos"
   },
   {
     "id": 721,
@@ -8999,9 +7559,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 6,
-    "region": "Kalos",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/721.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/721.png"
+    "region": "Kalos"
   },
   {
     "id": 722,
@@ -9012,9 +7570,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/722.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/722.png"
+    "region": "Alola"
   },
   {
     "id": 723,
@@ -9025,9 +7581,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/723.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/723.png"
+    "region": "Alola"
   },
   {
     "id": 724,
@@ -9038,9 +7592,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/724.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/724.png"
+    "region": "Alola"
   },
   {
     "id": 725,
@@ -9050,9 +7602,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/725.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/725.png"
+    "region": "Alola"
   },
   {
     "id": 726,
@@ -9062,9 +7612,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/726.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/726.png"
+    "region": "Alola"
   },
   {
     "id": 727,
@@ -9075,9 +7623,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/727.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/727.png"
+    "region": "Alola"
   },
   {
     "id": 728,
@@ -9087,9 +7633,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/728.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/728.png"
+    "region": "Alola"
   },
   {
     "id": 729,
@@ -9099,9 +7643,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/729.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/729.png"
+    "region": "Alola"
   },
   {
     "id": 730,
@@ -9112,9 +7654,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/730.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/730.png"
+    "region": "Alola"
   },
   {
     "id": 731,
@@ -9125,9 +7665,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/731.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/731.png"
+    "region": "Alola"
   },
   {
     "id": 732,
@@ -9138,9 +7676,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/732.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/732.png"
+    "region": "Alola"
   },
   {
     "id": 733,
@@ -9151,9 +7687,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/733.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/733.png"
+    "region": "Alola"
   },
   {
     "id": 734,
@@ -9163,9 +7697,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/734.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/734.png"
+    "region": "Alola"
   },
   {
     "id": 735,
@@ -9175,9 +7707,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/735.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/735.png"
+    "region": "Alola"
   },
   {
     "id": 736,
@@ -9187,9 +7717,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/736.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/736.png"
+    "region": "Alola"
   },
   {
     "id": 737,
@@ -9200,9 +7728,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/737.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/737.png"
+    "region": "Alola"
   },
   {
     "id": 738,
@@ -9213,9 +7739,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/738.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/738.png"
+    "region": "Alola"
   },
   {
     "id": 739,
@@ -9225,9 +7749,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/739.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/739.png"
+    "region": "Alola"
   },
   {
     "id": 740,
@@ -9238,9 +7760,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/740.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/740.png"
+    "region": "Alola"
   },
   {
     "id": 741,
@@ -9251,9 +7771,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/741.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/741.png"
+    "region": "Alola"
   },
   {
     "id": 742,
@@ -9264,9 +7782,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/742.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/742.png"
+    "region": "Alola"
   },
   {
     "id": 743,
@@ -9277,9 +7793,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/743.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/743.png"
+    "region": "Alola"
   },
   {
     "id": 744,
@@ -9289,9 +7803,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/744.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/744.png"
+    "region": "Alola"
   },
   {
     "id": 745,
@@ -9301,9 +7813,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/745.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/745.png"
+    "region": "Alola"
   },
   {
     "id": 746,
@@ -9313,9 +7823,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/746.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/746.png"
+    "region": "Alola"
   },
   {
     "id": 747,
@@ -9326,9 +7834,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/747.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/747.png"
+    "region": "Alola"
   },
   {
     "id": 748,
@@ -9339,9 +7845,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/748.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/748.png"
+    "region": "Alola"
   },
   {
     "id": 749,
@@ -9351,9 +7855,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/749.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/749.png"
+    "region": "Alola"
   },
   {
     "id": 750,
@@ -9363,9 +7865,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/750.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/750.png"
+    "region": "Alola"
   },
   {
     "id": 751,
@@ -9376,9 +7876,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/751.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/751.png"
+    "region": "Alola"
   },
   {
     "id": 752,
@@ -9389,9 +7887,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/752.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/752.png"
+    "region": "Alola"
   },
   {
     "id": 753,
@@ -9401,9 +7897,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/753.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/753.png"
+    "region": "Alola"
   },
   {
     "id": 754,
@@ -9413,9 +7907,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/754.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/754.png"
+    "region": "Alola"
   },
   {
     "id": 755,
@@ -9426,9 +7918,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/755.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/755.png"
+    "region": "Alola"
   },
   {
     "id": 756,
@@ -9439,9 +7929,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/756.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/756.png"
+    "region": "Alola"
   },
   {
     "id": 757,
@@ -9452,9 +7940,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/757.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/757.png"
+    "region": "Alola"
   },
   {
     "id": 758,
@@ -9465,9 +7951,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/758.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/758.png"
+    "region": "Alola"
   },
   {
     "id": 759,
@@ -9478,9 +7962,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/759.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/759.png"
+    "region": "Alola"
   },
   {
     "id": 760,
@@ -9491,9 +7973,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/760.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/760.png"
+    "region": "Alola"
   },
   {
     "id": 761,
@@ -9503,9 +7983,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/761.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/761.png"
+    "region": "Alola"
   },
   {
     "id": 762,
@@ -9515,9 +7993,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/762.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/762.png"
+    "region": "Alola"
   },
   {
     "id": 763,
@@ -9527,9 +8003,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/763.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/763.png"
+    "region": "Alola"
   },
   {
     "id": 764,
@@ -9539,9 +8013,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/764.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/764.png"
+    "region": "Alola"
   },
   {
     "id": 765,
@@ -9552,9 +8024,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/765.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/765.png"
+    "region": "Alola"
   },
   {
     "id": 766,
@@ -9564,9 +8034,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/766.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/766.png"
+    "region": "Alola"
   },
   {
     "id": 767,
@@ -9577,9 +8045,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/767.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/767.png"
+    "region": "Alola"
   },
   {
     "id": 768,
@@ -9590,9 +8056,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/768.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/768.png"
+    "region": "Alola"
   },
   {
     "id": 769,
@@ -9603,9 +8067,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/769.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/769.png"
+    "region": "Alola"
   },
   {
     "id": 770,
@@ -9616,9 +8078,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/770.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/770.png"
+    "region": "Alola"
   },
   {
     "id": 771,
@@ -9628,9 +8088,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/771.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/771.png"
+    "region": "Alola"
   },
   {
     "id": 772,
@@ -9640,9 +8098,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/772.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/772.png"
+    "region": "Alola"
   },
   {
     "id": 773,
@@ -9652,9 +8108,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/773.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/773.png"
+    "region": "Alola"
   },
   {
     "id": 774,
@@ -9665,9 +8119,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/774.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/774.png"
+    "region": "Alola"
   },
   {
     "id": 775,
@@ -9677,9 +8129,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/775.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/775.png"
+    "region": "Alola"
   },
   {
     "id": 776,
@@ -9690,9 +8140,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/776.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/776.png"
+    "region": "Alola"
   },
   {
     "id": 777,
@@ -9703,9 +8151,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/777.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/777.png"
+    "region": "Alola"
   },
   {
     "id": 778,
@@ -9716,9 +8162,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/778.png"
+    "region": "Alola"
   },
   {
     "id": 779,
@@ -9729,9 +8173,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/779.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/779.png"
+    "region": "Alola"
   },
   {
     "id": 780,
@@ -9742,9 +8184,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/780.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/780.png"
+    "region": "Alola"
   },
   {
     "id": 781,
@@ -9755,9 +8195,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/781.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/781.png"
+    "region": "Alola"
   },
   {
     "id": 782,
@@ -9767,9 +8205,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/782.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/782.png"
+    "region": "Alola"
   },
   {
     "id": 783,
@@ -9780,9 +8216,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/783.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/783.png"
+    "region": "Alola"
   },
   {
     "id": 784,
@@ -9793,9 +8227,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/784.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/784.png"
+    "region": "Alola"
   },
   {
     "id": 785,
@@ -9806,9 +8238,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/785.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/785.png"
+    "region": "Alola"
   },
   {
     "id": 786,
@@ -9819,9 +8249,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/786.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/786.png"
+    "region": "Alola"
   },
   {
     "id": 787,
@@ -9832,9 +8260,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/787.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/787.png"
+    "region": "Alola"
   },
   {
     "id": 788,
@@ -9845,9 +8271,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/788.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/788.png"
+    "region": "Alola"
   },
   {
     "id": 789,
@@ -9857,9 +8281,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/789.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/789.png"
+    "region": "Alola"
   },
   {
     "id": 790,
@@ -9869,9 +8291,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/790.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/790.png"
+    "region": "Alola"
   },
   {
     "id": 791,
@@ -9882,9 +8302,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/791.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/791.png"
+    "region": "Alola"
   },
   {
     "id": 792,
@@ -9895,9 +8313,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/792.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/792.png"
+    "region": "Alola"
   },
   {
     "id": 793,
@@ -9908,9 +8324,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/793.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/793.png"
+    "region": "Alola"
   },
   {
     "id": 794,
@@ -9921,9 +8335,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/794.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/794.png"
+    "region": "Alola"
   },
   {
     "id": 795,
@@ -9934,9 +8346,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/795.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/795.png"
+    "region": "Alola"
   },
   {
     "id": 796,
@@ -9946,9 +8356,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/796.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/796.png"
+    "region": "Alola"
   },
   {
     "id": 797,
@@ -9959,9 +8367,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/797.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/797.png"
+    "region": "Alola"
   },
   {
     "id": 798,
@@ -9972,9 +8378,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/798.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/798.png"
+    "region": "Alola"
   },
   {
     "id": 799,
@@ -9985,9 +8389,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/799.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/799.png"
+    "region": "Alola"
   },
   {
     "id": 800,
@@ -9997,9 +8399,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/800.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/800.png"
+    "region": "Alola"
   },
   {
     "id": 801,
@@ -10010,9 +8410,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/801.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/801.png"
+    "region": "Alola"
   },
   {
     "id": 802,
@@ -10023,9 +8421,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/802.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/802.png"
+    "region": "Alola"
   },
   {
     "id": 803,
@@ -10035,9 +8431,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/803.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/803.png"
+    "region": "Alola"
   },
   {
     "id": 804,
@@ -10048,9 +8442,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/804.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/804.png"
+    "region": "Alola"
   },
   {
     "id": 805,
@@ -10061,9 +8453,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/805.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/805.png"
+    "region": "Alola"
   },
   {
     "id": 806,
@@ -10074,9 +8464,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/806.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/806.png"
+    "region": "Alola"
   },
   {
     "id": 807,
@@ -10086,9 +8474,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/807.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/807.png"
+    "region": "Alola"
   },
   {
     "id": 808,
@@ -10098,9 +8484,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/808.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/808.png"
+    "region": "Alola"
   },
   {
     "id": 809,
@@ -10110,9 +8494,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 7,
-    "region": "Alola",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/809.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/809.png"
+    "region": "Alola"
   },
   {
     "id": 810,
@@ -10122,9 +8504,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/810.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/810.png"
+    "region": "Galar"
   },
   {
     "id": 811,
@@ -10134,9 +8514,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/811.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/811.png"
+    "region": "Galar"
   },
   {
     "id": 812,
@@ -10146,9 +8524,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/812.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/812.png"
+    "region": "Galar"
   },
   {
     "id": 813,
@@ -10158,9 +8534,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/813.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/813.png"
+    "region": "Galar"
   },
   {
     "id": 814,
@@ -10170,9 +8544,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/814.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/814.png"
+    "region": "Galar"
   },
   {
     "id": 815,
@@ -10182,9 +8554,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/815.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/815.png"
+    "region": "Galar"
   },
   {
     "id": 816,
@@ -10194,9 +8564,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/816.png"
+    "region": "Galar"
   },
   {
     "id": 817,
@@ -10206,9 +8574,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/817.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/817.png"
+    "region": "Galar"
   },
   {
     "id": 818,
@@ -10218,9 +8584,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/818.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/818.png"
+    "region": "Galar"
   },
   {
     "id": 819,
@@ -10230,9 +8594,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/819.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/819.png"
+    "region": "Galar"
   },
   {
     "id": 820,
@@ -10242,9 +8604,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/820.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/820.png"
+    "region": "Galar"
   },
   {
     "id": 821,
@@ -10254,9 +8614,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/821.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/821.png"
+    "region": "Galar"
   },
   {
     "id": 822,
@@ -10266,9 +8624,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/822.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/822.png"
+    "region": "Galar"
   },
   {
     "id": 823,
@@ -10279,9 +8635,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/823.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/823.png"
+    "region": "Galar"
   },
   {
     "id": 824,
@@ -10291,9 +8645,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/824.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/824.png"
+    "region": "Galar"
   },
   {
     "id": 825,
@@ -10304,9 +8656,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/825.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/825.png"
+    "region": "Galar"
   },
   {
     "id": 826,
@@ -10317,9 +8667,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/826.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/826.png"
+    "region": "Galar"
   },
   {
     "id": 827,
@@ -10329,9 +8677,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/827.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/827.png"
+    "region": "Galar"
   },
   {
     "id": 828,
@@ -10341,9 +8687,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/828.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/828.png"
+    "region": "Galar"
   },
   {
     "id": 829,
@@ -10353,9 +8697,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/829.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/829.png"
+    "region": "Galar"
   },
   {
     "id": 830,
@@ -10365,9 +8707,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/830.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/830.png"
+    "region": "Galar"
   },
   {
     "id": 831,
@@ -10377,9 +8717,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/831.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/831.png"
+    "region": "Galar"
   },
   {
     "id": 832,
@@ -10389,9 +8727,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/832.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/832.png"
+    "region": "Galar"
   },
   {
     "id": 833,
@@ -10401,9 +8737,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/833.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/833.png"
+    "region": "Galar"
   },
   {
     "id": 834,
@@ -10414,9 +8748,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/834.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/834.png"
+    "region": "Galar"
   },
   {
     "id": 835,
@@ -10426,9 +8758,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/835.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/835.png"
+    "region": "Galar"
   },
   {
     "id": 836,
@@ -10438,9 +8768,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/836.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/836.png"
+    "region": "Galar"
   },
   {
     "id": 837,
@@ -10450,9 +8778,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/837.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/837.png"
+    "region": "Galar"
   },
   {
     "id": 838,
@@ -10463,9 +8789,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/838.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/838.png"
+    "region": "Galar"
   },
   {
     "id": 839,
@@ -10476,9 +8800,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/839.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/839.png"
+    "region": "Galar"
   },
   {
     "id": 840,
@@ -10489,9 +8811,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/840.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/840.png"
+    "region": "Galar"
   },
   {
     "id": 841,
@@ -10502,9 +8822,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/841.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/841.png"
+    "region": "Galar"
   },
   {
     "id": 842,
@@ -10515,9 +8833,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/842.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/842.png"
+    "region": "Galar"
   },
   {
     "id": 843,
@@ -10527,9 +8843,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/843.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/843.png"
+    "region": "Galar"
   },
   {
     "id": 844,
@@ -10539,9 +8853,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/844.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/844.png"
+    "region": "Galar"
   },
   {
     "id": 845,
@@ -10552,9 +8864,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/845.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/845.png"
+    "region": "Galar"
   },
   {
     "id": 846,
@@ -10564,9 +8874,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/846.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/846.png"
+    "region": "Galar"
   },
   {
     "id": 847,
@@ -10576,9 +8884,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/847.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/847.png"
+    "region": "Galar"
   },
   {
     "id": 848,
@@ -10589,9 +8895,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/848.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/848.png"
+    "region": "Galar"
   },
   {
     "id": 849,
@@ -10602,9 +8906,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/849.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/849.png"
+    "region": "Galar"
   },
   {
     "id": 850,
@@ -10615,9 +8917,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/850.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/850.png"
+    "region": "Galar"
   },
   {
     "id": 851,
@@ -10628,9 +8928,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/851.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/851.png"
+    "region": "Galar"
   },
   {
     "id": 852,
@@ -10640,9 +8938,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/852.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/852.png"
+    "region": "Galar"
   },
   {
     "id": 853,
@@ -10652,9 +8948,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/853.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/853.png"
+    "region": "Galar"
   },
   {
     "id": 854,
@@ -10664,9 +8958,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/854.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/854.png"
+    "region": "Galar"
   },
   {
     "id": 855,
@@ -10676,9 +8968,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/855.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/855.png"
+    "region": "Galar"
   },
   {
     "id": 856,
@@ -10688,9 +8978,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/856.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/856.png"
+    "region": "Galar"
   },
   {
     "id": 857,
@@ -10700,9 +8988,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/857.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/857.png"
+    "region": "Galar"
   },
   {
     "id": 858,
@@ -10713,9 +8999,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/858.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/858.png"
+    "region": "Galar"
   },
   {
     "id": 859,
@@ -10726,9 +9010,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/859.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/859.png"
+    "region": "Galar"
   },
   {
     "id": 860,
@@ -10739,9 +9021,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/860.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/860.png"
+    "region": "Galar"
   },
   {
     "id": 861,
@@ -10752,9 +9032,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/861.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/861.png"
+    "region": "Galar"
   },
   {
     "id": 862,
@@ -10765,9 +9043,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/862.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/862.png"
+    "region": "Galar"
   },
   {
     "id": 863,
@@ -10777,9 +9053,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/863.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/863.png"
+    "region": "Galar"
   },
   {
     "id": 864,
@@ -10789,9 +9063,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/864.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/864.png"
+    "region": "Galar"
   },
   {
     "id": 865,
@@ -10801,9 +9073,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/865.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/865.png"
+    "region": "Galar"
   },
   {
     "id": 866,
@@ -10814,9 +9084,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/866.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/866.png"
+    "region": "Galar"
   },
   {
     "id": 867,
@@ -10827,9 +9095,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/867.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/867.png"
+    "region": "Galar"
   },
   {
     "id": 868,
@@ -10839,9 +9105,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/868.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/868.png"
+    "region": "Galar"
   },
   {
     "id": 869,
@@ -10851,9 +9115,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/869.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/869.png"
+    "region": "Galar"
   },
   {
     "id": 870,
@@ -10863,9 +9125,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/870.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/870.png"
+    "region": "Galar"
   },
   {
     "id": 871,
@@ -10875,9 +9135,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/871.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/871.png"
+    "region": "Galar"
   },
   {
     "id": 872,
@@ -10888,9 +9146,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/872.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/872.png"
+    "region": "Galar"
   },
   {
     "id": 873,
@@ -10901,9 +9157,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/873.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/873.png"
+    "region": "Galar"
   },
   {
     "id": 874,
@@ -10913,9 +9167,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/874.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/874.png"
+    "region": "Galar"
   },
   {
     "id": 875,
@@ -10925,9 +9177,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/875.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/875.png"
+    "region": "Galar"
   },
   {
     "id": 876,
@@ -10938,9 +9188,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/876.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/876.png"
+    "region": "Galar"
   },
   {
     "id": 877,
@@ -10951,9 +9199,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/877.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/877.png"
+    "region": "Galar"
   },
   {
     "id": 878,
@@ -10963,9 +9209,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/878.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/878.png"
+    "region": "Galar"
   },
   {
     "id": 879,
@@ -10975,9 +9219,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/879.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/879.png"
+    "region": "Galar"
   },
   {
     "id": 880,
@@ -10988,9 +9230,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/880.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/880.png"
+    "region": "Galar"
   },
   {
     "id": 881,
@@ -11001,9 +9241,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/881.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/881.png"
+    "region": "Galar"
   },
   {
     "id": 882,
@@ -11014,9 +9252,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/882.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/882.png"
+    "region": "Galar"
   },
   {
     "id": 883,
@@ -11027,9 +9263,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/883.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/883.png"
+    "region": "Galar"
   },
   {
     "id": 884,
@@ -11040,9 +9274,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/884.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/884.png"
+    "region": "Galar"
   },
   {
     "id": 885,
@@ -11053,9 +9285,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/885.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/885.png"
+    "region": "Galar"
   },
   {
     "id": 886,
@@ -11066,9 +9296,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/886.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/886.png"
+    "region": "Galar"
   },
   {
     "id": 887,
@@ -11079,9 +9307,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/887.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/887.png"
+    "region": "Galar"
   },
   {
     "id": 888,
@@ -11091,9 +9317,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/888.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/888.png"
+    "region": "Galar"
   },
   {
     "id": 889,
@@ -11103,9 +9327,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/889.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/889.png"
+    "region": "Galar"
   },
   {
     "id": 890,
@@ -11116,9 +9338,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/890.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/890.png"
+    "region": "Galar"
   },
   {
     "id": 891,
@@ -11128,9 +9348,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/891.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/891.png"
+    "region": "Galar"
   },
   {
     "id": 892,
@@ -11141,9 +9359,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/892.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/892.png"
+    "region": "Galar"
   },
   {
     "id": 893,
@@ -11154,9 +9370,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/893.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/893.png"
+    "region": "Galar"
   },
   {
     "id": 894,
@@ -11166,9 +9380,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/894.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/894.png"
+    "region": "Galar"
   },
   {
     "id": 895,
@@ -11178,9 +9390,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/895.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/895.png"
+    "region": "Galar"
   },
   {
     "id": 896,
@@ -11190,9 +9400,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/896.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/896.png"
+    "region": "Galar"
   },
   {
     "id": 897,
@@ -11202,9 +9410,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/897.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/897.png"
+    "region": "Galar"
   },
   {
     "id": 898,
@@ -11215,9 +9421,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/898.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/898.png"
+    "region": "Galar"
   },
   {
     "id": 899,
@@ -11228,9 +9432,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/899.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/899.png"
+    "region": "Galar"
   },
   {
     "id": 900,
@@ -11241,9 +9443,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/900.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/900.png"
+    "region": "Galar"
   },
   {
     "id": 901,
@@ -11254,9 +9454,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/901.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/901.png"
+    "region": "Galar"
   },
   {
     "id": 902,
@@ -11267,9 +9465,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/902.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/902.png"
+    "region": "Galar"
   },
   {
     "id": 903,
@@ -11280,9 +9476,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/903.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/903.png"
+    "region": "Galar"
   },
   {
     "id": 904,
@@ -11293,9 +9487,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/904.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/904.png"
+    "region": "Galar"
   },
   {
     "id": 905,
@@ -11306,9 +9498,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 8,
-    "region": "Galar",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/905.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/905.png"
+    "region": "Galar"
   },
   {
     "id": 906,
@@ -11318,9 +9508,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/906.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/906.png"
+    "region": "Paldea"
   },
   {
     "id": 907,
@@ -11330,9 +9518,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/907.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/907.png"
+    "region": "Paldea"
   },
   {
     "id": 908,
@@ -11343,9 +9529,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/908.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/908.png"
+    "region": "Paldea"
   },
   {
     "id": 909,
@@ -11355,9 +9539,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/909.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/909.png"
+    "region": "Paldea"
   },
   {
     "id": 910,
@@ -11367,9 +9549,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/910.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/910.png"
+    "region": "Paldea"
   },
   {
     "id": 911,
@@ -11380,9 +9560,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/911.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/911.png"
+    "region": "Paldea"
   },
   {
     "id": 912,
@@ -11392,9 +9570,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/912.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/912.png"
+    "region": "Paldea"
   },
   {
     "id": 913,
@@ -11404,9 +9580,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/913.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/913.png"
+    "region": "Paldea"
   },
   {
     "id": 914,
@@ -11417,9 +9591,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/914.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/914.png"
+    "region": "Paldea"
   },
   {
     "id": 915,
@@ -11429,9 +9601,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/915.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/915.png"
+    "region": "Paldea"
   },
   {
     "id": 916,
@@ -11441,9 +9611,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/916.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/916.png"
+    "region": "Paldea"
   },
   {
     "id": 917,
@@ -11453,9 +9621,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/917.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/917.png"
+    "region": "Paldea"
   },
   {
     "id": 918,
@@ -11465,9 +9631,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/918.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/918.png"
+    "region": "Paldea"
   },
   {
     "id": 919,
@@ -11477,9 +9641,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/919.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/919.png"
+    "region": "Paldea"
   },
   {
     "id": 920,
@@ -11490,9 +9652,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/920.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/920.png"
+    "region": "Paldea"
   },
   {
     "id": 921,
@@ -11502,9 +9662,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/921.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/921.png"
+    "region": "Paldea"
   },
   {
     "id": 922,
@@ -11515,9 +9673,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/922.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/922.png"
+    "region": "Paldea"
   },
   {
     "id": 923,
@@ -11528,9 +9684,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/923.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/923.png"
+    "region": "Paldea"
   },
   {
     "id": 924,
@@ -11540,9 +9694,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/924.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/924.png"
+    "region": "Paldea"
   },
   {
     "id": 925,
@@ -11552,9 +9704,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/925.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/925.png"
+    "region": "Paldea"
   },
   {
     "id": 926,
@@ -11564,9 +9714,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/926.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/926.png"
+    "region": "Paldea"
   },
   {
     "id": 927,
@@ -11576,9 +9724,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/927.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/927.png"
+    "region": "Paldea"
   },
   {
     "id": 928,
@@ -11589,9 +9735,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/928.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/928.png"
+    "region": "Paldea"
   },
   {
     "id": 929,
@@ -11602,9 +9746,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/929.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/929.png"
+    "region": "Paldea"
   },
   {
     "id": 930,
@@ -11615,9 +9757,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/930.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/930.png"
+    "region": "Paldea"
   },
   {
     "id": 931,
@@ -11628,9 +9768,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/931.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/931.png"
+    "region": "Paldea"
   },
   {
     "id": 932,
@@ -11640,9 +9778,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/932.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/932.png"
+    "region": "Paldea"
   },
   {
     "id": 933,
@@ -11652,9 +9788,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/933.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/933.png"
+    "region": "Paldea"
   },
   {
     "id": 934,
@@ -11664,9 +9798,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/934.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/934.png"
+    "region": "Paldea"
   },
   {
     "id": 935,
@@ -11676,9 +9808,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/935.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/935.png"
+    "region": "Paldea"
   },
   {
     "id": 936,
@@ -11689,9 +9819,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/936.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/936.png"
+    "region": "Paldea"
   },
   {
     "id": 937,
@@ -11702,9 +9830,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/937.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/937.png"
+    "region": "Paldea"
   },
   {
     "id": 938,
@@ -11714,9 +9840,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/938.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/938.png"
+    "region": "Paldea"
   },
   {
     "id": 939,
@@ -11726,9 +9850,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/939.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/939.png"
+    "region": "Paldea"
   },
   {
     "id": 940,
@@ -11739,9 +9861,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/940.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/940.png"
+    "region": "Paldea"
   },
   {
     "id": 941,
@@ -11752,9 +9872,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/941.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/941.png"
+    "region": "Paldea"
   },
   {
     "id": 942,
@@ -11764,9 +9882,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/942.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/942.png"
+    "region": "Paldea"
   },
   {
     "id": 943,
@@ -11776,9 +9892,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/943.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/943.png"
+    "region": "Paldea"
   },
   {
     "id": 944,
@@ -11789,9 +9903,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/944.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/944.png"
+    "region": "Paldea"
   },
   {
     "id": 945,
@@ -11802,9 +9914,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/945.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/945.png"
+    "region": "Paldea"
   },
   {
     "id": 946,
@@ -11815,9 +9925,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/946.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/946.png"
+    "region": "Paldea"
   },
   {
     "id": 947,
@@ -11828,9 +9936,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/947.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/947.png"
+    "region": "Paldea"
   },
   {
     "id": 948,
@@ -11841,9 +9947,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/948.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/948.png"
+    "region": "Paldea"
   },
   {
     "id": 949,
@@ -11854,9 +9958,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/949.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/949.png"
+    "region": "Paldea"
   },
   {
     "id": 950,
@@ -11866,9 +9968,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "rock"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/950.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/950.png"
+    "region": "Paldea"
   },
   {
     "id": 951,
@@ -11878,9 +9978,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/951.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/951.png"
+    "region": "Paldea"
   },
   {
     "id": 952,
@@ -11891,9 +9989,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/952.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/952.png"
+    "region": "Paldea"
   },
   {
     "id": 953,
@@ -11903,9 +9999,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "bug"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/953.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/953.png"
+    "region": "Paldea"
   },
   {
     "id": 954,
@@ -11916,9 +10010,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/954.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/954.png"
+    "region": "Paldea"
   },
   {
     "id": 955,
@@ -11928,9 +10020,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/955.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/955.png"
+    "region": "Paldea"
   },
   {
     "id": 956,
@@ -11940,9 +10030,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/956.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/956.png"
+    "region": "Paldea"
   },
   {
     "id": 957,
@@ -11953,9 +10041,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/957.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/957.png"
+    "region": "Paldea"
   },
   {
     "id": 958,
@@ -11966,9 +10052,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/958.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/958.png"
+    "region": "Paldea"
   },
   {
     "id": 959,
@@ -11979,9 +10063,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/959.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/959.png"
+    "region": "Paldea"
   },
   {
     "id": 960,
@@ -11991,9 +10073,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/960.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/960.png"
+    "region": "Paldea"
   },
   {
     "id": 961,
@@ -12003,9 +10083,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/961.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/961.png"
+    "region": "Paldea"
   },
   {
     "id": 962,
@@ -12016,9 +10094,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/962.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/962.png"
+    "region": "Paldea"
   },
   {
     "id": 963,
@@ -12028,9 +10104,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/963.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/963.png"
+    "region": "Paldea"
   },
   {
     "id": 964,
@@ -12040,9 +10114,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/964.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/964.png"
+    "region": "Paldea"
   },
   {
     "id": 965,
@@ -12053,9 +10125,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/965.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/965.png"
+    "region": "Paldea"
   },
   {
     "id": 966,
@@ -12066,9 +10136,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/966.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/966.png"
+    "region": "Paldea"
   },
   {
     "id": 967,
@@ -12079,9 +10147,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/967.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/967.png"
+    "region": "Paldea"
   },
   {
     "id": 968,
@@ -12091,9 +10157,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/968.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/968.png"
+    "region": "Paldea"
   },
   {
     "id": 969,
@@ -12104,9 +10168,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/969.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/969.png"
+    "region": "Paldea"
   },
   {
     "id": 970,
@@ -12117,9 +10179,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/970.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/970.png"
+    "region": "Paldea"
   },
   {
     "id": 971,
@@ -12129,9 +10189,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/971.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/971.png"
+    "region": "Paldea"
   },
   {
     "id": 972,
@@ -12141,9 +10199,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/972.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/972.png"
+    "region": "Paldea"
   },
   {
     "id": 973,
@@ -12154,9 +10210,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/973.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/973.png"
+    "region": "Paldea"
   },
   {
     "id": 974,
@@ -12166,9 +10220,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/974.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/974.png"
+    "region": "Paldea"
   },
   {
     "id": 975,
@@ -12178,9 +10230,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/975.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/975.png"
+    "region": "Paldea"
   },
   {
     "id": 976,
@@ -12191,9 +10241,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/976.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/976.png"
+    "region": "Paldea"
   },
   {
     "id": 977,
@@ -12203,9 +10251,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/977.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/977.png"
+    "region": "Paldea"
   },
   {
     "id": 978,
@@ -12216,9 +10262,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/978.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/978.png"
+    "region": "Paldea"
   },
   {
     "id": 979,
@@ -12229,9 +10273,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/979.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/979.png"
+    "region": "Paldea"
   },
   {
     "id": 980,
@@ -12242,9 +10284,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/980.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/980.png"
+    "region": "Paldea"
   },
   {
     "id": 981,
@@ -12255,9 +10295,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/981.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/981.png"
+    "region": "Paldea"
   },
   {
     "id": 982,
@@ -12267,9 +10305,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/982.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/982.png"
+    "region": "Paldea"
   },
   {
     "id": 983,
@@ -12280,9 +10316,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/983.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/983.png"
+    "region": "Paldea"
   },
   {
     "id": 984,
@@ -12293,9 +10327,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/984.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/984.png"
+    "region": "Paldea"
   },
   {
     "id": 985,
@@ -12306,9 +10338,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/985.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/985.png"
+    "region": "Paldea"
   },
   {
     "id": 986,
@@ -12319,9 +10349,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/986.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/986.png"
+    "region": "Paldea"
   },
   {
     "id": 987,
@@ -12332,9 +10360,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/987.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/987.png"
+    "region": "Paldea"
   },
   {
     "id": 988,
@@ -12345,9 +10371,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/988.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/988.png"
+    "region": "Paldea"
   },
   {
     "id": 989,
@@ -12358,9 +10382,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/989.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/989.png"
+    "region": "Paldea"
   },
   {
     "id": 990,
@@ -12371,9 +10393,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "steel"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/990.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/990.png"
+    "region": "Paldea"
   },
   {
     "id": 991,
@@ -12384,9 +10404,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "water"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/991.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/991.png"
+    "region": "Paldea"
   },
   {
     "id": 992,
@@ -12397,9 +10415,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/992.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/992.png"
+    "region": "Paldea"
   },
   {
     "id": 993,
@@ -12410,9 +10426,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "flying"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/993.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/993.png"
+    "region": "Paldea"
   },
   {
     "id": 994,
@@ -12423,9 +10437,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "poison"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/994.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/994.png"
+    "region": "Paldea"
   },
   {
     "id": 995,
@@ -12436,9 +10448,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "electric"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/995.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/995.png"
+    "region": "Paldea"
   },
   {
     "id": 996,
@@ -12449,9 +10459,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/996.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/996.png"
+    "region": "Paldea"
   },
   {
     "id": 997,
@@ -12462,9 +10470,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/997.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/997.png"
+    "region": "Paldea"
   },
   {
     "id": 998,
@@ -12475,9 +10481,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/998.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/998.png"
+    "region": "Paldea"
   },
   {
     "id": 999,
@@ -12487,9 +10491,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/999.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/999.png"
+    "region": "Paldea"
   },
   {
     "id": 1000,
@@ -12500,9 +10502,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1000.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1000.png"
+    "region": "Paldea"
   },
   {
     "id": 1001,
@@ -12513,9 +10513,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1001.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1001.png"
+    "region": "Paldea"
   },
   {
     "id": 1002,
@@ -12526,9 +10524,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ice"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1002.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1002.png"
+    "region": "Paldea"
   },
   {
     "id": 1003,
@@ -12539,9 +10535,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ground"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1003.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1003.png"
+    "region": "Paldea"
   },
   {
     "id": 1004,
@@ -12552,9 +10546,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fire"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1004.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1004.png"
+    "region": "Paldea"
   },
   {
     "id": 1005,
@@ -12565,9 +10557,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dark"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1005.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1005.png"
+    "region": "Paldea"
   },
   {
     "id": 1006,
@@ -12578,9 +10568,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1006.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1006.png"
+    "region": "Paldea"
   },
   {
     "id": 1007,
@@ -12591,9 +10579,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1007.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1007.png"
+    "region": "Paldea"
   },
   {
     "id": 1008,
@@ -12604,9 +10590,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1008.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1008.png"
+    "region": "Paldea"
   },
   {
     "id": 1009,
@@ -12617,9 +10601,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1009.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1009.png"
+    "region": "Paldea"
   },
   {
     "id": 1010,
@@ -12630,9 +10612,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1010.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1010.png"
+    "region": "Paldea"
   },
   {
     "id": 1011,
@@ -12643,9 +10623,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1011.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1011.png"
+    "region": "Paldea"
   },
   {
     "id": 1012,
@@ -12656,9 +10634,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1012.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1012.png"
+    "region": "Paldea"
   },
   {
     "id": 1013,
@@ -12669,9 +10645,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1013.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1013.png"
+    "region": "Paldea"
   },
   {
     "id": 1014,
@@ -12682,9 +10656,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fighting"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1014.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1014.png"
+    "region": "Paldea"
   },
   {
     "id": 1015,
@@ -12695,9 +10667,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1015.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1015.png"
+    "region": "Paldea"
   },
   {
     "id": 1016,
@@ -12708,9 +10678,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "fairy"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1016.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1016.png"
+    "region": "Paldea"
   },
   {
     "id": 1017,
@@ -12720,9 +10688,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "grass"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1017.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1017.png"
+    "region": "Paldea"
   },
   {
     "id": 1018,
@@ -12733,9 +10699,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1018.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1018.png"
+    "region": "Paldea"
   },
   {
     "id": 1019,
@@ -12746,9 +10710,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1019.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1019.png"
+    "region": "Paldea"
   },
   {
     "id": 1020,
@@ -12759,9 +10721,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1020.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1020.png"
+    "region": "Paldea"
   },
   {
     "id": 1021,
@@ -12772,9 +10732,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "dragon"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1021.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1021.png"
+    "region": "Paldea"
   },
   {
     "id": 1022,
@@ -12785,9 +10743,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1022.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1022.png"
+    "region": "Paldea"
   },
   {
     "id": 1023,
@@ -12798,9 +10754,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "psychic"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1023.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1023.png"
+    "region": "Paldea"
   },
   {
     "id": 1024,
@@ -12810,9 +10764,7 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "normal"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1024.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1024.png"
+    "region": "Paldea"
   },
   {
     "id": 1025,
@@ -12823,11 +10775,16 @@ export const POKEDEX_DATA: PokedexEntry[] = [
       "ghost"
     ],
     "generation": 9,
-    "region": "Paldea",
-    "artwork": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1025.png",
-    "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1025.png"
+    "region": "Paldea"
   }
 ];
+
+const ARTWORK_BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon";
+export const POKEDEX_DATA: PokedexEntry[] = POKEDEX_RAW.map((entry) => ({
+  ...entry,
+  artwork: `${ARTWORK_BASE}/other/official-artwork/${entry.id}.png`,
+  sprite: `${ARTWORK_BASE}/${entry.id}.png`,
+}));
 
 export const GENERATION_REGIONS = [
   { gen: 1, region: "Kanto", range: "1–151", count: 151 },
@@ -12842,7 +10799,7 @@ export const GENERATION_REGIONS = [
 ];
 
 export function getPokemonByIdOrSlug(idOrSlug: string | number): PokedexEntry | undefined {
-  if (typeof idOrSlug === "number" || !isNaN(Number(idOrSlug))) {
+  if (typeof idOrSlug === "number" ? Number.isInteger(idOrSlug) : /^\d+$/.test(idOrSlug.trim())) {
     const num = Number(idOrSlug);
     return POKEDEX_DATA[num - 1];
   }

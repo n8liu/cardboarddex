@@ -112,6 +112,9 @@ export function CardPickerModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="card-picker-title"
         className="relative flex flex-col h-full max-h-[85vh] w-full max-w-4xl rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
@@ -122,12 +125,12 @@ export function CardPickerModal({
               <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-xs font-bold">
                 +{slotIndex + 1}
               </span>
-              <h2 className="font-mono text-sm sm:text-base font-bold text-slate-950 tracking-tight">
+              <h2 id="card-picker-title" className="font-mono text-sm sm:text-base font-bold text-slate-950 tracking-tight">
                 Insert Card into Page {pageIndex + 1} • Slot #{String(slotIndex + 1).padStart(2, "0")}
               </h2>
             </div>
             <p className="mt-0.5 font-mono text-xs text-slate-500">
-              Search the 54,680+ catalog by name, set, or character to assign this pocket.
+              Search the catalog by name, set, or character to assign this pocket.
             </p>
           </div>
 

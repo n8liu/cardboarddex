@@ -8,7 +8,7 @@ export class AdminApiError extends Error {
 export async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${resolveApiUrl()}/admin${path}`, {
     ...init, credentials: "include", cache: "no-store",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(init?.headers as Record<string, string> | undefined) },
   });
   if (!response.ok) {
     const message = response.status === 401 ? "Login required or session expired."

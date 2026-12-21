@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearClientCache, getCardSets, getLiveUpdates, getMarketMovers } from "@/lib/api";
+import { clearClientCache, getCard, getCardSets, getLiveUpdates, getMarketMovers, searchCards } from "@/lib/api";
 
 const fetchMock = vi.fn();
 const response = (data: unknown) => new Response(JSON.stringify(data));
@@ -174,4 +174,20 @@ it("requests every language's sets explicitly instead of the backend's English-o
   clearClientCache();
   await getCardSets("pokemon-japan");
   expect(String(fetchMock.mock.calls[1][0])).toContain("/cards/sets?game=pokemon-japan");
+});
+
+it("sends an explicit all-languages filter but omits game when unset", async () => {
+  fetchMock.mockImplementation(async () => response([]));
+  await searchCards("", { game: "all" });
+  expect(String(fetchMock.mock.calls[0][0])).toContain("game=all");
+  clearClientCache();
+  await searchCards("");
+  expect(String(fetchMock.mock.calls[1][0])).not.toContain("game=");
+});
+
+it("treats only a 404 status as a missing card", async () => {
+  fetchMock.mockResolvedValueOnce(new Response("err", { status: 500 }));
+  await expect(getCard("x404")).rejects.toThrow("returned 500");
+  fetchMock.mockResolvedValueOnce(new Response("nf", { status: 404 }));
+  await expect(getCard("x404")).resolves.toBeNull();
 });

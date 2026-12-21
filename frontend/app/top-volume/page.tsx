@@ -7,8 +7,6 @@ export const metadata: Metadata = {
   description: "Live rankings across three core market pillars: trending & most clicked cards, most searched Pokémon characters, and provider-reported graded sales activity across synced cards.",
 };
 
-export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 export default function TopVolumePage() {
   const initialData: TrendingDashboardResponse = {

@@ -1,10 +1,12 @@
 "use client";
+import { formatRelativeTime } from "@/lib/format";
 import { PriceComparison } from "@/components/price-comparison";
 import { CacheNotice, useCacheNotice } from "@/components/cache-notice";
 
 import { SectionLoadingBar } from "@/components/section-loading-bar";
 import Image from "@/components/card-image";
 import { useSearchParams } from "next/navigation";
+import { currentUrlParams, usePopStateSync } from "@/lib/url-state";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useCurrency } from "@/context/currency-context";
@@ -37,25 +39,6 @@ type MarketMoversDashboardProps = {
 function formatPercentage(value: number): string {
   const sign = value > 0 ? "+" : "";
   return `${sign}${value.toFixed(1)}%`;
-}
-
-function formatRelativeTime(dateStr: string | null | undefined): string {
-  if (!dateStr) return "Recently updated";
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return "Recently updated";
-    const diffMs = Date.now() - d.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    if (diffMins < 1) return "Just now";
-    if (diffMins < 60) return `${diffMins}m ago`;
-    const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `${diffHours}h ago`;
-    const diffDays = Math.floor(diffHours / 24);
-    if (diffDays < 30) return `${diffDays}d ago`;
-    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(d);
-  } catch {
-    return "Recently updated";
-  }
 }
 
 function MoverCard({ item }: { item: MarketMoverItem }) {
@@ -141,7 +124,7 @@ function MoverCard({ item }: { item: MarketMoverItem }) {
       </div>
 
       <div className="mt-2 text-[10px] text-slate-400">
-        {item.market_source === "pokemonpricetracker" ? "PPT" : "Legacy market history"} · Updated {formatRelativeTime(item.last_updated_at)}
+        {item.market_source === "pokemonpricetracker" ? "PPT" : "Legacy market history"} · Updated {formatRelativeTime(item.last_updated_at, "Recently updated")}
       </div>
     </CardLink>
   );
@@ -165,7 +148,7 @@ function MoverTableRow({ item, rank }: { item: MarketMoverItem; rank?: number })
       <td className="py-2.5 px-3">
         <CardLink
           href={`/cards/${encodeURIComponent(item.card_id)}`}
-          className="flex items-center gap-2.5 focus:outline-none"
+          className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
         >
           <div className="relative h-20 w-14 shrink-0 sm:h-24 sm:w-16 overflow-hidden rounded border border-slate-100 bg-slate-50">
             {imageFailed ? (
@@ -220,7 +203,7 @@ function MoverTableRow({ item, rank }: { item: MarketMoverItem; rank?: number })
         <PriceComparison value={item} period={item.period} />
       </td>
       <td className="hidden lg:table-cell py-2.5 px-3 text-right text-[11px] text-slate-400">
-        {formatRelativeTime(item.last_updated_at)}
+        {formatRelativeTime(item.last_updated_at, "Recently updated")}
       </td>
       <td className="py-2.5 pr-4 pl-2 text-right w-10">
         <CardLink
@@ -264,28 +247,26 @@ function MoverTableList({ items, showRank = true }: { items: MarketMoverItem[]; 
   );
 }
 
+function parseMoversParams(params: URLSearchParams, defaultPeriod: MoverPeriod | undefined) {
+  const p = (params.get("period") as MoverPeriod) || defaultPeriod || "24h";
+  const validPeriods: MoverPeriod[] = ["24h", "7d", "30d"];
+  const period = validPeriods.includes(p) ? p : "24h";
+  const d = (params.get("direction") as MoverDirection) || "all";
+  const validDirections: MoverDirection[] = ["all", "up", "down"];
+  const direction = validDirections.includes(d) ? d : "all";
+  const g = params.get("game");
+  const game: "pokemon" | "pokemon-japan" = g === "pokemon-japan" ? "pokemon-japan" : "pokemon";
+  const q = params.get("q")?.trim() ?? "";
+  const layout: "cards" | "table" = params.get("layout") === "table" ? "table" : "cards";
+  return { period, direction, game, q, layout };
+}
+
 export function MarketMoversDashboard({ initialData }: MarketMoversDashboardProps) {
   const searchParams = useSearchParams();
 
-  const getUrlParams = useCallback(() => {
-    const params = typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search)
-      : searchParams;
-    const p = (params.get("period") as MoverPeriod) || initialData.period || "24h";
-    const validPeriods: MoverPeriod[] = ["24h", "7d", "30d"];
-    const period = validPeriods.includes(p) ? p : "24h";
-    const d = (params.get("direction") as MoverDirection) || "all";
-    const validDirections: MoverDirection[] = ["all", "up", "down"];
-    const direction = validDirections.includes(d) ? d : "all";
-    const g = params.get("game");
-    const game: "pokemon" | "pokemon-japan" = g === "pokemon-japan" ? "pokemon-japan" : "pokemon";
-    const q = params.get("q")?.trim() ?? "";
-    const layout: "cards" | "table" = params.get("layout") === "table" ? "table" : "cards";
-    return { period, direction, game, q, layout };
-  }, [initialData.period, searchParams]);
 
   const { formatPrice } = useCurrency();
-  const initialParams = getUrlParams();
+  const [initialParams] = useState(() => parseMoversParams(currentUrlParams(searchParams), initialData.period));
   const [cacheMetadata, setCacheMetadata] = useCacheNotice();
   const previousFilters = useRef<string | null>(null);
   const foregroundController = useRef<AbortController | null>(null);
@@ -311,14 +292,18 @@ export function MarketMoversDashboard({ initialData }: MarketMoversDashboardProp
       if (saved === "cards" || saved === "table") {
         setLayoutMode(saved);
       }
-    } catch {}
+    } catch (err) {
+      console.warn("[MarketMovers] Reading saved layout failed:", err);
+    }
   }, []);
 
   const handleLayoutModeChange = (mode: "cards" | "table") => {
     setLayoutMode(mode);
     try {
       localStorage.setItem("cardboarddex_movers_layout", mode);
-    } catch {}
+    } catch (err) {
+      console.warn("[MarketMovers] Saving layout failed:", err);
+    }
   };
 
   const fetchFresh = useCallback(
@@ -358,19 +343,15 @@ export function MarketMoversDashboard({ initialData }: MarketMoversDashboardProp
     [perPage]
   );
 
-  useEffect(() => {
-    const handlePopState = () => {
-      const params = getUrlParams();
-      setPeriod(params.period);
-      setDirection(params.direction);
-      setGame(params.game);
-      setSearchTerm(params.q);
-      setLayoutMode(params.layout);
-      void fetchFresh(params.period, params.game);
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, [getUrlParams, fetchFresh]);
+  usePopStateSync((urlParams) => {
+    const params = parseMoversParams(urlParams, initialData.period);
+    setPeriod(params.period);
+    setDirection(params.direction);
+    setGame(params.game);
+    setSearchTerm(params.q);
+    setLayoutMode(params.layout);
+    void fetchFresh(params.period, params.game);
+  });
 
   // Keep URL in sync with active filters
   useEffect(() => {

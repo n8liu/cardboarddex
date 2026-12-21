@@ -23,7 +23,7 @@ export function BinderPageView() {
     removePage,
     setBinderName,
     clearBinder,
-    allCardIds,
+    slotCardIds,
     totalCardCount,
     isHydrated,
   } = useBinder();
@@ -51,22 +51,21 @@ export function BinderPageView() {
   useEffect(() => {
     if (!isHydrated) return;
 
-    let cancelled = false;
+    const controller = new AbortController();
 
-    fetchPortfolioDataWithFallback(allCardIds, 365)
+    fetchPortfolioDataWithFallback(slotCardIds, 365, { abortSignal: controller.signal })
       .then((data) => {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setValuation(data);
         }
       })
       .catch((err) => {
+        if (controller.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) return;
         console.error("[BinderPageView] Valuation fetch error:", err);
       });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [allCardIds, isHydrated]);
+    return () => controller.abort();
+  }, [slotCardIds, isHydrated]);
 
   // Card map by card ID for O(1) slot hydration
   const cardMap = useMemo(() => {

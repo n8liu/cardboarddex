@@ -83,4 +83,18 @@ describe("BinderContext", () => {
     expect(result.current.binder.pages[0].slots[2]).toBeUndefined();
     expect(result.current.binder.pages[1].slots[5]).toBe("base1-4");
   });
+
+  it("counts duplicate copies and persists after updates", () => {
+    const { result } = renderHook(() => useBinder(), { wrapper });
+    act(() => {
+      result.current.addCardToSlot(0, 0, "a");
+    });
+    act(() => {
+      result.current.addCardToSlot(0, 1, "a");
+    });
+    expect(result.current.totalCardCount).toBe(2);
+    expect(result.current.slotCardIds).toEqual(["a", "a"]);
+    expect(result.current.allCardIds).toEqual(["a"]);
+    expect(localStorage.getItem("cardboarddex_binder")).toContain('"a"');
+  });
 });

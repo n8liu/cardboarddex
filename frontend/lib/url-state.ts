@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+
 /**
  * Write filter state into the URL (null/empty removes a param). A discrete filter change
  * pushes a history entry so Back restores the previous view; a change limited to
@@ -19,4 +21,21 @@ export function writeUrlFilters(values: Record<string, string | null | undefined
   const href = `${url.pathname}${url.search}`;
   if (changed.every((key) => replaceKeys.includes(key))) window.history.replaceState(null, "", href);
   else window.history.pushState(null, "", href);
+}
+
+export function currentUrlParams(fallback: { toString(): string }): URLSearchParams {
+  return typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams(fallback.toString());
+}
+
+/** Calls the latest `onPop` with the URL's params on browser back/forward. */
+export function usePopStateSync(onPop: (params: URLSearchParams) => void): void {
+  const handler = useRef(onPop);
+  useEffect(() => {
+    handler.current = onPop;
+  });
+  useEffect(() => {
+    const listener = () => handler.current(new URLSearchParams(window.location.search));
+    window.addEventListener("popstate", listener);
+    return () => window.removeEventListener("popstate", listener);
+  }, []);
 }

@@ -10,7 +10,7 @@ import Image from "@/components/card-image";
 import { SearchAutocomplete } from "@/components/search-autocomplete";
 import { HistorySparkline } from "@/components/market-history-panel";
 import { RecentlyViewed } from "@/components/recently-viewed";
-import { openCommandPalette } from "@/components/command-palette";
+import { openCommandPalette } from "@/lib/command-palette-events";
 import { FEATURED_POKEMON } from "@/lib/featured-pokemon";
 import { cardImageUrl, getHomeOverview } from "@/lib/api";
 import { isSealedProduct } from "@/lib/pokemon-card-summary";

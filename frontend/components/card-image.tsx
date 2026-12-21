@@ -10,7 +10,8 @@ export function isDirectCardImage(src: ImageProps["src"]): boolean {
     return url.hostname === "images.cardboarddex.app" ||
       (/^\/cards\/[A-Za-z0-9_-]+\/image$/.test(url.pathname) &&
         ["api.cardboarddex.app", "cardboarddex.app", "localhost", "127.0.0.1"].includes(url.hostname));
-  } catch {
+  } catch (err) {
+    console.warn("[CardImage] Invalid image URL:", err);
     return false;
   }
 }

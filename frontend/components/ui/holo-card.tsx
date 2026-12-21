@@ -36,8 +36,7 @@ export function resolveFoilType(rarity?: string | null): FoilType {
     r.includes("art rare") ||
     r.includes("radiant") ||
     r.includes("shiny") ||
-    r.includes("sar") ||
-    r.includes("ar") ||
+    /\b(?:sar|ar|sir|chr)\b/.test(r) ||
     r.includes("trainer gallery") ||
     r.includes("character rare")
   ) {

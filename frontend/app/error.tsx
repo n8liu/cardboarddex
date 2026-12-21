@@ -19,18 +19,13 @@ export default function ErrorPage({
     <main className="mx-auto min-h-[70vh] max-w-2xl px-5 py-20 text-center sm:px-8">
       <h1 className="text-2xl font-semibold text-zinc-950">Couldn&apos;t load the catalog</h1>
       <p className="mt-3 text-sm text-zinc-500">
-        {error?.message || "An unexpected error occurred while communicating with the server."}
+        An unexpected error occurred while communicating with the server.
+        {error?.digest ? ` (ref ${error.digest})` : null}
       </p>
       <div className="mt-6 flex justify-center gap-3">
         <button
           className="rounded-md bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 transition shadow-xs"
-          onClick={() => {
-            if (typeof window !== "undefined") {
-              window.location.reload();
-            } else {
-              reset();
-            }
-          }}
+          onClick={() => window.location.reload()}
           type="button"
         >
           Reload page

@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { CommandPalette, openCommandPalette } from "@/components/command-palette";
+import { CommandPalette } from "@/components/command-palette";
+import { openCommandPalette } from "@/lib/command-palette-events";
 import { getCardSets, searchCards } from "@/lib/api";
 
 const push = vi.fn();

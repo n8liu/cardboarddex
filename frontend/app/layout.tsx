@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IBM_Plex_Mono } from "next/font/google";
 import { Suspense } from "react";
 import Link from "next/link";
 import { AnalyticsTracker, AnalyticsPreference } from "@/components/analytics-tracker";
@@ -11,6 +12,14 @@ import { MobileSearchFocus } from "@/components/mobile-search-focus";
 import "./globals.css";
 
 
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-plex-mono",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://cardboarddex.app"),
   title: "CardboardDex - Pokémon Card Price Tracker & Market Analytics",
@@ -21,14 +30,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={plexMono.variable}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap"
-          rel="stylesheet"
-        />
         {/* Performance Resource Hints */}
         <link rel="preconnect" href="https://api.cardboarddex.app" />
         <link rel="dns-prefetch" href="https://api.cardboarddex.app" />

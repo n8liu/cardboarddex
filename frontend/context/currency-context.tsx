@@ -15,6 +15,26 @@ export const SUPPORTED_CURRENCIES: {
   { code: "GBP", symbol: "£", label: "GBP (£)" },
 ];
 
+/** Date the static exchange rates below were committed; converted prices are approximate. */
+export const EXCHANGE_RATES_AS_OF = "2026-09-14";
+
+const formatterCache = new Map<string, Intl.NumberFormat>();
+
+function currencyFormatter(currency: SupportedCurrency, fractionDigits: number): Intl.NumberFormat {
+  const key = `${currency}:${fractionDigits}`;
+  let formatter = formatterCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(currency === "JPY" ? "ja-JP" : "en-US", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: fractionDigits,
+      minimumFractionDigits: fractionDigits,
+    });
+    formatterCache.set(key, formatter);
+  }
+  return formatter;
+}
+
 const EXCHANGE_RATES: Record<SupportedCurrency, number> = {
   USD: 1.0,
   EUR: 0.92,
@@ -52,8 +72,8 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
       if (saved && ["USD", "JPY", "EUR", "GBP"].includes(saved)) {
         setCurrencyState(saved);
       }
-    } catch {
-      // Ignore localStorage errors in restricted environments
+    } catch (err) {
+      console.warn("[CurrencyContext] Reading saved currency failed:", err);
     }
   }, []);
 
@@ -61,8 +81,8 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     setCurrencyState(c);
     try {
       localStorage.setItem("cardboarddex_currency", c);
-    } catch {
-      // Ignore
+    } catch (err) {
+      console.warn("[CurrencyContext] Saving currency failed:", err);
     }
   };
 
@@ -87,12 +107,8 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     const converted = usdValue * rate;
     const fractionDigits = digits !== undefined ? digits : currency === "JPY" ? 0 : 2;
 
-    return new Intl.NumberFormat(currency === "JPY" ? "ja-JP" : "en-US", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: fractionDigits,
-      minimumFractionDigits: fractionDigits,
-    }).format(converted);
+    const formatted = currencyFormatter(currency, fractionDigits).format(converted);
+    return currency === "USD" ? formatted : `≈ ${formatted}`;
   };
 
   return (

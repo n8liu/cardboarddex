@@ -6,11 +6,6 @@ export default defineConfig({
     environment: "happy-dom",
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
-    server: {
-      deps: {
-        inline: [/@asamuzakjp\/css-color/, /@csstools/],
-      },
-    },
   },
   resolve: {
     alias: {
