@@ -2,6 +2,7 @@ from app.services.observation_stats import card_observation_stats, dashboard_obs
 from app.config import get_settings
 from app.services.image_delivery import card_image_url, image_generation, has_card_image
 from app.common.cache import TTLCache
+import heapq
 import logging
 import re
 import time
@@ -277,11 +278,12 @@ def calculate_trending_cards(
                     rows_map[r.id] = r
 
     else:
-        eligible_snapshot = [r for r in _snapshot if _is_trending_card_eligible(r)]
-        rows_map = {r.id: r for r in sorted(eligible_snapshot, key=lambda r: (-r.obs_cnt, r.id))[:200]}
-        clicked_ids = [cid for cid, count in card_clicks.items() if count > 0 and cid not in rows_map]
-        clicked_ids = [cid for cid in clicked_ids if any(r.id == cid for r in eligible_snapshot)]
-        rows_map.update({r.id: r for r in eligible_snapshot if r.id in set(clicked_ids[:100])})
+        # Keyed lookups: scanning the 55k-card snapshot per clicked card outlasts the host's time limit.
+        eligible = {r.id: r for r in _snapshot if _is_trending_card_eligible(r)}
+        rows_map = {r.id: r for r in heapq.nsmallest(200, eligible.values(), key=lambda r: (-r.obs_cnt, r.id))}
+        clicked_ids = [cid for cid, count in card_clicks.items()
+                       if count > 0 and cid in eligible and cid not in rows_map][:100]
+        rows_map.update((cid, eligible[cid]) for cid in clicked_ids)
 
     rows = list(rows_map.values())
     card_ids = list(rows_map.keys())

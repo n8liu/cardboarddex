@@ -663,6 +663,32 @@ def test_track_unknown_card_is_ignored(client: TestClient) -> None:
     assert "does-not-exist" not in _IN_MEMORY_CARD_CLICKS
 
 
+def test_snapshot_ranking_reads_each_row_a_fixed_number_of_times(seeded_db: Session) -> None:
+    """Rescanning the catalog per clicked card outlasted the host's 110s limit in production."""
+    reads = 0
+
+    class Row:
+        name, number, rarity, image_url = "Pikachu", "1", "Rare", "https://img.test/a.png"
+        set_id, set_name, avg_price, max_price = "s", "Set", 1.0, 1.0
+
+        def __init__(self, n: int):
+            self._id, self.obs_cnt = f"row-{n:04}", 2000 - n
+
+        @property
+        def id(self) -> str:
+            nonlocal reads
+            reads += 1
+            return self._id
+
+    rows = [Row(n) for n in range(2000)]
+    clicks = {f"row-{n:04}": 1 for n in range(1999, 999, -1)}
+    items = calculate_trending_cards(seeded_db, limit=500, _snapshot=rows, card_clicks=clicks)
+    assert reads < 10 * len(rows)
+    # The 200 most observed cards, plus the first 100 clicked ones.
+    ids = {item.card_id for item in items}
+    assert ids == {f"row-{n:04}" for n in [*range(200), *range(1900, 2000)]}
+
+
 def test_observation_windows_do_not_overlap() -> None:
     from app.services.observation_stats import observation_windows
     now = datetime(2026, 3, 1, tzinfo=UTC)
