@@ -189,3 +189,26 @@ def test_portfolio_api_endpoint(client: TestClient, test_db: Session) -> None:
     assert data["total_current_value"] == 42.50
     assert len(data["cards"]) == 1
     assert data["cards"][0]["name"] == "Mewtwo V"
+
+
+def test_portfolio_counts_each_duplicate_copy(test_db: Session) -> None:
+    now = datetime.now(UTC)
+    test_db.add(Set(id="base1", name="Base Set", release_date=date(1999, 1, 9)))
+    test_db.add_all([
+        Card(id="c1", set_id="base1", name="Charizard", number="4", rarity="Rare Holo"),
+        Card(id="c2", set_id="base1", name="Blastoise", number="2", rarity="Rare Holo"),
+    ])
+    for cid, price in (("c1", 300.0), ("c2", 100.0)):
+        test_db.add(ProviderCardState(provider="tcgapi", card_id=cid, match_status="matched", last_synced_at=now,
+                                      payload={"prices": {"market_price": price}}))
+    test_db.add(PriceObservation(fingerprint="fp-dup", provider="tcgapi", provider_card_id="c1", card_id="c1",
+        variant_id="c1:normal", price=Decimal("250.0"), currency="USD", observed_at=now - timedelta(days=3)))
+    test_db.commit()
+
+    res = calculate_portfolio_valuation(test_db, ["c1", "c1", "c2"])
+    assert res.total_cards == 3
+    assert res.total_current_value == 700.0
+    assert next(c for c in res.cards if c.id == "c1").market_price == 300.0
+    point = next(p for p in res.history if p.date == (now - timedelta(days=3)).date().isoformat())
+    assert point.total_value == 500.0
+    assert point.card_count == 2

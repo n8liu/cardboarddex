@@ -2,25 +2,29 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from app.common.rate_limiter import rate_limit
+from app.common.response_cache import cached_read
+from app.config import get_settings
 from app.database import get_db
 from app.models import Card, PriceObservation
 from app.services.market_data_service import freshness, history_series, sales_activity
 
 router = APIRouter(tags=["Provider market data"])
+HEAVY_LIMIT = Depends(rate_limit(max_requests=get_settings().rate_limit_heavy_per_minute, bucket="heavy"))
 
 
-@router.get("/market/graded-sales-activity")
+@router.get("/market/graded-sales-activity", dependencies=[HEAVY_LIMIT])
+@cached_read("graded_sales_activity", fresh=300, maximum=1800)
 def get_graded_sales_activity(response: Response, q: str = Query(default="", max_length=120),
-                              db: Session = Depends(get_db)):
+                              db: Session = Depends(get_db)) -> dict:
     from app.services.ppt_prices import graded_sales_activity
-    response.headers["Cache-Control"] = "public, max-age=60"
     return graded_sales_activity(db, q)
 
 
-@router.get("/market/sales-activity")
+@router.get("/market/sales-activity", dependencies=[HEAVY_LIMIT])
+@cached_read("sales_activity", fresh=300, maximum=1800)
 def get_sales_activity(response: Response, days: Literal["7", "30", "90"] = "30",
-                       q: str = Query(default="", max_length=120), db: Session = Depends(get_db)):
-    response.headers["Cache-Control"] = "public, max-age=60"
+                       q: str = Query(default="", max_length=120), db: Session = Depends(get_db)) -> dict:
     return sales_activity(db, int(days), q)
 
 

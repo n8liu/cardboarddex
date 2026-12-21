@@ -40,14 +40,15 @@ def part_key(name: str, part: str = "all") -> str:
     return f"cardboarddex:{source_key}:{name}-snapshot:v1:{part}"
 
 
-def is_due(redis, name: str, parts: list[str]) -> bool:
+def is_due(redis, name: str, parts: list[str], refresh_seconds: int = REFRESH_SECONDS) -> bool:
     """Due when any part is missing or the oldest part was published 12+ hours ago."""
     keys = [part_key(name, part) for part in parts]
     ttls = [redis.ttl(key) for key in keys]
-    return any(ttl is None or ttl < 0 for ttl in ttls) or min(ttls) <= MAX_SECONDS - REFRESH_SECONDS
+    return any(ttl is None or ttl < 0 for ttl in ttls) or min(ttls) <= MAX_SECONDS - refresh_seconds
 
 
-def refresh(name: str, parts: list[str], build: Callable[[Session, datetime], dict[str, str]], *, force=False) -> bool:
+def refresh(name: str, parts: list[str], build: Callable[[Session, datetime], dict[str, str]], *, force=False,
+            refresh_seconds: int = REFRESH_SECONDS) -> bool:
     """Build and publish every part together under one lease; False when skipped or failed."""
     started = time.monotonic()
     redis = get_redis()
@@ -57,13 +58,13 @@ def refresh(name: str, parts: list[str], build: Callable[[Session, datetime], di
     lock, token = part_key(name, "lock"), uuid.uuid4().hex
     acquired = False
     try:
-        if not force and not is_due(redis, name, parts):
+        if not force and not is_due(redis, name, parts, refresh_seconds):
             return False
         acquired = bool(redis.set(lock, token, nx=True, ex=LEASE_SECONDS))
         if not acquired:
             return False
         # Another publisher may have finished between the due check and this lease.
-        if not force and not is_due(redis, name, parts):
+        if not force and not is_due(redis, name, parts, refresh_seconds):
             return False
         now = datetime.now(UTC)
         with SessionLocal() as db:

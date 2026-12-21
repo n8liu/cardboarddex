@@ -27,7 +27,25 @@ class MockEbayClient(EbayClient):
         category_ids: str | None = None,
         filter_exp: str | None = None,
     ) -> list[dict[str, Any]]:
+        self.search_kwargs = {"category_ids": category_ids, "filter_exp": filter_exp}
         return self.mock_items
+
+
+class RedisDownEbayClient(MockEbayClient):
+    def search_item_summaries(self, query: str, **kwargs: Any) -> list[dict[str, Any]]:
+        import redis.exceptions
+        raise redis.exceptions.ConnectionError("down")
+
+
+def test_redis_failure_is_counted_per_card(db_session: Session) -> None:
+    client = RedisDownEbayClient([])
+    assert run_ebay_price_collection(db_session, limit=5, ebay_client=client)["provider_errors"] == 1
+
+
+def test_card_search_is_limited_to_fixed_price_single_cards(db_session: Session) -> None:
+    client = MockEbayClient([])
+    run_ebay_price_collection(db_session, limit=5, ebay_client=client)
+    assert client.search_kwargs == {"category_ids": "183454", "filter_exp": "buyingOptions:{FIXED_PRICE}"}
 
 
 @pytest.fixture

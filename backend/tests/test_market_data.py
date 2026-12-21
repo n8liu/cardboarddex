@@ -283,7 +283,10 @@ def test_market_snapshots_rebuild_only_every_12_hours(db, monkeypatch, snapshot_
     from sqlalchemy import event
     from app.config import get_settings
     from app.services import market_snapshots
+    from app.services import grading_service, movers_service, sealed_service
     from jobs.refresh_market_snapshots import refresh_due
+    # The 30-minute Pokémon volume snapshot has its own cadence; this covers the 12-hour ones.
+    monkeypatch.setattr("jobs.refresh_market_snapshots.SNAPSHOTS", (movers_service, sealed_service, grading_service))
     monkeypatch.setattr(get_settings(), "ppt_primary_enabled", False)
     monkeypatch.setattr("app.main.check_rate_limit", AsyncMock(return_value=(True, 0)))
     app.dependency_overrides[get_db] = lambda: db
@@ -561,7 +564,7 @@ def test_public_graded_sales_api(db, monkeypatch):
         with TestClient(app) as client:
             response = client.get('/market/graded-sales-activity?q=Test')
             assert response.status_code == 200, response.text
-            assert response.headers['cache-control'] == 'public, max-age=60'
+            assert response.headers['cache-control'].startswith('public, max-age=0, s-maxage=')
             result = response.json()
             assert result['status'] == 'ready'
             assert result['items'][0]['sales'] == 3

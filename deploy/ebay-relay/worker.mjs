@@ -3,9 +3,18 @@ const allowed = new Set([
   "GET /buy/browse/v1/item_summary/search",
 ]);
 
+const encoder = new TextEncoder();
+async function keyMatches(given, expected) {
+  if (!given || !expected) return false;
+  const [a, b] = (await Promise.all([given, expected].map((v) => crypto.subtle.digest("SHA-256", encoder.encode(v))))).map((d) => new Uint8Array(d));
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
 export default {
   async fetch(request, env) {
-    if (!env.RELAY_KEY || request.headers.get("X-CardboardDex-Proxy-Key") !== env.RELAY_KEY) {
+    if (!(await keyMatches(request.headers.get("X-CardboardDex-Proxy-Key"), env.RELAY_KEY))) {
       return new Response("Unauthorized", { status: 401 });
     }
     const incoming = new URL(request.url);

@@ -1,8 +1,10 @@
 import logging
 import re
+import unicodedata
 from dataclasses import dataclass, field
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from enum import Enum
+from functools import lru_cache
 from typing import Any, Literal
 
 logger = logging.getLogger(__name__)
@@ -41,7 +43,7 @@ RE_ALTERED_AUTO = re.compile(
 RE_PROXY_FAKE = re.compile(
     r"\b(proxy|proxies|custom|replica|replicas|reproduction|reproductions|"
     r"fan\s*art|orica|bootleg|fake|fakes|reprint|reprints|metal\s*card|"
-    r"gold\s*metal|handmade|hand\s*made|facsimile)\b",
+    r"gold\s*metal|handmade|hand\s*made|facsimile|counterfeit|fan\s*made|unofficial)\b",
     re.IGNORECASE,
 )
 
@@ -50,7 +52,8 @@ RE_MERCHANDISE = re.compile(
     r"etb|elite\s*trainer\s*box|tin\b|tins\b|blister|blisters|binder|binders|"
     r"deck\s*box|sleeves|coin|pins\b|pin\b|empty\s*box|empty\s*tin|"
     r"empty\s*pack|empty\s*slab|display\s*only|stand\s*only|box\s*only|"
-    r"pack\s*art|booster\s*art|upc\b|ultra\s*premium\s*collection|sealed\s*case)\b",
+    r"pack\s*art|booster\s*art|upc\b|ultra\s*premium\s*collection|sealed\s*case|"
+    r"slab\s*only|case\s*only|no\s*card)\b",
     re.IGNORECASE,
 )
 
@@ -70,7 +73,8 @@ RE_SINGLE_CARD_PROMO = re.compile(
 
 RE_LOT_BUNDLE = re.compile(
     r"\b(lot\b|lots\b|bundle\b|bundles\b|bulk\b|mystery\s*box|"
-    r"mystery\s*pack|set\s*of\s*\d+|\d+\s*card\s*lot|\d+\s*cards\b)",
+    r"mystery\s*pack|set\s*of\s*\d+|\d+\s*card\s*lot|\d+\s*cards\b|playset\b|"
+    r"(?:[2-9]|[1-9]\d)x\b|x(?:[2-9]|[1-9]\d)\b)",
     re.IGNORECASE,
 )
 
@@ -83,14 +87,14 @@ RE_DIGITAL_CODE = re.compile(
 RE_FOREIGN = re.compile(
     r"\b(japanese|japan\b|jp\b|jpn\b|korean|kor\b|spanish|spa\b|german|ger\b|"
     r"deutsch|french|fra\b|italian|ita\b|chinese|china\b|chn\b|traditional\s*chinese|"
-    r"simplified\s*chinese)\b",
+    r"simplified\s*chinese|portuguese|russian|polish|dutch|thai|indonesian)\b",
     re.IGNORECASE,
 )
 
 RE_NON_JAPANESE_FOREIGN = re.compile(
     r"\b(korean|kor\b|spanish|spa\b|german|ger\b|"
     r"deutsch|french|fra\b|italian|ita\b|chinese|china\b|chn\b|traditional\s*chinese|"
-    r"simplified\s*chinese)\b",
+    r"simplified\s*chinese|portuguese|russian|polish|dutch|thai|indonesian)\b",
     re.IGNORECASE,
 )
 
@@ -102,39 +106,53 @@ RE_GRADE_HYPE = re.compile(
     r"\bpsa\s*10\s*potential\b|\bpsa\s*10\s*ready\b|\bpsa\s*10\s*gradeable\b|"
     r"\bpsa\s*ready\b|\bbgs\s*ready\b|\bcgc\s*ready\b|\bgrade\s*candidate\b|\bgrading\s*candidate\b|"
     r"\bgem\s*mint\?|\bmint\?|\bpotential\s*10\b|\bpotential\s*psa\b|\bpsa\s*gradeable\b|"
-    r"\blooks\s*like\s*psa\s*10\b|\bpossible\s*psa\s*10\b|\bpossible\s*10\b)",
+    r"\blooks\s*like\s*psa\s*10\b|\bpossible\s*psa\s*10\b|\bpossible\s*10\b|"
+    r"\bnot\s+(?:a\s+)?(?:psa|bgs|cgc|sgc)\b|\bready\s+(?:to|for)\s+(?:grade|grading|psa|bgs|cgc|sgc)\b|"
+    r"\b(?:psa|bgs|cgc|sgc)\s*10\s*(?:quality|worthy)\b)",
     re.IGNORECASE,
 )
 
 # Grade extraction patterns
+# "PSA 4/102" is a card number after a grader's name, not a grade ("PSA 10/10" is a grade).
+NOT_FRACTION = r"(?!\s*/\s*(?!10\b)\d{2,3})"
 RE_PSA_GRADE = re.compile(
-    r"\bPSA\s*(?:GEM[- ]?MT|MINT|NM[- ]?MT|EX[- ]?MT|EX|VG|GOOD|PR)?\s*"
-    r"([1-9]|10)(?:\.([05]))?\b",
+    r"\bPSA\s*(?:GEM[- ]?MINT|GEM[- ]?MT|GEM|MINT|NM[- ]?MT|EX[- ]?MT|EX|VG|GOOD|PR)?\s*"
+    r"([1-9]|10)(?:\.([05]))?\b" + NOT_FRACTION,
     re.IGNORECASE,
 )
 RE_PSA_AUTHENTIC = re.compile(r"\bPSA\s*(?:Authentic|Auth)\b", re.IGNORECASE)
 
 RE_BGS_GRADE = re.compile(
-    r"\b(?:BGS|Beckett)\s*(?:PRISTINE|GEM[- ]?MINT|MINT|NM[- ]?MT)?\s*"
-    r"([1-9]|10)(?:\.([05]))?\b",
+    r"\b(?:BGS|Beckett)\s*(?:BLACK\s*LABEL|PRISTINE|GEM[- ]?MINT|MINT|NM[- ]?MT)?\s*"
+    r"([1-9]|10)(?:\.([05]))?\b" + NOT_FRACTION,
     re.IGNORECASE,
 )
 RE_BGS_AUTHENTIC = re.compile(r"\b(?:BGS|Beckett)\s*(?:Authentic|Auth)\b", re.IGNORECASE)
 
 RE_CGC_GRADE = re.compile(
     r"\bCGC\s*(?:PRISTINE|GEM[- ]?MINT|GEM|MINT|NM[- ]?MT)?\s*"
-    r"([1-9]|10)(?:\.([05]))?\b",
+    r"([1-9]|10)(?:\.([05]))?\b" + NOT_FRACTION,
     re.IGNORECASE,
 )
 RE_CGC_AUTHENTIC = re.compile(r"\bCGC\s*(?:Authentic|Auth)\b", re.IGNORECASE)
 
 RE_SGC_GRADE = re.compile(
     r"\bSGC\s*(?:PRISTINE|GEM[- ]?MINT|MINT)?\s*"
-    r"([1-9]|10)(?:\.([05]))?\b",
+    r"([1-9]|10)(?:\.([05]))?\b" + NOT_FRACTION,
     re.IGNORECASE,
 )
 RE_SGC_OLD_SCALE = re.compile(r"\bSGC\s*(100|98|96|92|88|86|84|80|70)\b", re.IGNORECASE)
 RE_SGC_AUTHENTIC = re.compile(r"\bSGC\s*(?:Authentic|Auth)\b", re.IGNORECASE)
+RE_TAG_GRADE = re.compile(r"\bTAG\s*(?:PRISTINE|GEM[- ]?MINT|MINT)?\s*([1-9]|10)(?:\.([05]))?\b" + NOT_FRACTION, re.IGNORECASE)
+RE_ACE_GRADE = re.compile(r"\bACE\s*(?:GRADING\s*)?([1-9]|10)\b" + NOT_FRACTION, re.IGNORECASE)
+RE_GRADE_EXPRESSION = re.compile(
+    r"\b(?:PSA|BGS|CGC|SGC|TAG|ACE|Beckett)\s*(?:BLACK\s*LABEL|PRISTINE|GEM[- ]?MINT|GEM[- ]?MT|GEM|MINT|"
+    r"NM[- ]?MT|EX[- ]?MT|EX|VG|GOOD|PR)?\s*\d+(?:\.\d+)?\b" + NOT_FRACTION
+    + r"|\b(?:PRISTINE|GEM[- ]?MINT|GEM[- ]?MT|MINT)\s*(?:10|[1-9])(?:\.\d)?\b" + NOT_FRACTION, re.IGNORECASE)
+RE_GRADING_MARKER = re.compile(r"\b(?:psa|bgs|beckett|cgc|sgc|graded|slab|slabbed)\b", re.IGNORECASE)
+RE_UNGRADED = re.compile(r"\b(?:ungraded|not\s+graded|raw)\b", re.IGNORECASE)
+RE_SEALED_QUANTITY = re.compile(r"\b(?:lot|lots|bulk|mystery|repack|repacked|re\s*sealed|set\s*of\s*\d+|qty\s*\d+|quantity\s*\d+)\b|\b(?:[2-9]|[1-9]\d)\s*x\b|\bx\s*(?:[2-9]|[1-9]\d)\b|\b\d+\s*(?:booster\s*boxes|boxes|etbs|tins|bundles|cases)\b", re.IGNORECASE)
+RE_NON_STANDARD_SIZE = re.compile(r"\b(?:jumbo|oversized?|sticker|stickers)\b", re.IGNORECASE)
 
 # Old SGC point scale mapping
 SGC_SCALE_MAP: dict[str, Decimal] = {
@@ -164,6 +182,53 @@ RE_UNLIMITED = re.compile(r"\b(unlimited)\b", re.IGNORECASE)
 RE_HOLO = re.compile(r"\b(holofoil|holo\b|foil\b)\b", re.IGNORECASE)
 
 
+# Catalog codes that sellers rarely type: "SV08: Surging Sparks", "SM - Unified Minds".
+RE_SET_CODE = re.compile(r"^(?:SVP?|SWSH|SM|XY|BW|MEP?|S|M)\d*[a-z]{0,2}\s*(?::|\s-)\s*", re.IGNORECASE)
+GENERIC_SET_TOKENS = {"base", "set", "promo", "promos", "card", "cards", "energy", "energies", "black", "star",
+                      "trainer", "kit"}
+ERA_TOKENS = {"sv", "swsh", "sm", "xy", "scarlet", "violet", "sword", "shield", "sun", "moon", "and", "pokemon", "tcg"}
+# Same name, number and set, different product and price.
+VARIANT_TOKENS = {"prerelease", "staff", "stamped", "championship", "championships", "misprint", "miscut", "error"}
+# Slash-separated conditions and finishes are not card numbers ("NM/LP", "Holo/Rare").
+NOT_A_NUMBER = {"nm", "m", "lp", "mp", "hp", "dmg", "ex", "vg", "mint", "holo", "non", "rare", "foil", "w"}
+RE_BALL_PATTERN = re.compile(
+    r"\b(?:poke|friend|love|quick|dusk)\s*ball\s*(?:pattern|reverse|rev|holo|foil|mirror|parallel)\b", re.IGNORECASE)
+RE_PROMO_PREFIX = re.compile(r"^(?:svp|swsh|sm|xy|bw|mep)0*(?=\d)")
+RE_KANA_HANGUL = re.compile(r"[\u3040-\u30ff\uac00-\ud7af]")
+
+
+def fold_accents(text: str) -> str:
+    """'Pokémon' and 'Pokemon' are the same word; other scripts are left alone."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not "\u0300" <= c <= "\u036f")
+
+
+def space_hyphens(text: str) -> str:
+    """'Reverse-Holo' reads as 'Reverse Holo'; numbers such as '227/S-P' stay whole."""
+    return re.sub(r"(\S*/\S*)|[-_\u2010-\u2015]+", lambda m: m.group(1) or " ", text)
+
+
+@lru_cache(maxsize=4096)
+def set_core_tokens(set_name: str) -> tuple[str, ...]:
+    """Words a listing must contain to confirm the set, without the catalog code.
+
+    Cached: every listing is compared with every catalog set name.
+    """
+    core = RE_SET_CODE.sub("", set_name, count=1)
+    tokens = tuple(t for t in normalize_tokens(core).split() if t != "and")
+    if not tokens or set(tokens) <= GENERIC_SET_TOKENS:
+        # "SM - Base Set" without its code would read as the 1999 Base Set.
+        return tuple(normalize_tokens(set_name).split())
+    return tokens
+
+
+def without_phrase(text: str, phrase: str) -> str:
+    """Drop one mention, so a card named 'Custom Catcher' is not itself a warning word."""
+    words = normalize_tokens(phrase).split()
+    if not words:
+        return text
+    return re.sub(r"\b" + r"[\W_]+".join(map(re.escape, words)) + r"\b", " ; ", text, count=1, flags=re.IGNORECASE)
+
+
 @dataclass(frozen=True)
 class ParsedGrade:
     grading_company: str  # "PSA", "BGS", "CGC", "SGC"
@@ -188,7 +253,7 @@ class TitleMatchResult:
 
 def normalize_tokens(text: str) -> str:
     """Normalize text into lower-case alphanumeric tokens with single whitespace."""
-    return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+    return re.sub(r"[^a-z0-9]+", " ", fold_accents(text).lower()).strip()
 
 
 def extract_core_card_name(name: str) -> str:
@@ -221,6 +286,8 @@ def extract_numbers_from_title(title: str) -> list[str]:
     # 1. Look for explicit fractional patterns like 4/102, 004/102, GG36/GG70, TG01/TG30
     for match in re.finditer(r"(?:#|\b)([A-Za-z0-9-]+)\s*/\s*([0-9A-Za-z]+)\b", title):
         numerator = match.group(1).strip().lstrip("#").lower()
+        if numerator in NOT_A_NUMBER:
+            continue
         if numerator.isdigit():
             numerator = numerator.lstrip("0") or "0"
         found.append(numerator)
@@ -240,7 +307,8 @@ def extract_numbers_from_title(title: str) -> list[str]:
             found.append(num)
 
     # 4. Look for Galarian / Trainer Gallery patterns: GG01, TG01
-    for match in re.finditer(r"\b([TG|GG]\d{2})\b", title, re.IGNORECASE):
+    without_fractions = re.sub(r"[A-Za-z0-9-]+\s*/\s*[0-9A-Za-z]+", " ", title)
+    for match in re.finditer(r"\b((?:TG|GG)\d{2})\b", without_fractions, re.IGNORECASE):
         num = match.group(1).strip().lower()
         if num not in found:
             found.append(num)
@@ -250,69 +318,42 @@ def extract_numbers_from_title(title: str) -> list[str]:
 
 def extract_grade_from_title(title: str) -> ParsedGrade | None:
     """Extract authentic graded slab details (PSA, BGS, CGC, SGC)."""
+    title = space_hyphens(title)
     # 1. PSA
     psa_match = RE_PSA_GRADE.search(title)
     if psa_match:
-        whole = psa_match.group(1)
-        dec = psa_match.group(2)
-        grade_val = f"{whole}.{dec}" if dec else f"{whole}.0"
-        try:
-            return ParsedGrade(
-                grading_company="PSA",
-                grade=Decimal(grade_val),
-                qualifier="Gem Mint" if whole == "10" else None,
-            )
-        except InvalidOperation as exc:
-            logger.warning("Invalid PSA grade decimal title=%s error=%s: %s", title, type(exc).__name__, exc)
+        whole, dec = psa_match.group(1), psa_match.group(2)
+        return ParsedGrade(
+            grading_company="PSA",
+            grade=Decimal(f"{whole}.{dec or 0}"),
+            qualifier="Gem Mint" if whole == "10" else None,
+        )
     elif RE_PSA_AUTHENTIC.search(title):
         return ParsedGrade(grading_company="PSA", grade=None, is_authentic=True)
 
     # 2. BGS (Beckett)
     bgs_match = RE_BGS_GRADE.search(title)
     if bgs_match:
-        whole = bgs_match.group(1)
-        dec = bgs_match.group(2)
-        grade_val = f"{whole}.{dec}" if dec else f"{whole}.0"
-        try:
-            return ParsedGrade(
-                grading_company="BGS",
-                grade=Decimal(grade_val),
-                qualifier="Pristine" if whole == "10" and (not dec or dec == "0") else None,
-            )
-        except InvalidOperation as exc:
-            logger.warning("Invalid BGS grade decimal title=%s error=%s: %s", title, type(exc).__name__, exc)
+        whole, dec = bgs_match.group(1), bgs_match.group(2)
+        return ParsedGrade(
+            grading_company="BGS",
+            grade=Decimal(f"{whole}.{dec or 0}"),
+            qualifier="Pristine" if whole == "10" and (not dec or dec == "0") else None,
+        )
     elif RE_BGS_AUTHENTIC.search(title):
         return ParsedGrade(grading_company="BGS", grade=None, is_authentic=True)
 
     # 3. CGC
     cgc_match = RE_CGC_GRADE.search(title)
     if cgc_match:
-        whole = cgc_match.group(1)
-        dec = cgc_match.group(2)
-        grade_val = f"{whole}.{dec}" if dec else f"{whole}.0"
-        try:
-            return ParsedGrade(
-                grading_company="CGC",
-                grade=Decimal(grade_val),
-            )
-        except InvalidOperation as exc:
-            logger.warning("Invalid CGC grade decimal title=%s error=%s: %s", title, type(exc).__name__, exc)
+        return ParsedGrade(grading_company="CGC", grade=Decimal(f"{cgc_match.group(1)}.{cgc_match.group(2) or 0}"))
     elif RE_CGC_AUTHENTIC.search(title):
         return ParsedGrade(grading_company="CGC", grade=None, is_authentic=True)
 
     # 4. SGC
     sgc_match = RE_SGC_GRADE.search(title)
     if sgc_match:
-        whole = sgc_match.group(1)
-        dec = sgc_match.group(2)
-        grade_val = f"{whole}.{dec}" if dec else f"{whole}.0"
-        try:
-            return ParsedGrade(
-                grading_company="SGC",
-                grade=Decimal(grade_val),
-            )
-        except InvalidOperation as exc:
-            logger.warning("Invalid SGC grade decimal title=%s error=%s: %s", title, type(exc).__name__, exc)
+        return ParsedGrade(grading_company="SGC", grade=Decimal(f"{sgc_match.group(1)}.{sgc_match.group(2) or 0}"))
     sgc_old = RE_SGC_OLD_SCALE.search(title)
     if sgc_old:
         val_str = sgc_old.group(1)
@@ -324,11 +365,28 @@ def extract_grade_from_title(title: str) -> ParsedGrade | None:
     elif RE_SGC_AUTHENTIC.search(title):
         return ParsedGrade(grading_company="SGC", grade=None, is_authentic=True)
 
+    tag_match = RE_TAG_GRADE.search(title)
+    if tag_match:
+        return ParsedGrade(grading_company="TAG", grade=Decimal(f"{tag_match.group(1)}.{tag_match.group(2) or 0}"))
+    ace_match = RE_ACE_GRADE.search(title)
+    if ace_match:
+        return ParsedGrade(grading_company="ACE", grade=Decimal(f"{ace_match.group(1)}.0"))
     return None
+
+
+def has_conflicting_grades(title: str) -> bool:
+    """'CGC 9.5 = PSA 10' names two grades; neither can be trusted as the slab."""
+    title = space_hyphens(title)
+    grades = {(company, m.group(1), (m.group(2) if m.re.groups > 1 else None) or "0")
+              for company, pattern in (("PSA", RE_PSA_GRADE), ("BGS", RE_BGS_GRADE), ("CGC", RE_CGC_GRADE),
+                                       ("SGC", RE_SGC_GRADE), ("TAG", RE_TAG_GRADE), ("ACE", RE_ACE_GRADE))
+              for m in pattern.finditer(title)}
+    return len(grades) > 1
 
 
 def extract_printing_from_title(title: str) -> str:
     """Extract printing variant from title."""
+    title = space_hyphens(title)
     if RE_FIRST_EDITION.search(title):
         return "1st Edition"
     if RE_SHADOWLESS.search(title):
@@ -402,6 +460,13 @@ def parse_sealed_ebay_title(
             details={"title": clean_title},
         )
 
+    if RE_SEALED_QUANTITY.search(clean_title):
+        return TitleMatchResult(
+            status="rejected",
+            rejection_reason=RejectionReason.LOT_OR_BUNDLE.value,
+            details={"title": clean_title},
+        )
+
     if is_target_japanese:
         if RE_NON_JAPANESE_FOREIGN.search(clean_title):
             return TitleMatchResult(
@@ -467,6 +532,12 @@ def parse_sealed_ebay_title(
 
     if "booster box" in lower_target:
         if not re.search(r"\b(booster\s*box|bb)\b", lower_title):
+            return TitleMatchResult(
+                status="rejected",
+                rejection_reason=RejectionReason.PRODUCT_TYPE_MISMATCH.value,
+                details={"expected": "booster_box", "title": clean_title},
+            )
+        if re.search(r"\b(sleeved\s*(?:booster\s*)?packs?|pack\s*art|booster\s*art)\b", lower_title):
             return TitleMatchResult(
                 status="rejected",
                 rejection_reason=RejectionReason.PRODUCT_TYPE_MISMATCH.value,
@@ -547,6 +618,27 @@ def parse_sealed_ebay_title(
                 details={"expected": "blister", "title": clean_title},
             )
 
+    elif "booster pack" in lower_target:
+        # A pack listing shares every set word with the box; only the form factor differs.
+        if (not re.search(r"\bpack\b", lower_title)
+                or re.search(r"\b(box|bundle|etb|blister|tin|collection)\b", lower_title)
+                or re.search(r"\b(?:[2-9]|[1-9]\d)\s*(?:booster\s*)?packs?\b", lower_title)):
+            return TitleMatchResult(
+                status="rejected",
+                rejection_reason=RejectionReason.PRODUCT_TYPE_MISMATCH.value,
+                details={"expected": "booster_pack", "title": clean_title},
+            )
+
+    else:
+        target_words, title_words = normalize_tokens(target_card_name).split(), normalize_tokens(clean_title).split()
+        for form in (("theme", "deck"), ("battle", "deck"), ("build", "battle"), ("premium", "collection")):
+            if set(form) <= set(target_words) and not set(form) <= set(title_words):
+                return TitleMatchResult(
+                    status="rejected",
+                    rejection_reason=RejectionReason.PRODUCT_TYPE_MISMATCH.value,
+                    details={"expected": "_".join(form), "title": clean_title},
+                )
+
     # 6. Set Identifier & Core Token Verification
     norm_title = normalize_tokens(clean_title)
     norm_set = normalize_tokens(target_set_name)
@@ -600,6 +692,7 @@ def parse_ebay_title(
     is_target_sealed: bool = False,
     strict: bool = False,
     target_printed_total: int | None = None,
+    conflicting_set_names: tuple[str, ...] = (),
 ) -> TitleMatchResult:
     """
     Parse an eBay listing title against a target canonical card or sealed product.
@@ -607,7 +700,8 @@ def parse_ebay_title(
     Returns a TitleMatchResult with status 'matched', 'rejected', or 'uncertain'
     and full diagnostic audit details.
     """
-    clean_title = (title or "").strip()
+    raw_title = (title or "").strip()
+    clean_title = fold_accents(raw_title)
     if not clean_title:
         return TitleMatchResult(
             status="rejected",
@@ -615,22 +709,25 @@ def parse_ebay_title(
         )
 
     if strict:
-        issue = strict_identity_issue(clean_title, target_card_number, target_set_name,
-                                      target_printed_total, is_target_sealed, target_card_name)
+        issue = strict_identity_issue(clean_title, target_card_number, target_set_name, target_printed_total,
+                                      is_target_sealed, target_card_name, conflicting_set_names)
         if issue:
             return TitleMatchResult(status=issue[0], rejection_reason=issue[1])
 
     if is_target_sealed:
         return parse_sealed_ebay_title(
-            clean_title,
-            target_card_name=target_card_name,
+            space_hyphens(clean_title),
+            target_card_name=fold_accents(target_card_name),
             target_set_name=target_set_name,
             is_target_japanese=is_target_japanese,
         )
 
-    # 1. Hard Rejections on Negative Keywords
+    # 1. Hard Rejections on Negative Keywords, ignoring the target's own name and set
+    keywords = space_hyphens(clean_title)
+    for phrase in (extract_core_card_name(target_card_name), target_set_name):
+        keywords = without_phrase(keywords, phrase)
     # A. Altered / Autographed
-    if RE_ALTERED_AUTO.search(clean_title):
+    if RE_ALTERED_AUTO.search(keywords):
         return TitleMatchResult(
             status="rejected",
             rejection_reason=RejectionReason.ALTERED_OR_AUTOGRAPH.value,
@@ -638,7 +735,7 @@ def parse_ebay_title(
         )
 
     # B. Proxy / Fake
-    if RE_PROXY_FAKE.search(clean_title):
+    if RE_PROXY_FAKE.search(keywords):
         return TitleMatchResult(
             status="rejected",
             rejection_reason=RejectionReason.PROXY_OR_FAKE.value,
@@ -646,15 +743,22 @@ def parse_ebay_title(
         )
 
     # C. Merchandise / Sealed
-    if RE_MERCHANDISE.search(clean_title):
+    if RE_MERCHANDISE.search(keywords):
         return TitleMatchResult(
             status="rejected",
             rejection_reason=RejectionReason.MERCHANDISE_OR_SEALED.value,
             details={"title": clean_title},
         )
 
+    if RE_NON_STANDARD_SIZE.search(keywords) and not RE_NON_STANDARD_SIZE.search(target_card_name):
+        return TitleMatchResult(
+            status="rejected",
+            rejection_reason=RejectionReason.MERCHANDISE_OR_SEALED.value,
+            details={"title": clean_title, "reason": "non_standard_size"},
+        )
+
     # D. Lot / Bundle (exclude 'collection' if part of target set name)
-    if RE_LOT_BUNDLE.search(clean_title):
+    if RE_LOT_BUNDLE.search(keywords):
         return TitleMatchResult(
             status="rejected",
             rejection_reason=RejectionReason.LOT_OR_BUNDLE.value,
@@ -669,7 +773,7 @@ def parse_ebay_title(
             )
 
     # E. Digital / Code Cards
-    if RE_DIGITAL_CODE.search(clean_title):
+    if RE_DIGITAL_CODE.search(keywords):
         return TitleMatchResult(
             status="rejected",
             rejection_reason=RejectionReason.DIGITAL_OR_CODE.value,
@@ -684,8 +788,14 @@ def parse_ebay_title(
                 rejection_reason=RejectionReason.FOREIGN_LANGUAGE.value,
                 details={"title": clean_title, "reason": "non_japanese_foreign_language"},
             )
+        if re.search(r"\benglish\b", clean_title, re.IGNORECASE) and not RE_FOREIGN.search(clean_title):
+            return TitleMatchResult(
+                status="rejected",
+                rejection_reason=RejectionReason.FOREIGN_LANGUAGE.value,
+                details={"title": clean_title, "reason": "english_listing_for_japanese_card"},
+            )
     else:
-        if RE_FOREIGN.search(clean_title):
+        if RE_FOREIGN.search(clean_title) or (RE_KANA_HANGUL.search(raw_title) and target_card_name.isascii()):
             return TitleMatchResult(
                 status="rejected",
                 rejection_reason=RejectionReason.FOREIGN_LANGUAGE.value,
@@ -693,11 +803,25 @@ def parse_ebay_title(
             )
 
     # 2. Reject aspirational / hype grade titles on raw cards
-    if RE_GRADE_HYPE.search(clean_title):
+    if RE_GRADE_HYPE.search(space_hyphens(clean_title)):
         return TitleMatchResult(
             status="rejected",
             rejection_reason=RejectionReason.GRADE_HYPE_OR_UNCERTAIN.value,
             details={"title": clean_title},
+        )
+
+    if RE_UNGRADED.search(clean_title) and extract_grade_from_title(clean_title):
+        return TitleMatchResult(
+            status="rejected",
+            rejection_reason=RejectionReason.GRADE_HYPE_OR_UNCERTAIN.value,
+            details={"title": clean_title, "reason": "ungraded_title_mentions_grade"},
+        )
+
+    if has_conflicting_grades(clean_title):
+        return TitleMatchResult(
+            status="uncertain",
+            rejection_reason=RejectionReason.GRADE_HYPE_OR_UNCERTAIN.value,
+            details={"title": clean_title, "reason": "conflicting_grades"},
         )
 
     # 3. Card Name Matching
@@ -707,6 +831,12 @@ def parse_ebay_title(
 
     # Core name tokens must all be present in title
     target_tokens = norm_core_name.split()
+    if not target_tokens:
+        return TitleMatchResult(
+            status="uncertain",
+            rejection_reason=RejectionReason.INSUFFICIENT_EVIDENCE.value,
+            details={"reason": "target_name_has_no_ascii_tokens", "target_name": target_card_name},
+        )
     for token in target_tokens:
         if token not in norm_title.split():
             return TitleMatchResult(
@@ -717,7 +847,8 @@ def parse_ebay_title(
 
     # Check for character prefixes that create distinct card entities:
     # e.g., "Dark Charizard", "Shining Charizard", "Light Charizard", "Radiant Charizard", "Blaine's Charizard"
-    entity_prefixes = ["dark", "light", "shining", "radiant", "blaine s", "erika s", "brock s", "misty s", "giovanni s", "sabrina s", "koga s", "lt surge s"]
+    entity_prefixes = ["dark", "light", "shining", "radiant", "blaine s", "erika s", "brock s", "misty s", "giovanni s", "sabrina s", "koga s", "lt surge s",
+                       "rocket s", "alolan", "galarian", "hisuian", "paldean", "mega", "m", "primal"]
     for prefix in entity_prefixes:
         # Check if the prefix appears immediately before or associated with the card name (not e.g. "lightly played")
         pattern = rf"\b{re.escape(prefix)}\s+{re.escape(target_tokens[0])}\b"
@@ -728,9 +859,27 @@ def parse_ebay_title(
                 details={"disallowed_prefix": prefix, "target_name": target_card_name, "title": clean_title},
             )
 
+    # Variants the catalog lists separately under the same name, number and set
+    qualifiers = normalize_tokens(" ".join(re.findall(r"[(\[]([^)\]]*)[)\]]", target_card_name))).split()
+    title_variants = VARIANT_TOKENS & set(norm_title.split())
+    target_variants = VARIANT_TOKENS & set(qualifiers)
+    if target_variants - title_variants:
+        return TitleMatchResult(
+            status="uncertain",
+            rejection_reason=RejectionReason.INSUFFICIENT_EVIDENCE.value,
+            details={"reason": "variant_unconfirmed", "missing": sorted(target_variants - title_variants)},
+        )
+    unexpected = title_variants - target_variants - set(normalize_tokens(f"{target_card_name} {target_set_name}").split())
+    if unexpected:
+        return TitleMatchResult(
+            status="rejected",
+            rejection_reason=RejectionReason.CARD_NAME_MISMATCH.value,
+            details={"rejected_variant": sorted(unexpected), "title": clean_title},
+        )
+
     # Variant specific constraints (Master Ball, Poke Ball, Mirror Holofoil)
-    lower_target = target_card_name.lower()
-    lower_title = clean_title.lower()
+    lower_target = fold_accents(target_card_name).lower()
+    lower_title = space_hyphens(clean_title).lower()
     if "master ball" in lower_target:
         if not re.search(r"\bmaster\s*ball\b", lower_title):
             return TitleMatchResult(
@@ -746,17 +895,17 @@ def parse_ebay_title(
                 details={"expected_variant": "poke_ball", "title": clean_title},
             )
     else:
-        # Standard card: reject if the listing explicitly claims to be a Master Ball variant
-        if re.search(r"\bmaster\s*ball\b", lower_title):
+        # Standard card: reject if the listing explicitly claims to be a ball-pattern variant
+        if re.search(r"\bmaster\s*ball\b", lower_title) or RE_BALL_PATTERN.search(lower_title):
             return TitleMatchResult(
                 status="rejected",
                 rejection_reason=RejectionReason.CARD_NAME_MISMATCH.value,
-                details={"rejected_variant": "title_is_master_ball_but_target_is_standard", "title": clean_title},
+                details={"rejected_variant": "title_is_ball_pattern_but_target_is_standard", "title": clean_title},
             )
 
     # 4. Card Number Verification
     expected_number = normalize_card_number(target_card_number)
-    extracted_numbers = extract_numbers_from_title(clean_title)
+    extracted_numbers = title_numbers(clean_title, target_set_name)
 
     if extracted_numbers:
         if expected_number not in extracted_numbers:
@@ -795,6 +944,13 @@ def parse_ebay_title(
             },
         )
 
+    if RE_GRADING_MARKER.search(clean_title) and not RE_UNGRADED.search(clean_title):
+        return TitleMatchResult(
+            status="uncertain",
+            rejection_reason=RejectionReason.GRADE_HYPE_OR_UNCERTAIN.value,
+            details={"title": clean_title, "reason": "grading_marker_without_parsed_grade"},
+        )
+
     # Raw card match
     raw_condition = extract_raw_condition_from_title(clean_title)
     return TitleMatchResult(
@@ -808,37 +964,77 @@ def parse_ebay_title(
     )
 
 
+def title_numbers(title: str, set_name: str) -> list[str]:
+    """Numbers in a title; promo sets are catalogued as '050' but sold as 'SVP050'."""
+    found = extract_numbers_from_title(title)
+    if "promo" in set_name.lower():
+        found += [RE_PROMO_PREFIX.sub("", n) for n in found if RE_PROMO_PREFIX.match(n)]
+    return found
+
+
 def strict_identity_issue(title: str, number: str, set_name: str,
-                          printed_total: int | None, sealed: bool = False, card_name: str = ""):
+                          printed_total: int | None, sealed: bool = False, card_name: str = "",
+                          conflicting_set_names: tuple[str, ...] = ()):
     """Require positive identity evidence; never use a slab grade as a card number."""
     if re.search(r"\b(choose|pick|select)\s+(your|a|the)|\byou\s+choose\b", title, re.I):
         return "rejected", "multi_product_offer"
+    title = fold_accents(title)
     normalized = normalize_tokens(title)
-    set_tokens = normalize_tokens(set_name).split()
+    set_tokens = set_core_tokens(set_name)
     if not set_tokens or not all(token in normalized.split() for token in set_tokens):
         return "uncertain", "set_identity_unconfirmed"
+    for other in conflicting_set_names:
+        other_tokens = set_core_tokens(other)
+        if other_tokens and re.search(r"\b" + r"[\W_]+".join(map(re.escape, other_tokens)) + r"\b(?!\s*/)", title, re.I):
+            return "rejected", "set_name_mismatch"
     if sealed:
         return None
     target_name = normalize_tokens(extract_core_card_name(card_name))
-    for suffix in ("ex", "gx", "v", "vmax", "vstar", "lv x"):
-        if target_name and re.search(rf"\b{re.escape(target_name)}\s+{suffix}\b", normalized) and not target_name.endswith(suffix):
+    for suffix in ("ex", "gx", "v", "vmax", "vstar", "lv x", "break", "prime"):
+        if target_name and re.search(rf"\b{re.escape(target_name)}\s+{suffix}\b", normalized) and not target_name.endswith(" " + suffix):
             return "rejected", "card_name_mismatch"
     # Remove grading expressions before searching numeric identity.
-    identity = re.sub(r"\b(?:PSA|BGS|CGC|SGC|Beckett)\s*(?:GEM[- ]?MT|GEM[- ]?MINT|MINT)?\s*\d+(?:\.\d+)?", "", title, flags=re.I)
+    identity = RE_GRADE_EXPRESSION.sub(" ", re.sub(r"\b(PSA|BGS|CGC|SGC|TAG|ACE|Beckett)-(?=\d)", r"\1 ", title, flags=re.I))
     expected = normalize_card_number(number)
-    found = extract_numbers_from_title(identity)
-    if not expected or (expected not in found and expected not in normalize_tokens(identity).split()):
+    found = title_numbers(identity, set_name)
+    # A bare number counts only if the set name does not already account for it:
+    # "Blastoise Base Set 2" says nothing about card #2.
+    loose = [normalize_card_number(t) for t in normalize_tokens(identity).split()]
+    for token in set_tokens:
+        if token.isdigit() and normalize_card_number(token) in loose:
+            loose.remove(normalize_card_number(token))
+    if not expected or (expected not in found and expected not in loose):
         return ("rejected", "card_number_mismatch") if found else ("uncertain", "card_number_unconfirmed")
-    totals = [total for _, total in RE_NUMBER_FRACTION.findall(identity)]
+    fractions = [(normalize_card_number(n), normalize_card_number(d)) for n, d in RE_NUMBER_FRACTION.findall(identity)
+                 if n.lower() not in NOT_A_NUMBER]
     expected_total = str(number).split("/", 1)[1] if "/" in str(number) else str(printed_total or "")
-    if expected_total and totals and any(normalize_card_number(t) != normalize_card_number(expected_total) for t in totals):
+    if expected_total and any(d != normalize_card_number(expected_total) for _, d in fractions):
         return "rejected", "card_number_denominator_mismatch"
+    if len({n for n, _ in fractions}) > 1:
+        return "rejected", "multi_product_offer"
     return None
 
 
 def is_sealed_product(name: str) -> bool:
     """Identify packaging explicitly; missing rarity alone does not imply sealed."""
     return bool(re.search(r"\b(booster (?:box|pack|bundle)|elite trainer box|etb|tin|blister|collection box|premium collection|sealed case|build.*battle|theme deck|battle deck)\b", name, re.I))
+
+
+def conflicting_set_names(set_name: str, all_set_names) -> tuple[str, ...]:
+    """Set names that contain every target-set token plus more (e.g. 'Base Set 2' for 'Base Set')."""
+    target = set(set_core_tokens(set_name))
+    return tuple(n for n in all_set_names if target and target < set(set_core_tokens(n)))
+
+
+def same_set(value: str, set_name: str) -> bool:
+    """Compare a seller's set field with the catalog, ignoring codes and era labels."""
+    left, right = set_core_tokens(value), set_core_tokens(set_name)
+    if left == right:
+        return True
+    left, right = ({t for t in tokens if t not in ERA_TOKENS and not re.fullmatch(r"(?:sv|swsh|sm|xy|me)\d+[a-z]?", t)}
+                   for tokens in (left, right))
+    # Generic leftovers cannot tell "Sword & Shield Base Set" from "Base Set".
+    return bool(left) and left == right and not left <= GENERIC_SET_TOKENS
 
 
 def image_number_matches(text: str, number: str, printed_total: int | None):
@@ -867,7 +1063,7 @@ def listing_specifics_issue(item: dict, number: str, set_name: str, result: Titl
                for x in (item.get("localizedAspects") or []) if isinstance(x, dict)}
     if aspects.get("card number") and normalize_card_number(aspects["card number"]) != normalize_card_number(number):
         return "item_specifics_number_conflict"
-    if aspects.get("set") and normalize_tokens(aspects["set"]) != normalize_tokens(set_name):
+    if aspects.get("set") and not same_set(aspects["set"], set_name):
         return "item_specifics_set_conflict"
     language = aspects.get("language", "").lower()
     if language and language != ("japanese" if japanese else "english"):
@@ -875,6 +1071,7 @@ def listing_specifics_issue(item: dict, number: str, set_name: str, result: Titl
     graded = aspects.get("graded", "").lower()
     if (graded == "yes" and not result.is_graded) or (graded == "no" and result.is_graded):
         return "item_specifics_grade_conflict"
-    if str(item.get("condition", "")).lower() == "graded" and not result.is_graded:
+    condition = str(item.get("condition", "")).lower()
+    if (condition == "graded" and not result.is_graded) or (condition == "ungraded" and result.is_graded):
         return "item_specifics_grade_conflict"
     return None

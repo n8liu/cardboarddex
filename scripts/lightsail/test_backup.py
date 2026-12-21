@@ -27,3 +27,15 @@ def test_backup_failure_does_not_publish_manifest(tmp_path, monkeypatch):
         backup.backup(str(config), str(tmp_path))
     assert not list((tmp_path / 'backups').glob('*/manifest.json'))
     s3_factory.assert_not_called()
+
+
+def test_prune_failed_stages_keeps_only_newest(tmp_path):
+    import os
+    for index, name in enumerate(('.pending-a', '.pending-b', '.pending-c')):
+        stage = tmp_path / name
+        stage.mkdir()
+        (stage / 'partial').write_text('x')
+        os.utime(stage, (1000 + index, 1000 + index))
+    (tmp_path / 'completed').mkdir()
+    backup.prune_failed_stages(tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ['.pending-c', 'completed']

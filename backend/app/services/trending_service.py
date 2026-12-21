@@ -26,10 +26,12 @@ from app.schemas.cards import (
     TrendingDashboardResponse,
     TrendingPokemonItem,
 )
+from app.common.formatters import escape_like
 from app.services.catalog_service import (
     POKEMON_DEX_NUMBERS,
     POKEMON_TOP_50_NAMES,
     calculate_top_pokemon_volume,
+    canonical_pokemon_name,
     match_to_pokemon,
 )
 
@@ -147,7 +149,10 @@ def record_action(
     r = get_redis()
 
     if action == "search" or entity_type == "search":
-        term = clean_id.lower()
+        canonical = canonical_pokemon_name(clean_id)
+        if canonical is None:
+            return
+        term = canonical.lower()
         _safe_increment_in_memory(_IN_MEMORY_SEARCHES, term)
         if r is not None:
             try:
@@ -179,7 +184,9 @@ def record_action(
                     exc,
                 )
     elif entity_type == "pokemon":
-        norm_poke = clean_id.capitalize()
+        norm_poke = canonical_pokemon_name(clean_id)
+        if norm_poke is None:
+            return
         _safe_increment_in_memory(_IN_MEMORY_POKE_CLICKS, norm_poke)
         if r is not None:
             try:
@@ -253,8 +260,8 @@ def calculate_trending_cards(
         # 1. Top cards by observation count
         obs_stmt = base_stmt.order_by(func.coalesce(stats.c.obs_cnt, 0).desc(), Card.id).limit(200)
         if q and q.strip():
-            clean_q = q.strip().lower()
-            obs_stmt = obs_stmt.where(or_(Card.name.ilike(f"%{clean_q}%"), Set.name.ilike(f"%{clean_q}%")))
+            pattern = f"%{escape_like(q.strip().lower())}%"
+            obs_stmt = obs_stmt.where(or_(Card.name.ilike(pattern, escape="\\"), Set.name.ilike(pattern, escape="\\")))
 
         rows_map: dict[str, Any] = {r.id: r for r in db.execute(obs_stmt).all() if _is_trending_card_eligible(r)}
 
@@ -263,8 +270,8 @@ def calculate_trending_cards(
         if clicked_ids:
             clicked_stmt = base_stmt.where(Card.id.in_(clicked_ids[:100]))
             if q and q.strip():
-                clean_q = q.strip().lower()
-                clicked_stmt = clicked_stmt.where(or_(Card.name.ilike(f"%{clean_q}%"), Set.name.ilike(f"%{clean_q}%")))
+                pattern = f"%{escape_like(q.strip().lower())}%"
+                clicked_stmt = clicked_stmt.where(or_(Card.name.ilike(pattern, escape="\\"), Set.name.ilike(pattern, escape="\\")))
             for r in db.execute(clicked_stmt).all():
                 if _is_trending_card_eligible(r):
                     rows_map[r.id] = r
@@ -402,19 +409,21 @@ def calculate_trending_pokemon(
     if searches is None:
         searches = _get_redis_scores(REDIS_KEY_SEARCHES, _IN_MEMORY_SEARCHES)
 
-    active_pokemon_names = list(POKEMON_TOP_50_NAMES)
-    for p_name, cnt in poke_clicks.items():
-        cap_p = p_name.capitalize()
-        if cnt > 0 and cap_p not in active_pokemon_names:
-            active_pokemon_names.append(cap_p)
-    for s_name, cnt in searches.items():
-        cap_s = s_name.capitalize()
-        if cnt > 0 and cap_s not in active_pokemon_names:
-            active_pokemon_names.append(cap_s)
+    canon_clicks: dict[str, int] = {}
+    for raw, cnt in poke_clicks.items():
+        name = canonical_pokemon_name(raw)
+        if name and cnt > 0:
+            canon_clicks[name] = canon_clicks.get(name, 0) + cnt
+    canon_searches: dict[str, int] = {}
+    for raw, cnt in searches.items():
+        name = canonical_pokemon_name(raw)
+        if name and cnt > 0:
+            canon_searches[name] = canon_searches.get(name, 0) + cnt
+    active_pokemon_names = list(dict.fromkeys([*POKEMON_TOP_50_NAMES, *canon_clicks, *canon_searches]))
 
     stats = card_observation_stats()
-    name_filter = or_(*[Card.name.ilike(f"%{n}%") for n in active_pokemon_names])
     if _snapshot is None:
+        name_filter = or_(*[Card.name.ilike(f"%{n}%") for n in active_pokemon_names])
         enrichment_rows = db.execute(
             select(Card.id, Card.name, stats.c.max_price)
             .outerjoin(stats, stats.c.card_id == Card.id)
@@ -446,8 +455,8 @@ def calculate_trending_pokemon(
             continue
 
         dex = POKEMON_DEX_NUMBERS.get(poke_name, 0)
-        clicks = poke_clicks.get(poke_name, 0)
-        search_cnt = searches.get(poke_name.lower(), 0)
+        clicks = canon_clicks.get(poke_name, 0)
+        search_cnt = canon_searches.get(poke_name, 0)
         cards_cnt = len(cards_per_pokemon[poke_name])
         top_card = top_cards[poke_name]
         top_price = top_card[2] if top_card else 0.0
@@ -554,8 +563,7 @@ def windowed_view_counts(db: Session, now: datetime) -> dict[str, tuple[dict[str
 
         def credit(name: str | None, count: int) -> None:
             if name:
-                key = name.capitalize()  # record_action's key normalization
-                pokemon[key] = pokemon.get(key, 0) + count
+                pokemon[name] = pokemon.get(name, 0) + count
 
         for page_id, count in counts["pokemon"].items():
             credit(by_dex.get(int(page_id)) if page_id.isdigit() else slugs.get(page_id.lower()), count)
@@ -711,10 +719,9 @@ def _compute_dashboard(db, *, timeframe, q, include_observation_volume, r) -> Tr
             logger.warning("Redis read error for key=%s: %s", redis_key, exc)
 
     # 2. In-memory Fallback
-    if cache_key in _TRENDING_CACHE:
-        cached_time, cached_res = _TRENDING_CACHE[cache_key]
-        if (now - cached_time).total_seconds() < TRENDING_CACHE_TTL:
-            return cached_res
+    cached = _TRENDING_CACHE.get(cache_key)
+    if cached is not None and (now - cached[0]).total_seconds() < TRENDING_CACHE_TTL:
+        return cached[1]
 
     if db.get_bind().dialect.name == "postgresql":
         db.execute(text("SET LOCAL statement_timeout = '5000ms'"))

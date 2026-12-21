@@ -28,7 +28,11 @@ class Settings(BaseSettings):
     @property
     def effective_database_url(self) -> str:
         if not self.postgres_host:
-            return self.database_url
+            url = self.database_url
+            # psycopg (v3) is the only installed Postgres driver.
+            if url.startswith(("postgresql://", "postgresql+psycopg2://")):
+                return "postgresql+psycopg://" + url.split("://", 1)[1]
+            return url
         if not self.postgres_password:
             raise ValueError("POSTGRES_PASSWORD is required when POSTGRES_HOST is set")
         from sqlalchemy.engine import URL
@@ -43,6 +47,7 @@ class Settings(BaseSettings):
     ppt_primary_enabled: bool = False
     tcgapi_ingestion_enabled: bool = False  # Deprecated; cannot enable retired jobs
     ppt_daily_credit_limit: int = Field(default=20000, ge=1, le=20000)
+    ppt_plan_daily_credits: int = Field(default=20000, ge=1)
     # Spread credits evenly to 22:00 UTC; off restores first-come spending.
     ppt_daily_pacing_enabled: bool = True
     ppt_minute_weight_limit: int = Field(default=55, ge=1, le=55)
@@ -84,6 +89,13 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = 300
     rate_limit_track_action_per_minute: int = 30
     rate_limit_heavy_per_minute: int = 60
+
+    @field_validator("admin_api_key")
+    @classmethod
+    def strong_admin_key(cls, value: str | None) -> str | None:
+        if value and len(value.strip()) < 32:
+            raise ValueError("ADMIN_API_KEY must contain at least 32 characters")
+        return value
 
     @field_validator("analytics_trusted_proxy_cidrs")
     @classmethod

@@ -1,9 +1,11 @@
+import hmac
 import logging
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
+from app.common.admin_auth import limit
 from app.common.rate_limiter import rate_limit
 from app.config import get_settings
 from app.database import get_db
@@ -33,7 +35,13 @@ router = APIRouter(prefix="/cards", tags=["Analytics"])
 ADMIN_TOKEN_HEADER = "x-admin-token"
 
 
-def verify_admin_token(x_admin_token: str | None = Header(default=None, alias=ADMIN_TOKEN_HEADER)) -> None:
+HEAVY_LIMIT = Depends(rate_limit(max_requests=get_settings().rate_limit_heavy_per_minute, bucket="heavy"))
+
+
+def verify_admin_token(
+    request: Request, x_admin_token: str | None = Header(default=None, alias=ADMIN_TOKEN_HEADER)
+) -> None:
+    limit(request, "admin_token", 5)
     settings = get_settings()
     configured_token = (settings.admin_api_key or "").strip()
     if not configured_token:
@@ -42,7 +50,7 @@ def verify_admin_token(x_admin_token: str | None = Header(default=None, alias=AD
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin functionality is not enabled",
         )
-    if not x_admin_token or x_admin_token != configured_token:
+    if not x_admin_token or not hmac.compare_digest(x_admin_token.encode(), configured_token.encode()):
         logger.warning("Unauthorized admin access attempt with token present=%s", bool(x_admin_token))
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -50,7 +58,7 @@ def verify_admin_token(x_admin_token: str | None = Header(default=None, alias=AD
         )
 
 
-@router.get("/top-pokemon-volume", response_model=PokemonVolumeResponse)
+@router.get("/top-pokemon-volume", response_model=PokemonVolumeResponse, dependencies=[HEAVY_LIMIT])
 def get_top_pokemon_volume(
     response: Response,
     timeframe: Literal["24h", "7d", "30d", "all_time", "2026_ytd"] = Query(
@@ -62,7 +70,7 @@ def get_top_pokemon_volume(
     q: str | None = Query(default=None, max_length=100, description="Search Pokémon by name"),
     db: Session = Depends(get_db),
 ) -> PokemonVolumeResponse:
-    """Top 50 Pokémon ranked by aggregated observed market value — computed live from the database."""
+    """Top 50 Pokémon ranked by aggregated observed market value, from the worker-published snapshot."""
     response.headers["Cache-Control"] = "public, max-age=60, s-maxage=600, stale-while-revalidate=1200"
     return calculate_top_pokemon_volume(db, timeframe=timeframe, sort_by=sort_by, q=q)
 
@@ -109,17 +117,20 @@ def reset_trending() -> dict[str, str]:
 )
 def track_user_action(payload: TrackActionRequest, db: Session = Depends(get_db)) -> dict[str, str]:
     """Track user clicks, searches, and views for real-time trending analytics."""
-    record_action(entity_type=payload.entity_type, entity_id=payload.entity_id, action=payload.action)
     if payload.entity_type == "card":
-        card = db.query(Card).filter(Card.id == payload.entity_id).first()
-        if card:
-            poke = match_to_pokemon(card.name)
-            if poke:
-                record_action("pokemon", poke, payload.action)
+        card = db.get(Card, payload.entity_id)
+        if card is None:
+            return {"status": "ok"}
+        record_action(entity_type=payload.entity_type, entity_id=payload.entity_id, action=payload.action)
+        poke = match_to_pokemon(card.name)
+        if poke:
+            record_action("pokemon", poke, payload.action)
+    else:
+        record_action(entity_type=payload.entity_type, entity_id=payload.entity_id, action=payload.action)
     return {"status": "ok"}
 
 
-@router.post("/portfolio-valuation", response_model=PortfolioValuationResponse)
+@router.post("/portfolio-valuation", response_model=PortfolioValuationResponse, dependencies=[HEAVY_LIMIT])
 def get_portfolio_valuation(
     payload: PortfolioValuationRequest,
     db: Session = Depends(get_db),

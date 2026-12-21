@@ -43,3 +43,9 @@ celerybeat-schedule*
 .env
 .env.*
 !.env.example
+
+# Tests, tooling and dev-only dependency files
+tests/
+scripts/
+requirements-dev.txt
+uv.lock

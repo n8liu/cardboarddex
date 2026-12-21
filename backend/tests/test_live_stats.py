@@ -143,7 +143,7 @@ def test_key_isolates_modes_and_matcher(monkeypatch):
 
 
 def test_refresh_lock_and_failure_preserve_snapshot(db, monkeypatch):
-    redis = Mock(set=Mock(return_value=False))
+    redis = Mock(set=Mock(return_value=False), get=Mock(return_value=None))
     monkeypatch.setattr(live_stats, "get_redis", lambda: redis)
     sessions = Mock()
     monkeypatch.setattr(live_stats, "SessionLocal", sessions)
@@ -169,6 +169,29 @@ def test_refresh_publishes_atomically_and_rejects_lost_lease(db, monkeypatch):
     assert '"total_items"' in publish[-2]
     redis.eval.return_value = 0
     assert live_stats.refresh_snapshot() is False
+
+
+def test_failed_count_backs_off_until_forced(db, monkeypatch):
+    import fakeredis
+    from contextlib import nullcontext
+    redis = fakeredis.FakeRedis(decode_responses=True)
+    monkeypatch.setattr(live_stats, "get_redis", lambda: redis)
+    monkeypatch.setattr(live_stats, "SessionLocal", lambda: nullcontext(db))
+    count = Mock(side_effect=RuntimeError("canceling statement due to statement timeout"))
+    monkeypatch.setattr(live_stats, "legacy_counts", count)
+    assert live_stats.refresh_snapshot() is False
+    assert live_stats.refresh_snapshot() is False
+    assert count.call_count == 1  # the next minute's tick does not rescan
+    count.side_effect = None
+    count.return_value = [2, 0, 2, 0, 0]
+    assert live_stats.refresh_snapshot(force=True) is True
+
+
+def test_worker_time_limits_cover_the_sql_deadlines():
+    from app.celery_app import celery_app
+    sql = sum(int(t.removesuffix("ms")) for t in (live_stats.LEGACY_TIMEOUT, live_stats.CURRENT_TIMEOUT)) / 1000
+    limit = celery_app.conf.beat_schedule["refresh-live-stats"]["options"]["time_limit"]
+    assert sql < limit <= live_stats.LEASE_SECONDS
 
 
 @pytest.mark.parametrize("primary", [False, True])
@@ -202,18 +225,27 @@ def test_public_routes_and_cold_stats_contract(monkeypatch):
     from fastapi.testclient import TestClient
     from app.database import get_db
     from app.routers.market import router
+    from app.routers.home import router as home_router
     app = FastAPI()
     app.include_router(router)
+    app.include_router(home_router)
     db = Mock()
     db.get_bind.return_value.dialect.name = "sqlite"
     db.execute.return_value.all.return_value = []
     app.dependency_overrides[get_db] = lambda: db
     monkeypatch.setattr(live_stats, "get_redis", lambda: None)
+    monkeypatch.setattr(live_stats.get_settings(), "market_snapshots_on_demand_fallback", False)
     with TestClient(app) as client:
         stats = client.get("/cards/live-updates/stats")
         assert stats.status_code == 503
         assert stats.headers["retry-after"] == "60"
         assert stats.headers["cache-control"] == "no-store"
+        for path in ("/cards/live-updates", "/cards/live-updates?provider=ebay", "/home/stats"):
+            unavailable = client.get(path)
+            assert unavailable.status_code == 503
+            assert unavailable.headers["retry-after"] == "60"
+            assert unavailable.headers["cache-control"] == "no-store"
+        db.scalar.assert_not_called()
         db.execute.assert_not_called()
         feed_response = client.get("/cards/live-updates/feed")
         assert feed_response.status_code == 200

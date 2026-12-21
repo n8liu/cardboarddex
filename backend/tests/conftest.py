@@ -22,3 +22,10 @@ def no_market_snapshot_redis(monkeypatch):
     Redis must not turn that into 503s or receive test snapshots. Tests opt in explicitly."""
     monkeypatch.setattr("app.services.market_snapshots.get_redis", lambda: None)
     monkeypatch.setattr(get_settings(), "market_snapshots_on_demand_fallback", True)
+
+
+@pytest.fixture(autouse=True)
+def clear_in_memory_rate_limits():
+    """The limiter falls back to a process-wide dict without Redis; isolate each test."""
+    from app.common.rate_limiter import _IN_MEMORY_RATE_LIMITS
+    _IN_MEMORY_RATE_LIMITS.clear()

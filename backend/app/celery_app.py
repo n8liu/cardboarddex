@@ -34,7 +34,7 @@ celery_app.conf.beat_schedule = {
     "refresh-live-stats": {
         "task": "jobs.refresh_live_stats.refresh_live_stats",
         "schedule": 60.0,
-        "options": {"expires": 55, "time_limit": 20},
+        "options": {"expires": 55, "time_limit": 110},
     },
     # The snapshot stays servable for 30 minutes; each build costs ~9s of database work.
     # Minutes 1,6,11,... avoid eBay (:15/:45) and the PPT report.

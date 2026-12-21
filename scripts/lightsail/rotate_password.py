@@ -25,6 +25,8 @@ def main():
     result = [line for line in values if line.split('=', 1)[0] not in replacements]
     result.extend(f"{key}='{value}'" for key, value in replacements.items())
     path.write_text('\n'.join(result) + '\n')
+    (root / 'next-password').unlink()
+    (root / 'previous-password').unlink(missing_ok=True)
     print('Database credential rotated; production configuration updated')
 
 

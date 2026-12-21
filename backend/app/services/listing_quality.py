@@ -4,10 +4,10 @@ import json
 from datetime import UTC, datetime, timedelta
 from statistics import median
 from sqlalchemy import and_, exists, or_, select
-from app.models import ListingAssessment, PriceObservation
-from parsers.title_matcher import parse_ebay_title, is_sealed_product, listing_specifics_issue
+from app.models import ListingAssessment, PriceObservation, Set
+from parsers.title_matcher import conflicting_set_names, parse_ebay_title, is_sealed_product, listing_specifics_issue
 
-MATCHER_VERSION = "identity-v1"
+MATCHER_VERSION = "identity-v2"
 
 
 def eligible_observation():
@@ -22,14 +22,23 @@ def eligible_observation():
     ))))
 
 
-def assess_text(db, card, item, *, supersede=True):
+def _set_names(db):
+    names = db.info.get("listing_quality_set_names")
+    if names is None:
+        names = db.info["listing_quality_set_names"] = tuple(db.scalars(select(Set.name).distinct()))
+    return names
+
+
+def evaluate_listing(db, card, item):
+    """Read-only title + item-specifics decision shared by dry runs and assessments."""
     sealed = is_sealed_product(card.name)
-    result = parse_ebay_title(str(item.get("title") or ""), card.name, card.number or "",
-        card.set.name if card.set else "", is_target_sealed=sealed,
-        is_target_japanese=bool(card.set and card.set.series == "Pokemon Japan"),
-        strict=True, target_printed_total=card.printed_total or (card.set.printed_total if card.set else None))
-    issue = listing_specifics_issue(item, card.number, card.set.name if card.set else "", result,
-                                   bool(card.set and card.set.series == "Pokemon Japan"))
+    japanese = bool(card.set and card.set.series == "Pokemon Japan")
+    set_name = card.set.name if card.set else ""
+    result = parse_ebay_title(str(item.get("title") or ""), card.name, card.number or "", set_name,
+        is_target_sealed=sealed, is_target_japanese=japanese, strict=True,
+        target_printed_total=card.printed_total or (card.set.printed_total if card.set else None),
+        conflicting_set_names=conflicting_set_names(set_name, _set_names(db)))
+    issue = listing_specifics_issue(item, card.number, set_name, result, japanese)
     if issue:
         result.status, result.rejection_reason = "rejected", issue
     # Unknown finishes must not silently enter a known printing cohort.
@@ -37,6 +46,11 @@ def assess_text(db, card, item, *, supersede=True):
         result.printing = None
     if result.condition == "Raw":
         result.condition = None
+    return sealed, result
+
+
+def assess_text(db, card, item, *, supersede=True):
+    sealed, result = evaluate_listing(db, card, item)
     # Price-only changes do not change product identity. Titles, images, seller,
     # variations and item specifics do invalidate the existing assessment.
     target = [card.id, card.name, card.number, card.image_url, card.rarity,

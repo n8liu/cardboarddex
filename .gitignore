@@ -10,6 +10,15 @@
 *.pem
 *.key
 *.cert
+*.crt
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.rdb
+*.sql
+*.sql.gz
+.claude/
 
 # Operating System
 .DS_Store

@@ -5,7 +5,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.common.admin_auth import limit, trusted_proxy
+from app.common.admin_auth import limit
+from app.common.rate_limiter import trusted_proxy
 from app.config import get_settings
 from app.database import get_db
 from app.schemas.analytics import PageView

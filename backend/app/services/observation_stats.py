@@ -57,13 +57,14 @@ def observation_windows(timeframe, now):
     elif timeframe == "2026_ytd":
         cur_start = datetime(2026, 1, 1, tzinfo=UTC)
         cur_end = now
-        prior_start = now - timedelta(days=30)
-        prior_end = now
-    else:  # all_time
+        # Same elapsed span of the previous year, so the windows never overlap.
+        prior_start = datetime(2025, 1, 1, tzinfo=UTC)
+        prior_end = prior_start + (now - cur_start)
+    else:  # all_time: momentum = growth of cumulative volume over the last 30 days
         cur_start = None
         cur_end = None
-        prior_start = now - timedelta(days=30)
-        prior_end = now
+        prior_start = None
+        prior_end = now - timedelta(days=30)
 
     return cur_start, cur_end, prior_start, prior_end
 

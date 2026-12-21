@@ -183,3 +183,12 @@ def test_redis_restart_keeps_cycle_and_cursor(infra):
     # A new connection after restart must read the same AOF-backed state.
     assert refresh.load_state(redis)==before
     assert before[1]['tcgapi']['cursor']=='01500'
+
+
+def test_burst_limit_blocks_after_bounded_wait():
+    import fakeredis
+    limiter = DailyRequestLimiter('unused', 'ebay', 500, max_per_second=1, now=lambda: 1000.0, sleep=lambda _: None,
+                                  redis_client=fakeredis.FakeRedis(decode_responses=True))
+    limiter.acquire()
+    with pytest.raises(ProviderRequestLimitExceeded, match="burst_limit"):
+        limiter.acquire()

@@ -1,4 +1,5 @@
-from app.services.listing_quality import eligible_observation
+from app.services.listing_quality import eligible_observation, MATCHER_VERSION
+from app.services.live_stats import published_totals
 from app.services.collection_stats import live_observation_count
 from app.common.response_cache import cached_read
 from app.services.movers_service import stored_movers
@@ -12,14 +13,15 @@ import time
 from functools import lru_cache
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
-from urllib.parse import urlparse
 
+import httpx
 from fastapi import APIRouter, Depends, Query, Response
 from redis.exceptions import RedisError
 from sqlalchemy import case, func, or_, select, text
 from sqlalchemy.orm import Session, aliased
 
 from app.common.formatters import (
+    extract_listing_url,
     parse_iso_datetime as _parse_iso_datetime,
 )
 from app.common.redis import get_redis as _get_redis
@@ -44,39 +46,11 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/cards", tags=["Market"])
 
-ALLOWED_MARKETPLACE_DOMAINS = {"ebay.com", "tcgplayer.com"}
-
 
 @lru_cache
 def get_image_client() -> ImageClient:
-    return ImageClient()
-
-
-def _extract_listing_url(item: PriceObservation) -> str | None:
-    candidate: str | None = None
-    if isinstance(item.payload, dict):
-        raw_item = item.payload.get("item")
-        if isinstance(raw_item, dict) and raw_item.get("itemWebUrl"):
-            candidate = str(raw_item["itemWebUrl"])
-        elif item.payload.get("itemWebUrl"):
-            candidate = str(item.payload["itemWebUrl"])
-        elif item.payload.get("item_url"):
-            candidate = str(item.payload["item_url"])
-    if not candidate and item.provider == "ebay" and item.provider_card_id:
-        clean_id = item.provider_card_id.replace("v1|", "").split("|")[0]
-        if clean_id.isdigit():
-            candidate = f"https://www.ebay.com/itm/{clean_id}"
-
-    if candidate:
-        try:
-            parsed = urlparse(candidate)
-            if parsed.scheme in ("https", "http"):
-                host = (parsed.hostname or "").lower()
-                if any(host == d or host.endswith(f".{d}") for d in ALLOWED_MARKETPLACE_DOMAINS):
-                    return candidate
-        except Exception as exc:
-            logger.debug("Failed parsing listing URL candidate=%s: %s", candidate, exc)
-    return None
+    # Public proxy fails fast so slow upstreams cannot stall the API threads.
+    return ImageClient(timeout=httpx.Timeout(connect=3.0, read=8.0, write=5.0, pool=3.0), attempts=1)
 
 
 def _build_mover_item(
@@ -327,7 +301,7 @@ def _live_feed_query(provider, grade_filter, set_id, q):
 def _live_feed_items(rows):
     items: list[LiveUpdateItem] = []
     for obs, card, card_set in rows:
-        listing_url = _extract_listing_url(obs)
+        listing_url = extract_listing_url(obs)
         listing_title: str | None = None
         if isinstance(obs.payload, dict):
             listing_title = (
@@ -397,10 +371,15 @@ def get_live_updates(
         and not (q and q.strip())
     )
 
-    r = _get_redis()
-    total_items = live_observation_count(db, r) if is_unfiltered else (
-        db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
-    )
+    snapshot = published_totals()
+    if db.get_bind().dialect.name == "postgresql":
+        db.execute(text("SET LOCAL statement_timeout = '5000ms'"))
+    if snapshot is not None and is_unfiltered:
+        total_items = snapshot.total_items
+    elif is_unfiltered:
+        total_items = live_observation_count(db, _get_redis())
+    else:
+        total_items = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
 
     total_pages = max(1, math.ceil(total_items / per_page))
     offset = (page - 1) * per_page
@@ -409,37 +388,11 @@ def get_live_updates(
     stmt = stmt.order_by(order_col.desc(), PriceObservation.id.desc()).offset(offset).limit(per_page)
     rows = db.execute(stmt).all()
 
-    from app.config import get_settings
-    kpi_cache_key = "cardboarddex:live_updates:kpi:identity-v1" + (":ppt" if get_settings().ppt_primary_enabled else "")
-    total_ebay: int | None = None
-    total_tcg: int | None = None
-    total_graded: int | None = None
-
-    if r is not None:
-        try:
-            kpi_raw = r.get(kpi_cache_key)
-            if kpi_raw:
-                kpi_data = json.loads(kpi_raw)
-                total_ebay = kpi_data.get("ebay")
-                total_tcg = kpi_data.get("tcg")
-                total_graded = kpi_data.get("graded")
-        except Exception as exc:
-            logger.warning("Redis live-updates KPI read failed: %s", exc)
-
-    if total_ebay is None or total_tcg is None or total_graded is None:
-        from app.services.collection_stats import live_observation_totals
-        kpi_result = live_observation_totals(db)
-        total_ebay, total_tcg, total_graded = kpi_result[0] or 0, kpi_result[1] or 0, kpi_result[2] or 0
-        if r is not None:
-            try:
-                r.setex(
-                    kpi_cache_key,
-                    60,
-                    json.dumps({"ebay": total_ebay, "tcg": total_tcg, "graded": total_graded}),
-                )
-            except Exception as exc:
-                logger.warning("Redis live-updates KPI write failed: %s", exc)
-
+    if snapshot is not None:
+        total_ebay, total_tcg, total_graded = (
+            snapshot.total_ebay_updates, snapshot.total_tcg_updates, snapshot.graded_updates_count)
+    else:
+        total_ebay, total_tcg, total_graded = _live_kpis(db, _get_redis())
     items = _live_feed_items(rows)
 
     return LiveUpdatesResponse(
@@ -455,6 +408,31 @@ def get_live_updates(
         items=items,
         updated_at=datetime.now(UTC),
     )
+
+
+def _live_kpis(db: Session, r) -> tuple[int, int, int]:
+    """Exact KPI counts, cached for a minute; used only when the worker snapshot is unavailable."""
+    from app.config import get_settings
+    kpi_cache_key = f"cardboarddex:live_updates:kpi:{MATCHER_VERSION}" + (":ppt" if get_settings().ppt_primary_enabled else "")
+    if r is not None:
+        try:
+            kpi_raw = r.get(kpi_cache_key)
+            if kpi_raw:
+                kpi_data = json.loads(kpi_raw)
+                if None not in (kpi_data.get("ebay"), kpi_data.get("tcg"), kpi_data.get("graded")):
+                    return kpi_data["ebay"], kpi_data["tcg"], kpi_data["graded"]
+        except Exception as exc:
+            logger.warning("Redis live-updates KPI read failed error=%s: %s", type(exc).__name__, exc)
+
+    from app.services.collection_stats import live_observation_totals
+    kpi_result = live_observation_totals(db)
+    totals = (kpi_result[0] or 0, kpi_result[1] or 0, kpi_result[2] or 0)
+    if r is not None:
+        try:
+            r.setex(kpi_cache_key, 60, json.dumps({"ebay": totals[0], "tcg": totals[1], "graded": totals[2]}))
+        except Exception as exc:
+            logger.warning("Redis live-updates KPI write failed error=%s: %s", type(exc).__name__, exc)
+    return totals
 
 
 @router.get("/live-updates/feed", response_model=LiveFeedResponse)

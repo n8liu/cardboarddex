@@ -1,6 +1,7 @@
 from app.services.image_delivery import card_image_url, image_generation
 from app.common.cache import TTLCache
 import hashlib
+from collections import Counter
 import json
 import logging
 from datetime import UTC, date, datetime, timedelta
@@ -43,8 +44,9 @@ def calculate_portfolio_valuation(
     now = datetime.now(UTC)
     now_date = now.date()
 
-    # Deduplicate and normalize card IDs
-    clean_ids = sorted({str(cid).strip() for cid in card_ids if str(cid).strip()})
+    # Normalize card IDs; a binder may hold several copies of one card, each counted.
+    copies = Counter(str(cid).strip() for cid in card_ids if str(cid).strip())
+    clean_ids = sorted(copies)
     if not clean_ids:
         return PortfolioValuationResponse(
             total_cards=0,
@@ -64,7 +66,8 @@ def calculate_portfolio_valuation(
 
     # Cache lookup
     from app.config import get_settings
-    cache_str = f"ppt-migration-v2:{get_settings().ppt_primary_enabled}:{','.join(clean_ids)}:{days}"
+    id_key = ",".join(f"{cid}x{copies[cid]}" for cid in clean_ids)
+    cache_str = f"ppt-migration-v2:{get_settings().ppt_primary_enabled}:{id_key}:{days}"
     cache_hash = hashlib.md5(cache_str.encode("utf-8")).hexdigest()
     cache_key = f"cardboarddex:portfolio:{cache_hash}"
     cache_key = f"{image_generation()}:{cache_key}"
@@ -92,10 +95,9 @@ def calculate_portfolio_valuation(
         )
 
     # In-process cache check
-    if cache_key in _PORTFOLIO_LOCAL_FALLBACK:
-        ts, cached_payload = _PORTFOLIO_LOCAL_FALLBACK[cache_key]
-        if now.timestamp() - ts < _PORTFOLIO_CACHE_TTL:
-            return PortfolioValuationResponse.model_validate(cached_payload)
+    cached = _PORTFOLIO_LOCAL_FALLBACK.get(cache_key)
+    if cached is not None and now.timestamp() - cached[0] < _PORTFOLIO_CACHE_TTL:
+        return PortfolioValuationResponse.model_validate(cached[1])
 
     # 1. Fetch matching Cards and Sets
     try:
@@ -131,25 +133,21 @@ def calculate_portfolio_valuation(
         if isinstance(state.payload, dict):
             state_map[state.card_id] = state.payload
 
-    # 3. Fetch latest PriceObservation for each card (for fallback price if state payload lacks it)
-    latest_obs_query = (
-        select(PriceObservation)
-        .where(
-            PriceObservation.card_id.in_(clean_ids),
-            PriceObservation.provider == "tcgapi",
-            PriceObservation.grading_company.is_(None),
-        )
-        .order_by(
-            PriceObservation.card_id,
-            func.coalesce(PriceObservation.provider_updated_at, PriceObservation.observed_at).desc(),
-            PriceObservation.id.desc(),
-        )
-    )
-    latest_observations = list(db.scalars(latest_obs_query).all())
-    latest_price_map: dict[str, float] = {}
-    for obs in latest_observations:
-        if obs.card_id not in latest_price_map and obs.price is not None:
-            latest_price_map[obs.card_id] = float(obs.price)
+    # 3. Latest tcgapi raw price per card (fallback when the state payload lacks one)
+    as_of = func.coalesce(PriceObservation.provider_updated_at, PriceObservation.observed_at)
+    ranked = select(
+        PriceObservation.card_id, PriceObservation.price, as_of.label("as_of"),
+        func.row_number().over(partition_by=PriceObservation.card_id,
+                               order_by=(as_of.desc(), PriceObservation.id.desc())).label("pos"),
+    ).where(
+        PriceObservation.card_id.in_(clean_ids),
+        PriceObservation.provider == "tcgapi",
+        PriceObservation.grading_company.is_(None),
+        PriceObservation.price.is_not(None),
+    ).subquery()
+    latest_rows = db.execute(select(ranked.c.card_id, ranked.c.price, ranked.c.as_of).where(ranked.c.pos == 1)).all()
+    latest_price_map = {cid: float(price) for cid, price, _ in latest_rows}
+    latest_date_map = {cid: as_of_value.date().isoformat() for cid, _, as_of_value in latest_rows if as_of_value}
 
     from app.services.ppt_prices import primary_quotes
     ppt_quotes = primary_quotes(db, clean_ids)
@@ -191,7 +189,7 @@ def calculate_portfolio_valuation(
             p_24h, p_7d, p_30d = (quote.get("price_change_" + period) for period in ("24h", "7d", "30d"))
 
         if market_price is not None:
-            card_current_prices[cid] = market_price
+            card_current_prices[cid] = market_price * copies[cid]
 
         portfolio_cards.append(
             PortfolioCardItem(
@@ -202,7 +200,7 @@ def calculate_portfolio_valuation(
                 rarity=card.rarity,
                 image_url=card_image_url(card.id),
                 price_status=("stale" if ppt_quotes[cid].get("stale") else "recent") if cid in ppt_quotes else "legacy" if market_price is not None else "unavailable",
-                price_date=ppt_quotes[cid]["price_date"] if cid in ppt_quotes else next(((o.provider_updated_at or o.observed_at).date().isoformat() for o in latest_observations if o.card_id == cid), None),
+                price_date=ppt_quotes[cid]["price_date"] if cid in ppt_quotes else latest_date_map.get(cid),
                 market_source="pokemonpricetracker" if cid in ppt_quotes else "tcgapi" if market_price is not None else None,
                 market_price=round(market_price, 2) if market_price is not None else None,
                 market_currency="USD",
@@ -246,8 +244,8 @@ def calculate_portfolio_valuation(
         card_date_sources[cid] = sources
     dates = sorted({d for points in card_date_prices.values() for d in points})
     history_points = [PortfolioHistoryPoint(date=d,
-        total_value=round(sum(points[d] for points in card_date_prices.values() if d in points), 2),
-        card_count=sum(d in points for points in card_date_prices.values())) for d in dates]
+        total_value=round(sum(points[d] * copies[cid] for cid, points in card_date_prices.items() if d in points), 2),
+        card_count=sum(copies[cid] for cid, points in card_date_prices.items() if d in points)) for d in dates]
 
     # 6. Calculate Combined Deltas (24h, 7d, 30d)
     # Prefer delta computed from historical points if available
@@ -265,7 +263,7 @@ def calculate_portfolio_valuation(
             source = card_date_sources.get(card.id, {}).get(baseline)
             if not price or source != card.market_source:
                 return None, None
-            previous += price
+            previous += price * copies[card.id]
         if previous > 0:
             return round(total_current_val - previous, 2), round((total_current_val / previous - 1) * 100, 2)
         return None, None
@@ -275,7 +273,7 @@ def calculate_portfolio_valuation(
     d30_amt, d30_pct = _calc_delta(30)
 
     response = PortfolioValuationResponse(
-        total_cards=len(portfolio_cards),
+        total_cards=sum(copies[c.id] for c in portfolio_cards),
         total_current_value=total_current_val,
         currency="USD",
         delta_24h_amount=d24_amt,

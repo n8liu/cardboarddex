@@ -162,3 +162,17 @@ def test_oauth_and_browse_retries_each_reserve_a_request(dummy_client):
     search.side_effect=[httpx.Response(503),httpx.Response(200,json={'itemSummaries':[]})]
     assert dummy_client.search_item_summaries('test')==[]
     assert len(calls)==4
+
+
+@respx.mock
+def test_unauthorized_search_refreshes_token_once(dummy_client: EbayClient) -> None:
+    auth = respx.post("https://api.ebay.com/identity/v1/oauth2/token")
+    auth.side_effect = [
+        httpx.Response(200, json={"access_token": "old", "expires_in": 7200}),
+        httpx.Response(200, json={"access_token": "new", "expires_in": 7200}),
+    ]
+    search = respx.get("https://api.ebay.com/buy/browse/v1/item_summary/search")
+    search.side_effect = [httpx.Response(401), httpx.Response(200, json={"itemSummaries": []})]
+    assert dummy_client.search_item_summaries("x") == []
+    assert search.calls[1].request.headers["Authorization"] == "Bearer new"
+    assert auth.call_count == 2

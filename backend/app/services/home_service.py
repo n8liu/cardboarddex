@@ -1,26 +1,32 @@
-from app.services.price_sources import market_observation
 """A small, cached homepage snapshot. Never calls an upstream provider."""
+import json
+import logging
 import math
+import re
 from datetime import UTC, datetime, timedelta
-from threading import Lock
 
+from fastapi import HTTPException
 from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.common.cache import TTLCache
 from app.models import Card, MarketHistory, PriceObservation, ProviderCardState, Set
 from app.schemas.home import HomeHighlight, HomeOverview, HomeRelease
-from app.services.image_delivery import card_image_url, image_generation, has_card_image
-import re
+from app.services.image_delivery import card_image_url, has_card_image
+from app.services import market_snapshots
+from app.services.price_sources import market_observation
 from app.services.market_data_service import freshness
+from app.services.live_stats import read_snapshot
+
+logger = logging.getLogger(__name__)
+
+SNAPSHOT_NAME = "home"
+REFRESH_SECONDS = 3600
 
 _SEALED_RE = re.compile(
     r"\b(booster[\s\-_]*(?:box|pack|bundle)|elite[\s\-_]+trainer[\s\-_]+box|\betb\b|blister|collection[\s\-_]*box|premium[\s\-_]*collection|special[\s\-_]*collection|mini[\s\-_]*tin|\btin\b|theme[\s\-_]*deck|battle[\s\-_]*deck|build[\s\-_]*&[\s\-_]*battle|display[\s\-_]*box|case)\b",
     re.IGNORECASE,
 )
 
-_cache = TTLCache(max_entries=2, ttl=300)
-_lock = Lock()
 
 
 def _finite(value):
@@ -131,20 +137,36 @@ def build_home_overview(db: Session) -> HomeOverview:
                 release.image_url = card_image_url(row[3] or row[2])
     products, card_updated = db.execute(select(func.count(), func.max(Card.updated_at)).select_from(Card)).one()
     sets, set_updated = db.execute(select(func.count(), func.max(Set.updated_at)).select_from(Set)).one()
-    observations, last_observed = db.execute(select(func.count(), func.max(PriceObservation.observed_at)).select_from(PriceObservation)).one()
+    # Builds run in the worker, so missing totals fall back to a count instead of failing the page.
+    try:
+        snapshot = read_snapshot()
+    except HTTPException as exc:
+        logger.warning("Homepage build without live totals status=%s; counting", exc.status_code)
+        snapshot = None
+    if snapshot is not None:
+        observations = snapshot.total_items
+        last_observed = db.scalar(select(func.max(PriceObservation.observed_at)))
+    else:
+        observations, last_observed = db.execute(select(func.count(), func.max(PriceObservation.observed_at)).select_from(PriceObservation)).one()
     catalog_dates = [d.replace(tzinfo=UTC) if d.tzinfo is None else d for d in (card_updated, set_updated) if d]
     return HomeOverview(calculated_at=now, catalog_updated_at=max(catalog_dates) if catalog_dates else None,
         latest_observation_at=last_observed, products=products, sets=sets, price_observations=observations,
         releases=releases, **highlights)
 
 
-def get_home_overview(db: Session) -> HomeOverview:
-    key = image_generation()
-    # One rebuild per process; readers share a bounded five-minute snapshot.
-    with _lock:
-        cached = _cache.get(key)
-        if cached is not None:
-            return cached
-        result = build_home_overview(db)
-        _cache[key] = result
-        return result
+def refresh_snapshot(*, force=False):
+    def build(db, now):
+        return {"all": json.dumps({
+            "updated_at": now.isoformat(),
+            "overview": build_home_overview(db).model_dump(mode="json"),
+        })}
+
+    return market_snapshots.refresh(SNAPSHOT_NAME, ["all"], build, force=force,
+                                    refresh_seconds=REFRESH_SECONDS)
+
+
+def stored_home_overview(db: Session) -> HomeOverview:
+    data = market_snapshots.read(SNAPSHOT_NAME)
+    if data is None:
+        return build_home_overview(market_snapshots.on_demand_session(db))
+    return HomeOverview.model_validate(data["overview"])

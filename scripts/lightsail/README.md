@@ -16,61 +16,54 @@ These scripts operate on production only when explicitly invoked with production
 
 Never use `docker compose down -v`. The database volume is external and explicitly named. SSH host keys must be verified independently; do not replace verification with `ssh-keyscan` alone.
 
-## Live Comps totals during ingestion pauses
+## Stored snapshots during ingestion pauses
 
-`refresh_live_stats.sh` runs the stored-data totals and Trending jobs in a separate container
-using the current release's worker memory limits. Do not seed using `docker exec`
-inside the API: the extra Python process caused an API OOM on October 18.
-The script takes a shared deployment lock and skips a refresh during deployment.
-Install the script and units on the host from a reviewed copy of these files:
+Both host timers require `/opt/cardboarddex/ingestion.paused`. The scripts also
+check the current `app` Compose project: **either** an active worker **or** Beat
+skips the tick, even if the monitor has already written the marker. A failed
+container query fails the service without starting maintenance. If skips persist,
+check the monitor journal and actual container state; pausing PPT alone does not
+mean Celery is stopped. Neither timer starts provider ingestion.
 
-```bash
-sudo install -m 755 scripts/lightsail/refresh_live_stats.sh /usr/local/sbin/cardboarddex-refresh-live-stats
-sudo install -m 644 scripts/lightsail/cardboarddex-live-stats.service /etc/systemd/system/
-sudo install -m 644 scripts/lightsail/cardboarddex-live-stats.timer /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now cardboarddex-live-stats.timer
-sudo systemctl start cardboarddex-live-stats.service
-```
+- `cardboarddex-live-stats.timer`: refresh Live Comps totals every minute.
+  Rebuild Trending on the first available tick when any timeframe is missing
+  or five minutes old. A successful release seed counts; a failed rebuild
+  remains due. The service timeout is 110 seconds.
+- `cardboarddex-market-snapshots.timer`: check Movers, Sealed, Grading Profit
+  and Pokémon volume every fifteen minutes; rebuild only missing or due snapshots.
+  The 840-second service timeout exceeds the 120-second deployment lock wait.
+  Stop a running market rebuild before a planned release; never unlink the lock.
 
-The service runs only while `/opt/cardboarddex/ingestion.paused` exists; normal
-Celery scheduling owns refreshes after ingestion resumes. It also publishes the
-default Trending snapshot that `/cards/trending` serves; reinstall the script and
-units after upgrading from a copy that refreshed only Live Comps totals. Its start
-timeout stays below the release script's 120-second lock wait. Neither the service nor
-the script starts provider ingestion. Inspect `journalctl -u cardboarddex-live-stats.service`
-and the public stats endpoint to verify advancing `generated_at` timestamps.
-The timer follows `/opt/cardboarddex/current`; disable it before rolling back to
-a release without `jobs.refresh_live_stats`. Disable with
-`sudo systemctl disable --now cardboarddex-live-stats.timer` and stop any active
-refresh with `sudo systemctl stop cardboarddex-live-stats.service`.
-These units are installed separately; existing release/bootstrap scripts do not
-install them automatically on replacement hosts.
+Both scripts take the shared deployment lock and the same exclusive maintenance
+lock as analytics cleanup. Busy ticks skip. They use the current release's
+immutable image and a separate worker-budget container. Never seed via `docker
+exec` in the API: the extra Python process caused an OOM on October 18.
 
-## Market rankings during ingestion pauses
-
-Install the separate market snapshot timer from the reviewed release. It checks every
-fifteen minutes and rebuilds Movers, Sealed and Grading Profit only when missing or
-twelve hours old. It never starts provider ingestion. Reinstall `refresh_live_stats.sh` too: both
-scripts now share a maintenance mutex so two maintenance containers cannot overlap.
+`release.sh` installs the scripts and units via `install_host_ops.sh` but does
+not enable these timers. For an existing host, install **both** updated scripts
+from the reviewed release if they were not installed during deployment. Confirm
+the current image supports Trending timeframe snapshots and the market job.
+From the reviewed release directory:
 
 ```bash
-sudo install -m 755 scripts/lightsail/refresh_live_stats.sh /usr/local/sbin/cardboarddex-refresh-live-stats
-sudo install -m 755 scripts/lightsail/refresh_market_snapshots.sh /usr/local/sbin/cardboarddex-refresh-market-snapshots
-sudo install -m 644 scripts/lightsail/cardboarddex-market-snapshots.service /etc/systemd/system/
-sudo install -m 644 scripts/lightsail/cardboarddex-market-snapshots.timer /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now cardboarddex-market-snapshots.timer
-sudo systemctl start cardboarddex-market-snapshots.service
+sudo bash scripts/lightsail/install_host_ops.sh "$PWD"  # also installs other host operations
+sudo systemctl enable --now cardboarddex-{live-stats,market-snapshots}.timer
+systemctl list-timers 'cardboarddex-*.timer'
 ```
 
-The service requires the pause marker and uses its own worker-budget container with
-an 840-second limit. Its shared deployment lock can exceed the release's 120-second
-wait; stop this service before a planned release if it is rebuilding. Do not remove
-the lock file. The separate Live Comps timer retains its 110-second limit.
-Before rolling back to an older release without the market snapshot job, disable
-this timer and stop its active service. Inspect its journal for publication results.
-See [the tracked operations runbook](../../OPERATIONS.md) for validation and freshness semantics.
+Inspect `journalctl -u cardboarddex-live-stats.service -u cardboarddex-market-snapshots.service`
+and check that `generated_at` at `/cards/live-updates/stats` and `updated_at`
+at `/cards/trending` advance while paused. Before starting Celery manually,
+stop both timers and wait for any active maintenance to finish. Restart the
+timers after the handoff so future pauses are covered. Before rollback to an
+incompatible image, disable the timers and stop both services:
+
+```bash
+sudo systemctl disable --now cardboarddex-{live-stats,market-snapshots}.timer
+sudo systemctl stop cardboarddex-{live-stats,market-snapshots}.service
+```
+
+See [the tracked operations runbook](../../OPERATIONS.md) for freshness semantics.
 
 ## Delete-first recovery (explicitly authorized maintenance only)
 

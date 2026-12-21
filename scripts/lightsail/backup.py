@@ -40,6 +40,14 @@ def upload(s3, bucket, key, path):
     return {'key': key, 'sha256': sha.hexdigest(), 'bytes': path.stat().st_size}
 
 
+def prune_failed_stages(root: Path) -> None:
+    """Remove failed backup stages, keeping only the newest one for diagnosis."""
+    pending = sorted(root.glob('.pending-*'), key=lambda p: p.stat().st_mtime)
+    for stale in pending[:-1]:
+        logging.warning('Removing stale failed backup stage %s', stale)
+        shutil.rmtree(stale)
+
+
 def backup(config='/etc/cardboarddex/backup.env', release='/opt/cardboarddex/current'):
     os.umask(0o077)
     parser = configparser.ConfigParser(interpolation=None)
@@ -58,6 +66,7 @@ def backup(config='/etc/cardboarddex/backup.env', release='/opt/cardboarddex/cur
         stamp = started.strftime('%Y%m%dT%H%M%SZ')
         compose = ['docker', 'compose', '-p', 'app', '--env-file', values.get('APP_ENV_FILE', '/etc/cardboarddex/app.env'),
                    '-f', values.get('COMPOSE_FILE', str(Path(release) / 'docker-compose.prod.yml'))]
+        prune_failed_stages(root)
         stage = Path(tempfile.mkdtemp(prefix='.pending-', dir=root))
         # On any error keep the pending directory for diagnosis; never create a success marker.
         with (stage / 'postgres.dump').open('wb') as output:

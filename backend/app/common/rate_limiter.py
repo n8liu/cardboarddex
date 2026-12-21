@@ -1,3 +1,4 @@
+import ipaddress
 import logging
 import time
 from collections import OrderedDict
@@ -8,6 +9,7 @@ from fastapi import HTTPException, Request, status
 from redis.exceptions import RedisError
 
 from app.common.redis import get_redis
+from app.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -16,25 +18,27 @@ _IN_MEMORY_RATE_LIMITS: OrderedDict[str, list[float]] = OrderedDict()
 _MAX_IN_MEMORY_KEYS = 5000
 
 
+def trusted_proxy(request: Request) -> bool:
+    if not request.client:
+        return False
+    try:
+        peer = ipaddress.ip_address(request.client.host)
+    except ValueError:
+        return False
+    return any(peer in ipaddress.ip_network(cidr.strip()) for cidr in
+               get_settings().analytics_trusted_proxy_cidrs.split(",") if cidr.strip())
+
+
 def get_client_ip(request: Request) -> str:
-    """Extract canonical client IP considering Cloudflare and proxy headers."""
-    # 1. Cloudflare header
-    cf_ip = request.headers.get("cf-connecting-ip")
-    if cf_ip and cf_ip.strip():
-        return cf_ip.strip()
-
-    # 2. X-Forwarded-For (left-most IP is the original client)
-    xff = request.headers.get("x-forwarded-for")
-    if xff:
-        client_ip = xff.split(",")[0].strip()
-        if client_ip:
-            return client_ip
-
-    # 3. Direct socket address
-    if request.client and request.client.host:
-        return request.client.host
-
-    return "127.0.0.1"
+    """Client identity: validated cf-connecting-ip from a trusted proxy peer, else the socket peer."""
+    peer = request.client.host if request.client else "unknown"
+    if trusted_proxy(request):
+        value = request.headers.get("cf-connecting-ip", "")
+        try:
+            return str(ipaddress.ip_address(value))
+        except ValueError:
+            return peer
+    return peer
 
 
 def _check_in_memory_rate_limit(key: str, max_requests: int, window_seconds: int) -> bool:

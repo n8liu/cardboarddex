@@ -17,10 +17,8 @@ from app.services import home_service as service
 def db():
     engine = create_engine('sqlite://', connect_args={'check_same_thread': False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
-    service._cache.clear()
     with Session(engine) as session:
         yield session
-    service._cache.clear()
     engine.dispose()
 
 
@@ -111,6 +109,42 @@ def test_endpoint_is_cached_and_queries_do_not_grow_per_release(db, monkeypatch)
         event.remove(db.bind, 'before_cursor_execute', record)
 
 
+def test_published_overview_never_ranks_on_public_reads(db, monkeypatch):
+    from contextlib import nullcontext
+    import fakeredis
+    from fastapi import HTTPException
+    from app.services import live_stats, market_snapshots
+
+    redis = fakeredis.FakeRedis(decode_responses=True)
+    monkeypatch.setattr(market_snapshots, "get_redis", lambda: redis)
+    monkeypatch.setattr(market_snapshots, "SessionLocal", lambda: nullcontext(db))
+    monkeypatch.setattr(live_stats, "get_redis", lambda: redis)
+    monkeypatch.setattr(live_stats.get_settings(), "market_snapshots_on_demand_fallback", False)
+    add_product(db, "gain", 25)
+    redis.set(live_stats.snapshot_key(), live_stats.calculate_snapshot(db).model_dump_json())
+    assert service.refresh_snapshot()
+    assert not service.refresh_snapshot()
+
+    queries = []
+    event.listen(db.bind, "before_cursor_execute", lambda *args: queries.append(args[2]))
+    result = service.stored_home_overview(db)
+    assert result.gainer.card_id == "gain"
+    assert result.price_observations == 1
+    redis.delete(market_snapshots.part_key(service.SNAPSHOT_NAME))
+    with pytest.raises(HTTPException) as missing:
+        service.stored_home_overview(db)
+    assert missing.value.status_code == 503
+    assert not queries
+
+
+def test_overview_still_publishes_when_live_totals_are_missing(db, monkeypatch):
+    from app.services import live_stats
+    monkeypatch.setattr(live_stats, "get_redis", lambda: None)
+    monkeypatch.setattr(live_stats.get_settings(), "market_snapshots_on_demand_fallback", False)
+    add_product(db, "gain", 25)
+    assert service.build_home_overview(db).price_observations == 1
+
+
 def test_live_collection_totals_follow_new_records_and_share_live_comps_cache(db):
     from fastapi import Response
     from unittest.mock import Mock, patch
@@ -154,3 +188,14 @@ def test_highlights_exclude_cards_without_images_and_sealed_products(db):
     assert result.gainer.card_id == "valid-card-gain"
     assert result.loser is not None
     assert result.loser.card_id == "valid-card-loss"
+
+
+def test_stats_use_published_live_totals(db, monkeypatch):
+    from datetime import UTC, datetime
+    from fastapi import Response
+    from app.routers.home import stats
+    from app.schemas.cards import LiveStatsResponse
+    snapshot = LiveStatsResponse(total_items=123, total_ebay_updates=100, total_tcg_updates=23, total_ppt_updates=0,
+                                 graded_updates_count=5, generated_at=datetime.now(UTC), is_stale=False)
+    monkeypatch.setattr("app.routers.home.published_totals", lambda: snapshot)
+    assert stats(Response(), db)["price_observations"] == 123

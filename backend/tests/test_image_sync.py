@@ -116,3 +116,10 @@ def test_failure_cooldown_allows_later_cards_to_progress(tmp_path):
         second = job.sync(storage, client, path, 'images', 'state', output, limit=1)
         assert second['uploaded'] == 1
         assert '1' in json.loads(output.read_text())['images']
+
+
+def test_github_source_limited_to_pokeapi_sprites():
+    from app.services.image_download import validate_source
+    with pytest.raises(ValueError):
+        validate_source('https://raw.githubusercontent.com/attacker/repo/main/x.png')
+    validate_source('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png')

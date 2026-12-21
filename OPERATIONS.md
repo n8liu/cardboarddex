@@ -14,7 +14,9 @@ Historical provider cutovers require an off-host restored backup, identity/histo
 
 Movers, Sealed and Grading Profit share a worker snapshot publisher. Beat checks every fifteen minutes; each snapshot rebuilds when missing or twelve hours old. Redis retains a successful snapshot for thirty-six hours so a failed rebuild can continue serving it. Keys separate PPT and legacy visibility; grading also versions the asking-price selection rules.
 
-Movers builds every supported language and period together, keeps up to 1,000 rows per direction and reports full matching totals. Grading snapshots store prices; requested grading fees, filters and sorting remain interactive. Sealed applies filters to stored scores and reads history only for the requested page. Image URLs resolve in the API so worker containers do not need the image manifest.
+The same job publishes the homepage overview hourly. The worker mounts the image manifest read-only to select highlights. Live Comps and homepage counters use the minute snapshot; missing totals return a retryable 503 instead of counting history in the API. The separate `/cards/live-updates/feed` remains available without totals.
+
+Movers builds every supported language and period together, keeps up to 1,000 rows per direction and reports full matching totals. Grading snapshots store prices; requested grading fees, filters and sorting remain interactive. Sealed applies filters to stored scores and reads history only for the requested page. These three pages resolve image URLs in the API.
 
 Missing, expired or inaccessible snapshots return 503 with `Retry-After: 60` and `Cache-Control: no-store`. Public requests do not rebuild them. `MARKET_SNAPSHOTS_ON_DEMAND_FALLBACK=true` permits local development fallback when Redis is unreachable; keep it false in production. A reachable but empty Redis needs a seed.
 
@@ -22,11 +24,13 @@ Seed using `python -m jobs.refresh_market_snapshots`; add `--force` only for an 
 
 ## Ingestion pauses and maintenance
 
-`/opt/cardboarddex/ingestion.paused` prevents a release from starting worker/Beat. Preserve an existing pause and the rollback host. Removing the marker does not itself start workers; verify actual container state and monitor evidence. The monitor never resumes ingestion automatically.
+`/opt/cardboarddex/ingestion.paused` prevents a release from starting worker/Beat. Preserve an existing pause and the rollback host. Removing the marker does not itself start workers; verify actual container state and monitor evidence. The monitor never resumes ingestion automatically. It also pauses after three consecutive failed health samples (for example, Docker not answering), and retries an incomplete stop every minute. A failed Live Comps count backs off for ten minutes; `python -m jobs.refresh_live_stats` in a worker-budget container bypasses the backoff.
+
+Every CI deploy sets the pause marker before releasing unless the repository variable `PAUSE_INGESTION` is `false`. Set that variable only once ingestion has resumed and is stable; a deploy never removes an existing marker.
 
 The separate paused-mode timers refresh stored data only:
 
-- `cardboarddex-live-stats.timer`: Live Comps totals and Trending, every minute.
+- `cardboarddex-live-stats.timer`: Live Comps totals every minute; Trending when missing or five minutes old.
 - `cardboarddex-market-snapshots.timer`: checks market rankings every fifteen minutes, rebuilding only when due.
 
 Install both using [the Lightsail instructions](scripts/lightsail/README.md). They follow the immutable image in the current release, use worker-budget containers and acquire the deployment lock. A shared maintenance mutex allows only one maintenance container at a time; a busy tick skips and retries on its next schedule. A long market rebuild can make a release's 120-second lock wait expire safely; stop the market maintenance service before a planned release rather than deleting the lock file. Neither timer starts provider ingestion. Stop/disable the market timer before rolling back to a release without `jobs.refresh_market_snapshots`.
@@ -36,7 +40,7 @@ Install both using [the Lightsail instructions](scripts/lightsail/README.md). Th
 1. Record the current release/image digest, schema, pause marker and worker/Beat state. Preserve rollback and backup state.
 2. Run isolated local tests, frontend typecheck/build, shell checks and release orchestration tests.
 3. If schema changes are included, stop writers and migrate in a worker-budget container. Use `PGOPTIONS='-c statement_timeout=0'` only for the controlled maintenance command when needed. Verify the catalog projection before releasing.
-4. Deploy the exact reviewed image/configuration using `scripts/lightsail/release.sh`. Review seed logs and nonzero seed results; a release does not install host timers automatically.
+4. Deploy the exact reviewed image/configuration using `scripts/lightsail/release.sh`. Live totals seed before the homepage. Snapshot seed failures print `Warning:` and do not roll back, so read the release log and the post-deploy live tests. Install or update paused-mode timers separately following the Lightsail instructions.
 5. Verify readiness and public catalog, Movers, Sealed, Grading Profit, Trending and Live Comps endpoints. Confirm snapshot timestamps advance and warm Movers/Grading reads run no ranking SQL.
 6. Observe memory, iowait, refresh times and snapshot bytes. Keep the five-second public SQL and fifteen-second public smoke deadlines. Worker snapshot statements have a separate 120-second limit; this is not evidence that the serving API can run those queries.
 7. Confirm provider ingestion separately, only when resumption is authorized. Keep the 48-hour stability check distinct from deployment success.

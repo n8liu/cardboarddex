@@ -24,7 +24,7 @@ The application includes catalog search, price history, market movers, graded co
 | `CATALOG_CURRENT_PRICES_ENABLED` | false | Catalog price sorts use the verified projection. The API refuses to start unless `python -m jobs.catalog_prices verify` reports ready. **Production requires `true`**; the legacy path misses the 5s deadline and returns 503. |
 | `LIVE_FEED_SHARED_CACHE_ENABLED` | true | Unfiltered first-page Live Comps polls share one query per 10s across viewers. |
 | `PPT_DAILY_PACING_ENABLED` | true | Spreads the daily PPT credits evenly to 22:00 UTC. |
-| `MARKET_SNAPSHOTS_ON_DEMAND_FALLBACK` | false | Local fallback for Movers/Sealed/Grading when Redis is unavailable. Never enable in production. |
+| `MARKET_SNAPSHOTS_ON_DEMAND_FALLBACK` | false | Local-only SQL fallback for market rankings, homepage overview and Live Comps totals. Never enable in production. |
 | `TRENDING_ON_DEMAND_FALLBACK` | false | Local development only. Builds a missing Trending snapshot on request. |
 
 PPT limits default to 20,000 credits/day and 55 weighted requests/minute. Never clear durable quota keys to retry.

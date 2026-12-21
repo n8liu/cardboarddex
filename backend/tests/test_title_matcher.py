@@ -3,10 +3,12 @@ import pytest
 
 from parsers.title_matcher import (
     RejectionReason,
+    conflicting_set_names,
     extract_grade_from_title,
     extract_numbers_from_title,
     extract_printing_from_title,
     image_number_matches,
+    listing_specifics_issue,
     normalize_card_number,
     parse_ebay_title,
     strict_identity_issue,
@@ -265,6 +267,191 @@ class TestHelperUtilities:
         assert "4" in extract_numbers_from_title("Charizard #004 Base Set")
         assert "swsh050" in extract_numbers_from_title("Charizard V Promo SWSH050 Sealed")
         assert "gg36" in extract_numbers_from_title("Entei V GG36/GG70 Crown Zenith")
+
+    def test_extract_trainer_gallery_numbers(self) -> None:
+        assert extract_numbers_from_title("Charizard TG01 Lost Origin") == ["tg01"]
+        assert extract_numbers_from_title("Pikachu G12 promo") == []
+        assert extract_numbers_from_title("Umbreon TG23/TG30") == ["tg23"]
+
+    def test_ungraded_condition_conflicts_with_graded_title(self) -> None:
+        result = parse_ebay_title("Charizard 4/102 Base Set PSA 10", "Charizard", "4", "Base Set",
+                                  strict=True, target_printed_total=102)
+        assert listing_specifics_issue({"condition": "Ungraded"}, "4", "Base Set", result) == "item_specifics_grade_conflict"
+
+
+class TestStrictModeEdgeCases:
+    """Production (strict) path: grading labels, grade-only mentions, set conflicts and sealed quantities."""
+
+    @pytest.mark.parametrize("title,overrides,status,company,grade", [
+        ("Charizard 4/102 Base Set Holo PSA GEM MINT 10", {}, "matched", "PSA", "10.0"),
+        ("Charizard 4/102 Base Set Holo PSA GEM MT 10", {}, "matched", "PSA", "10.0"),
+        ("Charizard 4/102 Base Set Holo PSA NM-MT 8", {}, "matched", "PSA", "8.0"),
+        ("Charizard 4/102 Base Set Holo BGS Black Label 10", {}, "matched", "BGS", "10.0"),
+        ("Charizard 4/102 Base Set Holo TAG 10", {}, "matched", "TAG", "10.0"),
+        ("Charizard 4/102 Base Set Holo ACE 10", {}, "matched", "ACE", "10.0"),
+        ("Blastoise Base Set 2/102 Holo PSA 9", {"name": "Blastoise", "number": "2", "conflicting_set_names": ("Base Set 2",)}, "matched", "PSA", "9.0"),
+        ("Charizard Base Set 4/102 Holo PSA 9", {"conflicting_set_names": ("Base Set 2",)}, "matched", "PSA", "9.0"),
+        ("Pikachu & Zekrom GX TAG TEAM 33/181 Team Up PSA 10", {"name": "Pikachu & Zekrom GX", "number": "33", "set_name": "Team Up", "total": 181}, "matched", "PSA", "10.0"),
+    ])
+    def test_graded(self, title, overrides, status, company, grade) -> None:
+        result = self._parse(title, **overrides)
+        assert result.status == status
+        assert result.grading_company == company
+        assert result.grade == Decimal(grade)
+
+    @pytest.mark.parametrize("title,overrides,status,reason", [
+        ("Charizard 4/102 Base Set Holo ungraded raw (not psa 10)", {}, "rejected", "grade_hype_or_uncertain"),
+        ("Charizard 4/102 Base Set ready to grade PSA 10", {}, "rejected", "grade_hype_or_uncertain"),
+        ("Charizard 4/102 Base Set PSA 10 slab only no card", {}, "rejected", "merchandise_or_sealed"),
+        ("Charizard 4/102 Base Set Holo Gem Mint 10 (CGC)", {}, "uncertain", "grade_hype_or_uncertain"),
+        ("Charizard 4/102 Base Set Holo Graded 9 Beckett", {}, "uncertain", "grade_hype_or_uncertain"),
+        ("Charizard 4/102 Base Set Jumbo Oversized", {}, "rejected", "merchandise_or_sealed"),
+        ("Charizard 4/102 Base Set Holo Sticker", {}, "rejected", "merchandise_or_sealed"),
+        ("Charizard Base Set 2 Holo #4 PSA 10", {"conflicting_set_names": ("Base Set 2",)}, "rejected", "set_name_mismatch"),
+        ("Dark Charizard Team Rocket Returns #4 PSA 9", {"name": "Dark Charizard", "set_name": "Team Rocket", "total": 82, "conflicting_set_names": ("Team Rocket Returns",)}, "rejected", "set_name_mismatch"),
+        ("Umbreon VMAX TG23/TG30 Brilliant Stars", {"name": "Umbreon VMAX", "number": "TG30", "set_name": "Brilliant Stars", "total": None}, "rejected", "card_number_mismatch"),
+        ("リザードン 4/102 Base Set", {"name": "リザードン"}, "uncertain", "insufficient_evidence"),
+    ])
+    def test_rejected_or_uncertain(self, title, overrides, status, reason) -> None:
+        result = self._parse(title, **overrides)
+        assert result.status == status
+        assert result.rejection_reason == reason
+
+    @pytest.mark.parametrize("title,overrides,condition", [
+        ("Charizard 4/102 Base Set Holo Ungraded NM", {}, "Near Mint"),
+        ("Charizard 4/102 Base Set Holo not graded LP", {}, "Lightly Played"),
+        ("Computer Search ACE SPEC 137/149 Boundaries Crossed NM", {"name": "Computer Search", "number": "137", "set_name": "Boundaries Crossed", "total": 149}, None),
+    ])
+    def test_raw(self, title, overrides, condition) -> None:
+        result = self._parse(title, **overrides)
+        assert result.status == "matched"
+        assert result.grade is None
+        if condition:
+            assert result.condition == condition
+
+    @pytest.mark.parametrize("title,name,status,reason", [
+        ("Lot of 2 Pokemon Evolving Skies Booster Box Factory Sealed", "Evolving Skies Booster Box", "rejected", "lot_or_bundle"),
+        ("2x Pokemon Evolving Skies Booster Box Factory Sealed", "Evolving Skies Booster Box", "rejected", "lot_or_bundle"),
+        ("1x Pokemon Evolving Skies Booster Box Factory Sealed", "Evolving Skies Booster Box", "matched", None),
+        ("Pokemon Evolving Skies Booster Box Resealed", "Evolving Skies Booster Box", "rejected", "lot_or_bundle"),
+        ("Pokemon Evolving Skies Booster Box Mystery Repack", "Evolving Skies Booster Box", "rejected", "lot_or_bundle"),
+        ("Pokemon Evolving Skies Booster Pack Art Booster Box Sleeved Pack", "Evolving Skies Booster Box", "rejected", "product_type_mismatch"),
+        ("Pokemon Evolving Skies Booster Bundle Factory Sealed", "Evolving Skies Booster Bundle", "matched", None),
+    ])
+    def test_sealed(self, title, name, status, reason) -> None:
+        result = parse_ebay_title(title, name, "", "Evolving Skies", is_target_sealed=True, strict=True)
+        assert result.status == status
+        if reason:
+            assert result.rejection_reason == reason
+
+    @staticmethod
+    def _parse(title, name="Charizard", number="4", set_name="Base Set", total=102, **kw):
+        return parse_ebay_title(title, name, number, set_name, strict=True, target_printed_total=total, **kw)
+
+
+class TestProductionTitles:
+    """Strict matching against real catalog naming, including look-alike sets."""
+
+    SETS = ("Base Set", "Base Set 2", "SV08: Surging Sparks", "SV: Scarlet & Violet 151", "SWSH: Crown Zenith",
+            "SWSH: Crown Zenith: Galarian Gallery", "SM - Unified Minds", "SM Base Set", "SV01: Scarlet & Violet Base Set")
+
+    def _parse(self, title, name="Charizard", number="4", set_name="Base Set", total=102, **kw):
+        return parse_ebay_title(title, name, number, set_name, strict=True, target_printed_total=total,
+                                conflicting_set_names=conflicting_set_names(set_name, self.SETS), **kw)
+
+    @pytest.mark.parametrize("title,args", [
+        ("Latios 203/191 Surging Sparks Illustration Rare NM", ("Latios - 203/191", "203", "SV08: Surging Sparks", 191)),
+        ("Latios 203/191 SV08 Surging Sparks", ("Latios - 203/191", "203", "SV08: Surging Sparks", 191)),
+        ("Dragonite 151/236 Unified Minds Holo", ("Dragonite", "151", "SM - Unified Minds", 236)),
+        ("Mew ex 151/165 Scarlet and Violet 151", ("Mew ex", "151", "SV: Scarlet & Violet 151", 165)),
+        ("Charizard ex SVP 050 Scarlet & Violet Promo Cards", ("Charizard ex", "050", "SV: Scarlet & Violet Promo Cards", None)),
+        ("Charizard ex SVP050 Scarlet & Violet Promo Cards", ("Charizard ex", "050", "SV: Scarlet & Violet Promo Cards", None)),
+        ("Charizard 004 Base Set Holo", ()),
+        ("Charizard 4/102 Base Set NM/LP", ()),
+        ("Flabebe 4/102 Base Set", ("Flabébé",)),
+        ("Custom Catcher 4/102 Base Set NM", ("Custom Catcher",)),
+        ("Amulet Coin 4/102 Base Set NM", ("Amulet Coin",)),
+        ("Charizard 4/102 Base Set Prerelease", ("Charizard (Prerelease)",)),
+    ])
+    def test_matches(self, title, args) -> None:
+        assert self._parse(title, *args).status == "matched"
+
+    @pytest.mark.parametrize("title,args,status", [
+        # The set name's own number is not evidence for the card number.
+        ("Mew ex 151 Scarlet & Violet Gold Hyper Rare", ("Mew ex", "151", "SV: Scarlet & Violet 151", 165), "uncertain"),
+        ("Blastoise Base Set 2 Holo", ("Blastoise", "2", "Base Set 2", 130), "uncertain"),
+        # Look-alike sets
+        ("Entei V GG36/GG70 Crown Zenith Galarian Gallery", ("Entei V", "GG36", "SWSH: Crown Zenith", None), "rejected"),
+        ("Charizard 4/102 Scarlet & Violet Base Set", (), "rejected"),
+        # More than one card for the price
+        ("Charizard 4/102 Blastoise 2/102 Base Set Holo", (), "rejected"),
+        ("4x Charizard 4/102 Base Set", (), "rejected"),
+        ("Charizard 4/102 Base Set (x4)", (), "rejected"),
+        ("Charizard 4/102 Base Set playset", (), "rejected"),
+        # Hyphens must not hide warning words or variants
+        ("Charizard 4/102 Base Set Fan-Art card", (), "rejected"),
+        ("Charizard 4/102 Base Set hand-made", (), "rejected"),
+        ("Charizard 4/102 Base Set counterfeit", (), "rejected"),
+        ("Custom Catcher 4/102 Base Set custom proxy", ("Custom Catcher",), "rejected"),
+        ("Charizard 4/102 Base Set Master-Ball", (), "rejected"),
+        ("Charizard 4/102 Base Set Poké Ball Pattern", (), "rejected"),
+        # Other products under the same number
+        ("Toxapex ex 4/102 Base Set", ("Toxapex",), "rejected"),
+        ("Alolan Raichu 4/102 Base Set", ("Raichu",), "rejected"),
+        ("Charizard 4/102 Base Set Staff Prerelease", (), "rejected"),
+        ("Charizard 4/102 Base Set", ("Charizard (Prerelease)",), "uncertain"),
+        # Languages
+        ("Charizard 4/102 Base Set Portuguese", (), "rejected"),
+        ("リザードン Charizard 4/102 Base Set", (), "rejected"),
+        # Grades
+        ("Charizard 4/102 Base Set CGC 9.5 = PSA 10", (), "uncertain"),
+        ("Charizard Base Set PSA 4/102", (), "uncertain"),
+        ("Mewtwo Base Set Holo PSA-10", ("Mewtwo", "10"), "uncertain"),
+    ])
+    def test_never_matches(self, title, args, status) -> None:
+        assert self._parse(title, *args).status == status
+
+    def test_english_listing_is_not_a_japanese_card(self) -> None:
+        assert self._parse("Charizard 4/102 Base Set English", is_target_japanese=True).status == "rejected"
+        assert self._parse("Charizard 4/102 Base Set Japanese", is_target_japanese=True).status == "matched"
+
+    @pytest.mark.parametrize("title,printing", [
+        ("Charizard 4/102 Base Set Reverse-Holo NM", "Reverse Holofoil"),
+        ("Charizard 4/102 Base Set 1st-Edition Holo", "1st Edition"),
+        ("Charizard 4/102 Base Set Non-Holo", "Normal"),
+    ])
+    def test_hyphenated_finishes_keep_their_price_group(self, title, printing) -> None:
+        assert self._parse(title).printing == printing
+
+    def test_hyphenated_grade_is_read(self) -> None:
+        result = self._parse("Charizard 4/102 Base Set PSA-10")
+        assert (result.status, result.grading_company, result.grade) == ("matched", "PSA", Decimal("10.0"))
+
+    @pytest.mark.parametrize("value,conflict", [
+        ("Surging Sparks", None), ("SV08: Surging Sparks", None), ("Scarlet & Violet: Surging Sparks", None),
+        ("Prismatic Evolutions", "item_specifics_set_conflict"),
+    ])
+    def test_seller_set_field_ignores_catalog_code(self, value, conflict) -> None:
+        item = {"localizedAspects": [{"name": "Set", "value": value}]}
+        result = self._parse("Latios 203/191 Surging Sparks", "Latios", "203", "SV08: Surging Sparks", 191)
+        assert listing_specifics_issue(item, "203", "SV08: Surging Sparks", result) == conflict
+
+    def test_seller_base_set_fields_stay_distinct(self) -> None:
+        result = self._parse("Charizard 4/102 Base Set")
+        for value in ("Base Set 2", "Sword & Shield Base Set"):
+            item = {"localizedAspects": [{"name": "Set", "value": value}]}
+            assert listing_specifics_issue(item, "4", "Base Set", result) == "item_specifics_set_conflict"
+
+    @pytest.mark.parametrize("title,name,status", [
+        ("Evolving Skies Booster Box Factory Sealed", "Evolving Skies Booster Pack", "rejected"),
+        ("Evolving Skies 3 Booster Packs Sealed", "Evolving Skies Booster Pack", "rejected"),
+        ("Evolving Skies Booster Pack Sealed", "Evolving Skies Booster Pack", "matched"),
+        ("Evolving Skies Pokémon Center Elite Trainer Box", "Evolving Skies Elite Trainer Box", "rejected"),
+        ("Evolving Skies Booster Box", "Evolving Skies Theme Deck", "rejected"),
+        ("Evolving Skies Booster Box Re-Sealed", "Evolving Skies Booster Box", "rejected"),
+    ])
+    def test_sealed_form_factor(self, title, name, status) -> None:
+        assert parse_ebay_title(title, name, "", "SWSH07: Evolving Skies", is_target_sealed=True, strict=True).status == status
 
 
 class TestHyphenatedPromoNumbers:

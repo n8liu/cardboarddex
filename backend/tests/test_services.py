@@ -317,7 +317,6 @@ def test_dashboard_aggregation_preserves_counts_without_loading_history(memory_d
     from app.services import catalog_service, trending_service
     for service in (catalog_service, trending_service):
         monkeypatch.setattr(service, 'get_redis', lambda: None)
-    catalog_service._pokemon_volume_cache.clear()
     memory_db.add(Set(id='pokemon', name='Pokemon'))
     for cid in ('priced', 'unpriced'):
         memory_db.add(Card(id=cid, name='Pikachu', set_id='pokemon', number=cid, rarity='Rare'))
@@ -404,7 +403,6 @@ def test_trending_shared_snapshot_preserves_rankings_and_scans_history_once(memo
     monkeypatch.setattr(t, '_IN_MEMORY_POKE_CLICKS', {'Pikachu': 10})
     monkeypatch.setattr(t, '_IN_MEMORY_SEARCHES', {'charizard': 3})
     t._TRENDING_CACHE.clear()
-    c._pokemon_volume_cache.clear()
     now = datetime.now(UTC)
     memory_db.add(Set(id='snapshot-set', name='Test'))
     # More than 200 cards exercises the supplementary clicked-card path.
@@ -420,7 +418,6 @@ def test_trending_shared_snapshot_preserves_rankings_and_scans_history_once(memo
     expected_cards = t.calculate_trending_cards(memory_db)
     expected_pokemon = t.calculate_trending_pokemon(memory_db)
     expected_volume = c.calculate_top_pokemon_volume(memory_db, timeframe=timeframe)
-    c._pokemon_volume_cache.clear()
     snapshot = dashboard_observation_snapshot(memory_db, timeframe, now)
     assert t.calculate_trending_cards(memory_db, _snapshot=snapshot) == expected_cards
     assert any(item.card_id == 'z-clicked' for item in expected_cards)
@@ -428,7 +425,6 @@ def test_trending_shared_snapshot_preserves_rankings_and_scans_history_once(memo
     volume = c.calculate_top_pokemon_volume(memory_db, timeframe=timeframe, _snapshot=snapshot)
     assert volume.items == expected_volume.items
 
-    c._pokemon_volume_cache.clear()
     statements = []
     def capture(conn, cursor, statement, parameters, context, executemany):
         statements.append(statement)
@@ -438,6 +434,18 @@ def test_trending_shared_snapshot_preserves_rankings_and_scans_history_once(memo
     finally:
         event.remove(memory_db.bind, 'before_cursor_execute', capture)
         t._TRENDING_CACHE.clear()
-        c._pokemon_volume_cache.clear()
     assert result.trending_cards == expected_cards
     assert len([sql for sql in statements if 'price_observations' in sql]) == 1
+
+
+def test_volume_served_from_published_snapshot(monkeypatch):
+    from app.services import catalog_service
+    row = {"pokemon_name": "Pikachu", "volume_usd": 10.0, "sales_count": 2, "momentum_pct": 0.0,
+           "momentum_trend": "flat", "cards_count": 1, "avg_price": 5.0, "top_card_name": None,
+           "top_card_price": None, "top_card_id": None}
+    monkeypatch.setattr(catalog_service.market_snapshots, "read",
+                        lambda name, part: {"updated_at": "2026-12-01T00:00:00+00:00", "rows": [row]})
+    result = catalog_service.calculate_top_pokemon_volume(None, timeframe="30d", sort_by="volume_desc")
+    assert result.items[0].pokemon_name == "Pikachu"
+    assert result.total_volume_usd == 10.0
+    assert result.updated_at == datetime(2026, 12, 1, tzinfo=UTC)

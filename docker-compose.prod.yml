@@ -19,6 +19,8 @@ x-app: &app
     DB_POOL_SIZE: "3"
     DB_MAX_OVERFLOW: "2"
     MALLOC_ARENA_MAX: "2"
+    MARKET_SNAPSHOTS_ON_DEMAND_FALLBACK: "false"
+    TRENDING_ON_DEMAND_FALLBACK: "false"
   depends_on:
     postgres:
       condition: service_healthy
@@ -73,6 +75,9 @@ services:
     environment:
       <<: *app-env
       API_THREAD_LIMIT: "4"
+      # The port is published on loopback only, so every peer is cloudflared or the Docker
+      # gateway. Without this all visitors would share one rate-limit bucket.
+      ANALYTICS_TRUSTED_PROXY_CIDRS: 127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7
       IMAGE_MANIFEST_PATH: /var/lib/cardboarddex/images/manifest.json
     volumes:
       - ${IMAGE_MANIFEST_DIR:-/opt/cardboarddex/images}:/var/lib/cardboarddex/images:ro
@@ -95,6 +100,9 @@ services:
       <<: *app-env
       DB_POOL_SIZE: "2"
       DB_MAX_OVERFLOW: "0"
+      IMAGE_MANIFEST_PATH: /var/lib/cardboarddex/images/manifest.json
+    volumes:
+      - ${IMAGE_MANIFEST_DIR:-/opt/cardboarddex/images}:/var/lib/cardboarddex/images:ro
     command: [celery, -A, app.celery_app, worker, --loglevel=info, --concurrency=1, --max-tasks-per-child=10, "--hostname=worker@%h"]
     stop_grace_period: 3600s
     healthcheck:

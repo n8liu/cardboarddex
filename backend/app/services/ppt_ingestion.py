@@ -12,6 +12,10 @@ from app.providers.ppt import PROVIDER
 logger = logging.getLogger(__name__)
 
 
+class PPTIdentityIncomplete(ValueError):
+    """Raised before any session mutation; a discovery page may skip the row."""
+
+
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -21,10 +25,15 @@ def norm(value):
 
 
 def number_matches(card_number, provider_number):
-    """Catalog numbers are either short ("25" for "25/100") or printed whole ("R/RGB", "227/S-P")."""
-    printed = norm(provider_number)
-    short = norm(printed.split("/")[0])
-    return bool(short) and norm(card_number) in {short, printed}
+    """Catalog numbers are either short ("25" for "25/100") or printed whole ("R/RGB", "227/S-P").
+
+    Zero padding is formatting, not identity: "063" and "63/100" are the same card.
+    """
+    def parts(value):
+        return [p.lstrip("0") or "0" if p.isdigit() else p for p in map(str.strip, norm(value).split("/"))]
+
+    catalog, printed = parts(card_number), parts(provider_number)
+    return bool(printed[0]) and catalog in (printed[:1], printed)
 
 
 def quote_condition(value, printing, language):
@@ -140,15 +149,19 @@ def _map_product(db, payload, language, kind, set_metadata=None):
     db.flush()  # Make earlier page mappings visible even with autoflush disabled.
     provider_id = str(payload.get("tcgPlayerId") or "")
     if not provider_id or len(provider_id) > 128 or not payload.get("name") or not payload.get("setName"):
-        raise ValueError("PPT product identity is incomplete")
+        raise PPTIdentityIncomplete("PPT product identity is incomplete")
     key = f"{language}:{kind}:{provider_id}"
-    existing = db.get(PPTProduct, key)
-    if existing:
-        return existing
-    segment = f"{language}:{kind}"
-    product = PPTProduct(id=key, provider_id=provider_id, segment=segment, status="quarantined",
-                         metadata_payload=payload, quotes=[], failures=0)
-    db.add(product)
+    product = db.get(PPTProduct, key)
+    # Ambiguity is a verdict about the catalog at that time; re-check it on each scan.
+    # Every other quarantine reason needs review and stays put.
+    if product and not (product.status == "quarantined" and product.match_method == "ambiguous_identity"):
+        return product
+    if product is None:
+        product = PPTProduct(id=key, provider_id=provider_id, segment=f"{language}:{kind}", status="quarantined",
+                             metadata_payload=payload, quotes=[], failures=0)
+        db.add(product)
+    else:
+        product.metadata_payload = payload
     sets = list(db.scalars(select(Set).where(func.lower(Set.name) == norm(payload["setName"]))))
     sets = [s for s in sets if (s.series == "Pokemon Japan") == (language == "japanese")]
     printed_number = str(payload.get("cardNumber") or "")
@@ -229,20 +242,30 @@ def ingest(db, product, payload, now=None):
         quotes.extend(dict(q, historical_only=True) for q in product.quotes if not q.get("grade"))
     if "ebay" not in payload:
         quotes.extend(q for q in product.quotes if q.get("grade") and q["price_date"] >= (now.date() - timedelta(days=7)).isoformat())
+    incoming = {}
     for series_item in series:
         dim = series_item["dimensions"]
         months = {}
         for d, point in series_item["points"].items():
             months.setdefault(d[:7], {})[d] = point
         for month, points in months.items():
-            key = digest([product.id, dim, month])
-            chunk = db.get(PPTHistory, key)
-            if chunk is None:
-                db.add(PPTHistory(id=key, product_id=product.id, card_id=product.card_id, month=month,
-                                 dimensions=dim, points=points, fetched_at=now))
-            else:
-                chunk.points = {**chunk.points, **points}
-                chunk.fetched_at = now
+            incoming[digest([product.id, dim, month])] = (dim, month, points, month == max(months))
+    # One read for all months, and no rewrite of closed months that did not change.
+    stored_chunks = {chunk.id: chunk for chunk in db.scalars(
+        select(PPTHistory).where(PPTHistory.id.in_(incoming)))} if incoming else {}
+    for key, (dim, month, points, newest) in incoming.items():
+        chunk = stored_chunks.get(key)
+        if chunk is None:
+            db.add(PPTHistory(id=key, product_id=product.id, card_id=product.card_id, month=month,
+                             dimensions=dim, points=points, fetched_at=now))
+            continue
+        merged = {**chunk.points, **points}
+        changed = merged != chunk.points
+        if changed:
+            chunk.points = merged
+        # The newest month always carries the sync time shown for the series.
+        if changed or newest:
+            chunk.fetched_at = now
     db.execute(delete(PPTCurrentQuote).where(PPTCurrentQuote.product_id == product.id))
     # Only current quotes create feed observations. Historical dates never do.
     for quote in quotes:

@@ -1,3 +1,4 @@
+import httpx
 from collections.abc import Generator
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -14,7 +15,6 @@ from app.main import app
 from app.models import Card, PriceObservation, ProviderCardState, Set
 from app.routers.cards import get_image_client, clear_catalog_caches
 from app.common.redis import get_redis
-from app.services.catalog_service import _pokemon_volume_cache
 from app.services.trending_service import (
     _IN_MEMORY_CARD_CLICKS,
     _IN_MEMORY_POKE_CLICKS,
@@ -32,7 +32,6 @@ class FakeImageClient:
 
 def _clean_test_caches() -> None:
     clear_catalog_caches()
-    _pokemon_volume_cache.clear()
     _IN_MEMORY_CARD_CLICKS.clear()
     _IN_MEMORY_POKE_CLICKS.clear()
     _IN_MEMORY_SEARCHES.clear()
@@ -1206,3 +1205,19 @@ def test_catalog_cdn_manifest_generation_replaces_cached_placeholder(client, mon
     redirect = client.get('/cards/pikachu-1/image', follow_redirects=False)
     assert redirect.status_code == 307
     assert redirect.headers['location'] == second[0]['image_url']
+
+
+def test_transient_image_failure_serves_uncached_placeholder(client: TestClient) -> None:
+    class DownImageClient:
+        def get_image(self, source_url: str) -> tuple[bytes, str]:
+            raise httpx.ConnectError("down")
+
+    app.dependency_overrides[get_image_client] = lambda: DownImageClient()
+    placeholder = client.get("/cards/pikachu-1/image")
+    assert placeholder.status_code == 200
+    assert placeholder.headers["content-type"].startswith("image/svg+xml")
+    assert placeholder.headers["cache-control"] == "no-store"
+
+    app.dependency_overrides[get_image_client] = lambda: FakeImageClient()
+    recovered = client.get("/cards/pikachu-1/image")
+    assert recovered.content == b"image-bytes"

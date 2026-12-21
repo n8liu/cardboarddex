@@ -7,7 +7,6 @@ from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from typing import Any
 from threading import Lock
-from urllib.parse import urlparse
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -15,6 +14,7 @@ from redis.exceptions import RedisError
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.common.formatters import extract_listing_url, safe_marketplace_url
 from app.common.formatters import parse_iso_datetime as _parse_iso_datetime
 from app.common.redis import get_redis as _get_redis
 from app.services.image_delivery import card_image_url
@@ -53,7 +53,6 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/cards", tags=["Cards"])
 
-ALLOWED_MARKETPLACE_DOMAINS = {"ebay.com", "tcgplayer.com"}
 RE_SAFE_CARD_ID = re.compile(r"^[a-zA-Z0-9_\-]+$")
 _S3_CLIENT = None
 _S3_CLIENT_LOCK = Lock()
@@ -70,33 +69,6 @@ def _get_s3_client(region_name: str) -> Any:
                 logger.warning("Failed initializing boto3 S3 client error=%s: %s", type(exc).__name__, exc)
                 return None
     return _S3_CLIENT
-
-
-def _extract_listing_url(item: PriceObservation) -> str | None:
-    candidate: str | None = None
-    if isinstance(item.payload, dict):
-        raw_item = item.payload.get("item")
-        if isinstance(raw_item, dict) and raw_item.get("itemWebUrl"):
-            candidate = str(raw_item["itemWebUrl"])
-        elif item.payload.get("itemWebUrl"):
-            candidate = str(item.payload["itemWebUrl"])
-        elif item.payload.get("item_url"):
-            candidate = str(item.payload["item_url"])
-    if not candidate and item.provider == "ebay" and item.provider_card_id:
-        clean_id = item.provider_card_id.replace("v1|", "").split("|")[0]
-        if clean_id.isdigit():
-            candidate = f"https://www.ebay.com/itm/{clean_id}"
-
-    if candidate:
-        try:
-            parsed = urlparse(candidate)
-            if parsed.scheme in ("https", "http"):
-                host = (parsed.hostname or "").lower()
-                if any(host == d or host.endswith(f".{d}") for d in ALLOWED_MARKETPLACE_DOMAINS):
-                    return candidate
-        except Exception as exc:
-            logger.debug("Failed parsing listing URL candidate=%s: %s", candidate, exc)
-    return None
 
 
 def _trim_outliers_iqr(prices: list[float]) -> list[float]:
@@ -232,7 +204,7 @@ def get_card_prices(
             currency=item.currency,
             provider_updated_at=item.provider_updated_at,
             observed_at=item.observed_at,
-            listing_url=_extract_listing_url(item),
+            listing_url=extract_listing_url(item),
             low_price=float(low_val) if low_val is not None else None,
             median_price=float(med_val) if med_val is not None else None,
             lowest_with_shipping=float(ship_val) if ship_val is not None else None,
@@ -316,13 +288,13 @@ def get_card_prices(
         a = assessments.get(payload.get("assessment_fingerprint"))
         unconfirmed.setdefault(row.provider_card_id, dict(item_id=row.provider_card_id,
             title=payload.get("title") or (payload.get("item") or {}).get("title") or "Unconfirmed listing",
-            price=float(row.price), listing_url=_extract_listing_url(row),
+            price=float(row.price), listing_url=extract_listing_url(row),
             status=a.status if a else "unchecked", reasons=a.reasons if a else ["not_assessed"]))
     # Include text-rejected candidates that never became observations.
     for a in assessments.values():
         if a.status not in {"matched", "superseded"}:
             unconfirmed[a.item_id] = dict(item_id=a.item_id, title=a.source.get("title") or "Unconfirmed listing",
-                listing_url=a.source.get("itemWebUrl"), status=a.status, reasons=a.reasons)
+                listing_url=safe_marketplace_url(a.source.get("itemWebUrl")), status=a.status, reasons=a.reasons)
 
     for a in assessments.values():
         if a.status == "matched":
@@ -436,7 +408,7 @@ def get_card_image(
                     },
                 )
         except Exception as exc:
-            logger.debug("S3 image check skipped card_id=%s: %s", card_id, exc)
+            logger.warning("S3 image check skipped card_id=%s error=%s: %s", card_id, type(exc).__name__, exc)
 
     try:
         content, content_type = client.get_image(source_url)
@@ -452,7 +424,8 @@ def get_card_image(
                         CacheControl="public, max-age=31536000, immutable",
                     )
             except Exception as s3_err:
-                logger.debug("Background S3 cache upload skipped card_id=%s: %s", card_id, s3_err)
+                logger.warning("Background S3 cache upload skipped card_id=%s error=%s: %s",
+                               card_id, type(s3_err).__name__, s3_err)
     except httpx.HTTPStatusError as exc:
         if exc.response.status_code == 404:
             if _img_redis is not None:
@@ -476,7 +449,7 @@ def get_card_image(
                 headers={"Cache-Control": "public, max-age=86400"},
             )
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Image provider rejected request") from exc
-    except (httpx.RequestError, ValueError) as exc:
+    except ValueError as exc:
         if _img_redis is not None:
             try:
                 _img_redis.setex(_broken_key, _BROKEN_IMG_TTL, "1")
@@ -497,6 +470,18 @@ def get_card_image(
             content=_PLACEHOLDER_SVG,
             media_type="image/svg+xml",
             headers={"Cache-Control": "public, max-age=86400"},
+        )
+    except httpx.RequestError as exc:
+        logger.warning(
+            "Card image request failed card_id=%s error=%s: %s; serving uncached placeholder",
+            card_id,
+            type(exc).__name__,
+            exc,
+        )
+        return Response(
+            content=_PLACEHOLDER_SVG,
+            media_type="image/svg+xml",
+            headers={"Cache-Control": "no-store"},
         )
 
     return Response(

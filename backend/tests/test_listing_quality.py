@@ -237,10 +237,19 @@ def test_migration_preserves_catalog(tmp_path, monkeypatch):
     {"localizedAspects": [{"name": "Card Number", "value": "8/102"}]},
     {"localizedAspects": [{"name": "Set", "value": "Base Set 2"}]},
     {"localizedAspects": [{"name": "Graded", "value": "Yes"}]},
+    {"condition": "Ungraded", "title": "Charizard Base Set 4/102 Holo PSA 10"},
 ])
 def test_conflicting_listing_specifics_are_excluded(db, extra):
     a, _ = assess_text(db, db.get(Card, "c"), item(**extra))
     assert a.status == "rejected"
+
+
+def test_base_set_2_listing_is_rejected_for_base_set(db):
+    db.add(Set(id="base2", name="Base Set 2", printed_total=130))
+    db.commit()
+    card = db.get(Card, "c")
+    assert assess_text(db, card, item(title="Charizard Base Set 2 Holo #4 PSA 10"))[1].status == "rejected"
+    assert assess_text(db, card, item(title="Charizard Base Set 4/102 Holo PSA 10"))[1].status == "matched"
 
 
 def test_changed_identity_is_not_lost_to_observation_dedup(db):

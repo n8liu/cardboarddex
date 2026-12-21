@@ -193,3 +193,21 @@ def test_failed_readiness_prevents_backup_and_iam_changes(lightsail, monkeypatch
     with pytest.raises(RuntimeError, match='Capacity'):
         provision.main()
     assert {call.args[0] for call in session.client.call_args_list} == {'sts', 'lightsail'}
+
+
+def test_backup_bucket_enables_versioning_before_lifecycle(lightsail, monkeypatch, tmp_path):
+    session, sts, s3 = Mock(), Mock(), Mock()
+    sts.get_caller_identity.return_value = {'Account': provision.ACCOUNT}
+    s3.put_bucket_lifecycle_configuration.side_effect = RuntimeError('stop after bucket setup')
+    session.client.side_effect = {'sts': sts, 'lightsail': lightsail, 's3': s3, 'iam': Mock()}.__getitem__
+    monkeypatch.setattr(provision.boto3, 'Session', Mock(return_value=session))
+    monkeypatch.setattr(provision, 'wait_for_instance', Mock(return_value={}))
+    monkeypatch.setattr('sys.argv', ['provision.py', '--apply', '--instance-name', 'custom', '--state-dir', str(tmp_path)])
+    lightsail.get_instances.return_value = {'instances': [{'name': provision.SOURCE}]}
+    lightsail.create_instances.return_value = {'operations': [{'id': 'op-1'}]}
+    with pytest.raises(RuntimeError, match='stop after bucket setup'):
+        provision.main()
+    s3.put_bucket_versioning.assert_called_once_with(
+        Bucket=provision.BUCKET, VersioningConfiguration={'Status': 'Enabled'})
+    names = [call[0] for call in s3.method_calls]
+    assert names.index('put_bucket_versioning') < names.index('put_bucket_lifecycle_configuration')

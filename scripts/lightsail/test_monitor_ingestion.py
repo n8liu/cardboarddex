@@ -58,3 +58,94 @@ def test_sustained_high_iowait_pauses_and_dip_resets():
         reasons = monitor.regression(previous, current)
         previous = current
     assert reasons == ['I/O wait above 25% for fifteen minutes']
+
+
+def test_main_skips_sample_while_deploy_lock_is_held(tmp_path, monkeypatch):
+    import fcntl
+    lock_path = tmp_path / 'deploy.lock'
+    monkeypatch.setattr(monitor, 'ROOT', tmp_path / 'root')
+    monkeypatch.setattr(monitor, 'PAUSE', tmp_path / 'paused')
+    monkeypatch.setattr(monitor, 'DEPLOY_LOCK', lock_path)
+    def fail(previous):
+        raise AssertionError('sampled during deployment')
+    monkeypatch.setattr(monitor, 'sample', fail)
+    with open(lock_path, 'a') as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        monitor.main()
+    assert not (tmp_path / 'root' / 'latest.json').exists()
+
+
+def _host(tmp_path, monkeypatch, sample, docker):
+    import json
+    root = tmp_path / 'root'; root.mkdir()
+    monkeypatch.setattr(monitor, 'ROOT', root)
+    monkeypatch.setattr(monitor, 'PAUSE', tmp_path / 'paused')
+    monkeypatch.setattr(monitor, 'DEPLOY_LOCK', tmp_path / 'deploy.lock')
+    monkeypatch.setattr(monitor, 'sample', sample)
+    monkeypatch.setattr(monitor, 'run', docker)
+    return lambda: json.loads((root / 'latest.json').read_text())
+
+
+def test_stalled_host_pauses_after_three_failed_samples(tmp_path, monkeypatch):
+    import subprocess
+    import pytest
+    commands = []
+    def stalled(previous):
+        raise subprocess.TimeoutExpired('docker', 30)
+    state = _host(tmp_path, monkeypatch, stalled, commands.append)
+    for expected_pause in (False, False, True):
+        with pytest.raises(subprocess.TimeoutExpired):
+            monitor.main()
+        assert monitor.PAUSE.exists() is expected_pause
+    assert [c[-1] for c in commands] == ['app-celery-worker-1', 'app-celery-beat-1', 'app-celery-worker-1']
+    assert state()['stop_pending'] is False
+
+
+def test_one_good_sample_resets_failed_sample_count(tmp_path, monkeypatch):
+    import pytest
+    results = [RuntimeError('docker'), RuntimeError('docker'), None, RuntimeError('docker'), RuntimeError('docker')]
+    def flaky(previous):
+        error = results.pop(0)
+        if error:
+            raise error
+        return healthy()
+    _host(tmp_path, monkeypatch, flaky, lambda args: None)
+    for error in list(results):
+        if error:
+            with pytest.raises(RuntimeError):
+                monitor.main()
+        else:
+            monitor.main()
+    assert not monitor.PAUSE.exists()
+
+
+def test_incomplete_stop_is_retried_until_worker_is_down(tmp_path, monkeypatch):
+    bad = healthy(); bad['backup_age_seconds'] = None
+    commands, broken = [], [True]
+    def docker(args):
+        commands.append(args)
+        if broken[0]:
+            raise RuntimeError('daemon busy')
+    state = _host(tmp_path, monkeypatch, lambda previous: dict(bad), docker)
+    monitor.main()
+    assert monitor.PAUSE.exists() and state()['stop_pending'] is True
+    assert len(commands) == 3  # a failed first step never skips the stops
+    broken[0] = False
+    monitor.main()
+    assert len(commands) == 6 and state()['paused'] is True
+    monitor.main()
+    assert len(commands) == 6  # finished; an operator's marker is not acted on again
+
+
+def test_pause_resets_hysteresis_and_observation_state(tmp_path, monkeypatch):
+    import json
+    root = tmp_path / 'root'; root.mkdir()
+    pause = tmp_path / 'paused'; pause.touch()
+    monkeypatch.setattr(monitor, 'ROOT', root)
+    monkeypatch.setattr(monitor, 'PAUSE', pause)
+    monkeypatch.setattr(monitor, 'DEPLOY_LOCK', tmp_path / 'deploy.lock')
+    containers = {'worker': {'running': True, 'oom': False, 'oom_kill': 0, 'restarts': 2}}
+    (root / 'latest.json').write_text(json.dumps({'at': 1, 'pressure_since': 1, 'api_failures': 2,
+        'observation_started': 1, 'containers': containers}))
+    monitor.main()
+    assert json.loads((root / 'latest.json').read_text()) == {'paused': True, 'containers': containers}

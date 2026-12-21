@@ -189,6 +189,14 @@ class EbayClient:
             self.sleep(2 ** (attempt - 1))
         raise RuntimeError("eBay OAuth token request exhausted retry attempts")
 
+    def _invalidate_token(self) -> None:
+        self._access_token, self._token_expires_at = None, 0.0
+        if self._redis is not None:
+            try:
+                self._redis.delete(REDIS_TOKEN_KEY)
+            except RedisError as exc:
+                logger.warning("Failed to delete shared eBay OAuth token error=%s: %s", type(exc).__name__, exc)
+
     def search_item_summaries(
         self,
         query: str,
@@ -215,6 +223,7 @@ class EbayClient:
         if filter_exp:
             params["filter"] = filter_exp
 
+        token_refreshed = False
         for attempt in range(1, MAX_ATTEMPTS + 1):
             self.acquire_request()
             try:
@@ -247,6 +256,11 @@ class EbayClient:
                     exc,
                     exc.response.text[:500],
                 )
+                if status == 401 and not token_refreshed:
+                    token_refreshed = True
+                    self._invalidate_token()
+                    headers["Authorization"] = f"Bearer {self.get_access_token()}"
+                    continue
                 if status not in RETRYABLE_STATUSES or attempt == MAX_ATTEMPTS:
                     raise
             except httpx.RequestError as exc:

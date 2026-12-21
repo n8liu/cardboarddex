@@ -5,9 +5,9 @@ from sqlalchemy import func, select, case, and_
 from app.models import Card, PriceObservation, Set, ListingAssessment
 
 logger = logging.getLogger(__name__)
-from app.services.listing_quality import eligible_observation
+from app.services.listing_quality import MATCHER_VERSION, eligible_observation
 
-COUNT_KEY = "cardboarddex:live_updates:total_count:identity-v1"
+COUNT_KEY = f"cardboarddex:live_updates:total_count:{MATCHER_VERSION}"
 
 
 def live_observation_totals(db):

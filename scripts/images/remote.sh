@@ -2,7 +2,7 @@
 # Used only by the trusted main-branch image workflow. Never logs credentials.
 set -euo pipefail
 : "${LIGHTSAIL_HOST:?}" "${LIGHTSAIL_SSM_TARGET:?}" "${KEY_PATH:?}" "${KNOWN_HOSTS_FILE:?}"
-[[ "$LIGHTSAIL_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+[[ "$LIGHTSAIL_HOST" =~ ^[a-zA-Z0-9.:-]+$ ]]
 [[ "$LIGHTSAIL_SSM_TARGET" =~ ^mi-[a-f0-9]{17}$ ]]
 ssh_args=(-i "$KEY_PATH" -o BatchMode=yes -o StrictHostKeyChecking=yes
   -o "UserKnownHostsFile=$KNOWN_HOSTS_FILE" -o ConnectTimeout=60
@@ -11,8 +11,8 @@ ssh_args=(-i "$KEY_PATH" -o BatchMode=yes -o StrictHostKeyChecking=yes
 remote="ubuntu@$LIGHTSAIL_HOST"
 case "${1:-}" in
   export)
-    # Read only existing backend state; export closes before runner transfers start.
-    ssh "${ssh_args[@]}" "$remote" 'docker exec app-backend-1 python -m jobs.export_image_catalog'
+    # Read only existing backend state in the worker's memory budget; export closes before runner transfers start.
+    ssh "${ssh_args[@]}" "$remote" 'release=$(readlink -f /opt/cardboarddex/current) && APP_ENV_FILE=/etc/cardboarddex/app.env BACKEND_IMAGE=$(cat "$release/image.txt") flock -s -w 120 /opt/cardboarddex/deploy.lock docker compose -p app --env-file /etc/cardboarddex/app.env -f "$release/docker-compose.prod.yml" run --rm --no-deps -T celery-worker python -m jobs.export_image_catalog </dev/null'
     ;;
   publish)
     # Same lock as deployments; stdin contains JSON only, never shell input.

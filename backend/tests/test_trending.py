@@ -28,7 +28,6 @@ from app.main import app
 from app.models import Card, PriceObservation, ProviderCardState, Set
 from app.routers.cards import get_image_client
 from app.common.redis import get_redis
-from app.services.catalog_service import _pokemon_volume_cache
 from app.services.trending_service import (
     REDIS_KEY_CARD_CLICKS,
     REDIS_KEY_POKE_CLICKS,
@@ -54,7 +53,6 @@ def _reset_redis_and_memory() -> None:
     _IN_MEMORY_POKE_CLICKS.clear()
     _IN_MEMORY_SEARCHES.clear()
     _TRENDING_CACHE.clear()
-    _pokemon_volume_cache.clear()
     invalidate_trending_cache()
     r = get_redis()
     if r is not None:
@@ -639,3 +637,35 @@ def test_each_timeframe_reads_its_own_snapshot(seeded_db: Session, monkeypatch) 
     assert top("30d") == ("char-base", 7)
     # Timeframes without a window (2026_ytd) are served the all-time snapshot.
     assert trending_service.snapshot_key("2026_ytd") == trending_service.snapshot_key("all_time")
+
+
+def test_track_pokemon_with_internal_capitals_counts_canonical(client: TestClient) -> None:
+    res = client.post("/cards/track-action", json={"entity_type": "pokemon", "entity_id": "mr. mime", "action": "click"})
+    assert res.status_code == 200
+    pokemon = client.get("/cards/trending?timeframe=all_time").json()["trending_pokemon"]
+    names = [p["pokemon_name"] for p in pokemon]
+    mime = next(p for p in pokemon if p["pokemon_name"] == "Mr. Mime")
+    assert mime["dex_number"] == 122
+    assert "Mr. mime" not in names
+
+
+def test_track_unknown_pokemon_is_ignored(client: TestClient) -> None:
+    res = client.post("/cards/track-action", json={"entity_type": "pokemon", "entity_id": "buy cheap cards", "action": "click"})
+    assert res.status_code == 200 and res.json() == {"status": "ok"}
+    names = [p["pokemon_name"].lower() for p in client.get("/cards/trending?timeframe=all_time").json()["trending_pokemon"]]
+    assert "buy cheap cards" not in names
+    assert not _IN_MEMORY_POKE_CLICKS
+
+
+def test_track_unknown_card_is_ignored(client: TestClient) -> None:
+    res = client.post("/cards/track-action", json={"entity_type": "card", "entity_id": "does-not-exist", "action": "click"})
+    assert res.status_code == 200
+    assert "does-not-exist" not in _IN_MEMORY_CARD_CLICKS
+
+
+def test_observation_windows_do_not_overlap() -> None:
+    from app.services.observation_stats import observation_windows
+    now = datetime(2026, 3, 1, tzinfo=UTC)
+    assert observation_windows("2026_ytd", now) == (
+        datetime(2026, 1, 1, tzinfo=UTC), now, datetime(2025, 1, 1, tzinfo=UTC), datetime(2025, 3, 1, tzinfo=UTC))
+    assert observation_windows("all_time", now)[2:] == (None, now - timedelta(days=30))

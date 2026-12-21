@@ -8,7 +8,6 @@ import logging
 import os
 from pathlib import Path
 import time
-from urllib.parse import urljoin, urlsplit
 
 import boto3
 from botocore.config import Config
@@ -18,7 +17,8 @@ import httpx
 from app.services.image_delivery import CARD_ID, validate_manifest
 
 logger = logging.getLogger(__name__)
-from app.services.image_download import (MAX_BYTES, CAP_BYTES, ALLOWED, TYPES, PLACEHOLDER, validate_source, image_extension, download)
+from app.services.image_download import (MAX_BYTES, CAP_BYTES, PLACEHOLDER, download)
+from jobs.publish_image_manifest import atomic_json
 
 def read_state(s3, bucket):
     try:
@@ -31,14 +31,6 @@ def read_state(s3, bucket):
         raise ValueError('Invalid private synchronization state')
     validate_manifest({'version': 1, 'images': {cid: entry['key'] for cid, entry in state['cards'].items() if entry.get('key')}})
     return state
-
-
-def atomic_json(path, data):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_suffix('.tmp')
-    temp.write_text(json.dumps(data, sort_keys=True))
-    temp.replace(path)
 
 
 def sync(s3, client, inventory, bucket, state_bucket, output, limit=500, workers=2, refresh=False):

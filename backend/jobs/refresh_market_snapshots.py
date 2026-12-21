@@ -1,4 +1,4 @@
-"""Rebuild the movers, sealed and grading-profit snapshots that are due (every 12 hours).
+"""Rebuild due market and homepage snapshots.
 
 Also runnable to seed after a release; pass --force to rebuild every snapshot now.
 """
@@ -7,9 +7,9 @@ import sys
 
 from celery import shared_task
 
-from app.services import grading_service, market_snapshots, movers_service, sealed_service
+from app.services import grading_service, home_service, market_snapshots, movers_service, pokemon_volume, sealed_service
 
-SNAPSHOTS = (movers_service, sealed_service, grading_service)
+SNAPSHOTS = (movers_service, sealed_service, grading_service, pokemon_volume, home_service)
 
 
 def refresh_due(*, force=False) -> dict[str, bool]:
@@ -30,7 +30,8 @@ def main(*, force=False) -> int:
     try:
         # False can mean either already fresh or failed. Verify every published part.
         ready = all(not market_snapshots.is_due(redis, service.SNAPSHOT_NAME,
-                    getattr(service, "PARTS", ["all"])) for service in SNAPSHOTS)
+                    getattr(service, "PARTS", ["all"]),
+                    getattr(service, "REFRESH_SECONDS", market_snapshots.REFRESH_SECONDS)) for service in SNAPSHOTS)
         return 0 if ready and (not force or all(results.values())) else 1
     except Exception as exc:
         logging.getLogger(__name__).exception("Market snapshot verification failed error=%s: %s",

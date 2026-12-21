@@ -18,6 +18,7 @@ from app.common.redis import get_redis as _get_redis, get_durable_redis
 from app.config import get_settings
 from app.database import get_db
 from app.routers import admin, analytics, cards, catalog, market, telemetry, market_data, home
+from app.routers.analytics import verify_admin_token
 
 logging.basicConfig(
     level=logging.INFO,
@@ -192,7 +193,7 @@ def health(
         db.execute(select(1)).scalar()
         db_ok = True
     except Exception as exc:
-        logging.debug("Health probe database query failed: %s", exc)
+        logging.warning("Health probe database query failed error=%s: %s", type(exc).__name__, exc)
 
     redis_ok = False
     try:
@@ -200,7 +201,7 @@ def health(
         if r is not None:
             redis_ok = bool(r.ping())
     except Exception as exc:
-        logging.debug("Health probe Redis ping failed: %s", exc)
+        logging.warning("Health probe Redis ping failed error=%s: %s", type(exc).__name__, exc)
 
     return {
         "status": "ok",
@@ -224,13 +225,11 @@ def ready(db: Session = Depends(get_db)) -> JSONResponse:
     return JSONResponse({"status": "ready"})
 
 
-@app.get("/health/quotas")
+@app.get("/health/quotas", dependencies=[Depends(verify_admin_token)])
 def get_quotas() -> dict[str, Any]:
     """Report daily provider quota limits, requests used, and remaining headroom."""
     from app.providers.ppt import PREFIX
     r = get_durable_redis()
-    if r is None:
-        return JSONResponse({"status": "unavailable"}, status_code=503)
     try:
         bucket = int(datetime.now(UTC).timestamp() // 86400)
         ppt_used = int(r.get(f"{PREFIX}:credits:{bucket}") or 0)

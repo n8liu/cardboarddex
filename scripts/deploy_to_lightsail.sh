@@ -8,6 +8,8 @@ set -euo pipefail
 : "${RELEASE_ID:?Set the release commit SHA}"
 : "${LIGHTSAIL_USER:=ubuntu}"
 : "${AWS_REGION:=us-west-2}"
+: "${PAUSE_INGESTION:=true}"
+[[ "$PAUSE_INGESTION" == true || "$PAUSE_INGESTION" == false ]] || { echo 'PAUSE_INGESTION must be true or false' >&2; exit 1; }
 [[ "$RELEASE_ID" =~ ^[a-f0-9]{40}$ ]] || { echo 'RELEASE_ID must be a commit SHA' >&2; exit 1; }
 [[ "$BACKEND_IMAGE" =~ @sha256:[a-f0-9]{64}$ ]] || exit 1
 [[ "$LIGHTSAIL_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || exit 1
@@ -41,8 +43,6 @@ ssh_opts=(
   -o BatchMode=yes
   -o StrictHostKeyChecking=yes
   -o "UserKnownHostsFile=$KNOWN_HOSTS_FILE"
-  -o PubkeyAcceptedKeyTypes=+ssh-rsa
-  -o HostKeyAlgorithms=+ssh-rsa
   -o ConnectTimeout=75
   -o ServerAliveInterval=15
   -o ServerAliveCountMax=3
@@ -142,4 +142,10 @@ tar --exclude='__pycache__' --exclude='*.pyc' -C "$repo" -czf - docker-compose.p
 printf '%s\n' "$BACKEND_IMAGE" | ssh "${ssh_opts[@]}" "$remote" "cat > '$stage/image.txt'"
 printf '%s\n' "$fingerprint" | ssh "${ssh_opts[@]}" "$remote" "cat > '$stage/source.sha256'"
 ssh "${ssh_opts[@]}" "$remote" "if [ -d '$release' ]; then cmp '$stage/source.sha256' '$release/source.sha256' && rm -rf '$stage'; else mv -T '$stage' '$release'; fi"
+if [[ "$PAUSE_INGESTION" == true ]]; then
+  # The release stops worker/Beat and leaves them stopped while this marker exists.
+  # Never removed here: resuming ingestion is a separate, deliberate step.
+  ssh "${ssh_opts[@]}" "$remote" "[ -e /opt/cardboarddex/ingestion.paused ] || touch /opt/cardboarddex/ingestion.paused"
+  echo 'Ingestion pause marker is set'
+fi
 ssh "${ssh_opts[@]}" "$remote" "bash '$release/scripts/lightsail/release.sh' '$release'"

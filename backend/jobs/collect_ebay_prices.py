@@ -25,10 +25,12 @@ from app.common.formatters import (
 from app.config import get_settings
 from app.database import SessionLocal
 from app.ebay import EbayClient, EbayConfigurationError
-from app.models import Card, PriceObservation, ProviderCardState, RawEbayListing, Set
+from app.models import Card, PriceObservation, ProviderCardState, RawEbayListing
 from app.providers import ProviderRequestLimitExceeded
-from parsers.title_matcher import parse_ebay_title, is_sealed_product
-from app.services.listing_quality import assess_text
+from parsers.title_matcher import is_sealed_product
+from app.services.card_lookup import find_cards_by_query
+from app.services.listing_quality import assess_text, evaluate_listing
+from redis.exceptions import RedisError
 
 logger = logging.getLogger(__name__)
 POPULAR_NAMES = ("Charizard", "Blastoise", "Venusaur", "Pikachu", "Lugia", "Umbreon", "Gengar", "Mewtwo", "Rayquaza")
@@ -193,12 +195,12 @@ def _collect_ebay_for_card(
     query = f"{clean_query_term(card.name)} {clean_query_term(card.number)} {clean_query_term(set_name)}".strip()
     logger.info("Collecting eBay comps card_id=%s name=%s number=%s query=%s is_japanese=%s", card.id, card.name, card.number, query, is_japanese)
 
-    raw_items = client.search_item_summaries(query, limit=30)
+    is_sealed = is_sealed_product(card.name)
+    raw_items = client.search_item_summaries(query, limit=30, category_ids=None if is_sealed else "183454", filter_exp="buyingOptions:{FIXED_PRICE}")
     matched_count = 0
     observations_created = 0
     all_results: list[dict[str, Any]] = []
 
-    is_sealed = is_sealed_product(card.name)
     for item in raw_items:
         item_id = str(item.get("itemId") or "")
         if not item_id:
@@ -215,9 +217,7 @@ def _collect_ebay_for_card(
         # Dry runs do not persist assessments or schedule image work.
         assessment = None
         if dry_run:
-            match_result = parse_ebay_title(title, card.name, card.number or "", set_name,
-                is_target_sealed=is_sealed, is_target_japanese=is_japanese, strict=True,
-                target_printed_total=card.printed_total or (card.set.printed_total if card.set else None))
+            _, match_result = evaluate_listing(session, card, _json_safe(item))
         else:
             assessment, match_result = assess_text(session, card, _json_safe(item))
 
@@ -371,6 +371,7 @@ def run_ebay_price_collection(
             ProviderRequestLimitExceeded,
             EbayConfigurationError,
             SQLAlchemyError,
+            RedisError,
         ) as exc:
             if not dry_run:
                 session.rollback()
@@ -391,31 +392,13 @@ def run_ebay_price_collection(
 def collect_ebay_prices() -> dict[str, int | str]:
     with SessionLocal() as session:
         from app.services.passive_refresh import run_scheduled_collection
-        return run_scheduled_collection(session, "ebay", run_ebay_price_collection)
+        client = None
 
-
-def _find_cards_by_query(session: Session, query_text: str, limit: int = 10) -> list[Card]:
-    clean = query_text.strip()
-    if not clean:
-        return []
-    # 1. Exact ID
-    card = session.get(Card, clean, options=[joinedload(Card.set)])
-    if card:
-        return [card]
-    # 2. Match all tokens across Card.name, Set.name, or Card.number
-    tokens = clean.split()
-    stmt = (
-        select(Card)
-        .options(joinedload(Card.set))
-        .join(Set, Card.set_id == Set.id)
-        .where(
-            Card.name.not_ilike("%code card%"),
-        )
-    )
-    for token in tokens:
-        pat = f"%{token}%"
-        stmt = stmt.where((Card.name.ilike(pat)) | (Set.name.ilike(pat)) | (Card.number == token))
-    return list(session.scalars(stmt.order_by(Card.name, Card.id).limit(limit)))
+        def collect(db, **kwargs):
+            nonlocal client
+            client = client or EbayClient()
+            return run_ebay_price_collection(db, ebay_client=client, **kwargs)
+        return run_scheduled_collection(session, "ebay", collect)
 
 
 def main() -> None:
@@ -431,7 +414,7 @@ def main() -> None:
         card_id = args.card_id
         if not card_id and args.query:
             query_str = " ".join(args.query).strip()
-            matching_cards = _find_cards_by_query(session, query_str, limit=args.limit or 5)
+            matching_cards = find_cards_by_query(session, query_str, limit=args.limit or 5)
             if matching_cards:
                 print(f"Found {len(matching_cards)} matching card(s) for '{query_str}':")
                 for c in matching_cards:

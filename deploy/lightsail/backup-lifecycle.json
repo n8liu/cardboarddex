@@ -11,6 +11,9 @@
       },
       "AbortIncompleteMultipartUpload": {
         "DaysAfterInitiation": 1
+      },
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 7
       }
     },
     {
@@ -21,6 +24,9 @@
       },
       "Expiration": {
         "Days": 28
+      },
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 7
       }
     },
     {
@@ -31,6 +37,9 @@
       },
       "Expiration": {
         "Days": 7
+      },
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 7
       }
     }
   ]

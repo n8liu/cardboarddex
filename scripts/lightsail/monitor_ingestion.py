@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Root systemd monitor: persist evidence and pause ingestion on instability."""
+import fcntl
 import json
 import logging
 import os
@@ -9,9 +10,11 @@ import time
 
 ROOT = Path('/var/lib/cardboarddex/ingestion-monitor')
 PAUSE = Path('/opt/cardboarddex/ingestion.paused')
+DEPLOY_LOCK = Path('/opt/cardboarddex/deploy.lock')
 NAMES = ('backend', 'postgres', 'redis', 'redis-cache', 'cloudflared', 'celery-worker', 'celery-beat')
 IOWAIT_LIMIT_PCT = 25
 IOWAIT_SECONDS = 900
+SAMPLE_FAILURE_LIMIT = 3
 
 
 def run(args):
@@ -102,26 +105,75 @@ def sample(previous):
 def main():
     os.umask(0o077)
     ROOT.mkdir(parents=True, exist_ok=True)
-    path = ROOT / 'latest.json'
+    with open(DEPLOY_LOCK, 'a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            logging.info('Deployment in progress; skipping ingestion sample')
+            return
+        observe(ROOT / 'latest.json')
+
+
+def save(path, state):
+    temp = path.with_suffix('.tmp')
+    temp.write_text(json.dumps(state, indent=2))
+    temp.replace(path)
+
+
+def stop_ingestion():
+    """Attempt every step even if Docker is struggling; True only when all succeed."""
+    stopped = True
+    # Stop new dispatch first. Request graceful worker termination with a bounded
+    # wait; a stuck provider must not prevent the memory protection action.
+    for args in (['docker', 'update', '--restart', 'no', 'app-celery-beat-1', 'app-celery-worker-1'],
+                 ['docker', 'stop', '-t', '5', 'app-celery-beat-1'],
+                 ['docker', 'stop', '-t', '20', 'app-celery-worker-1']):
+        try:
+            run(args)
+        except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+            stopped = False
+            logging.error('Pause step failed command=%s error=%s: %s', args[1], type(exc).__name__, exc)
+    return stopped
+
+
+def pause(path, state, reasons):
+    """Record the intent first: systemd may kill this unit while Docker is stalled."""
+    save(path, {**state, 'stop_pending': True})
+    PAUSE.touch()
+    logging.error('Ingestion paused for regression: %s', json.dumps(reasons))
+    state['stop_pending'] = not stop_ingestion()
+
+
+def observe(path):
     previous = json.loads(path.read_text()) if path.exists() else {}
     if PAUSE.exists():
+        # Only finish a pause this monitor started; an operator's marker is left alone.
+        if previous.get('stop_pending') and stop_ingestion():
+            previous = {key: value for key, value in previous.items() if key != 'stop_pending'}
+            save(path, previous)
+        if previous.get('paused') is not True and not previous.get('stop_pending'):
+            # Drop hysteresis and observation state so a resume starts fresh windows.
+            save(path, {'paused': True, 'containers': previous.get('containers', {})})
         logging.info('Ingestion paused; monitor will not start services')
         return
-    current = sample(previous)
+    try:
+        current = sample(previous)
+    except Exception as exc:
+        # A host too stalled to answer Docker is exactly when ingestion must stop.
+        failures = previous.get('sample_failures', 0) + 1
+        logging.exception('Health sample failed count=%s error=%s: %s', failures, type(exc).__name__, exc)
+        state = {**previous, 'sample_failures': failures}
+        if failures >= SAMPLE_FAILURE_LIMIT:
+            pause(path, state, [f'Health sampling failed {failures} consecutive times'])
+        save(path, state)
+        raise
     current['observation_started'] = previous.get('observation_started', current['at'])
     current['observe_until'] = current['observation_started'] + 48 * 3600
     reasons = regression(previous, current)
     current['regressions'] = reasons
     if reasons:
-        PAUSE.touch()
-        # Stop new dispatch first. Request graceful worker termination with a bounded
-        # wait; a stuck provider must not prevent the memory protection action.
-        run(['docker', 'update', '--restart', 'no', 'app-celery-beat-1', 'app-celery-worker-1'])
-        run(['docker', 'stop', '-t', '5', 'app-celery-beat-1'])
-        run(['docker', 'stop', '-t', '20', 'app-celery-worker-1'])
-        logging.error('Ingestion paused for regression: %s', json.dumps(reasons))
-    temp = path.with_suffix('.tmp')
-    temp.write_text(json.dumps(current, indent=2)); temp.replace(path)
+        pause(path, current, reasons)
+    save(path, current)
     # Journald retains timestamped samples; latest.json is the operator checkpoint.
     logging.info('ingestion_health %s', json.dumps(current, sort_keys=True))
 

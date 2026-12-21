@@ -1,18 +1,18 @@
 from app.services.observation_stats import card_observation_stats, observation_windows
 from app.config import get_settings
 from app.services.price_sources import market_observation, catalog_price_join
-from app.services.listing_quality import eligible_observation
-from app.services.image_delivery import card_image_url, image_generation
-from app.common.cache import TTLCache
+from app.services.image_delivery import card_image_url
+from app.services import market_snapshots
+from app.services.listing_quality import MATCHER_VERSION
 import logging
 import re
 import unicodedata
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from fastapi import HTTPException, status
 from redis.exceptions import RedisError
-from sqlalchemy import and_, case, func, not_, or_, select
+from sqlalchemy import case, func, not_, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.common.formatters import escape_like
@@ -153,8 +153,13 @@ _MASTER_POKEMON_REGEX = re.compile(
 )
 _POKEMON_NAME_CANONICAL_MAP: dict[str, str] = {name.lower(): name for name in POKEMON_DEX_NUMBERS}
 
-_pokemon_volume_cache = TTLCache(max_entries=64, ttl=300)
-POKEMON_VOLUME_CACHE_TTL = 300  # 5 minutes
+VOLUME_SNAPSHOT_NAME = "pokemon-volume"
+VOLUME_TIMEFRAMES = ("24h", "7d", "30d", "all_time", "2026_ytd")
+
+
+def canonical_pokemon_name(value: str) -> str | None:
+    """Exact species key from POKEMON_DEX_NUMBERS for any casing, else None."""
+    return _POKEMON_NAME_CANONICAL_MAP.get((value or "").strip().lower())
 
 
 def match_to_pokemon(card_name: str) -> str | None:
@@ -394,37 +399,6 @@ def query_pokemon_cards(
     )
 
 
-def _bulk_pokemon_window_stats(
-    db: Session,
-    start_time: datetime | None,
-    end_time: datetime | None = None,
-) -> dict[str, tuple[float, int]]:
-    """Return (volume_usd, sales_count) per tracked Pokémon, filtered by optional [start_time, end_time)."""
-    name_filter = or_(*[Card.name.ilike(f"%{n}%") for n in POKEMON_TOP_50_NAMES])
-    stmt = (
-        select(
-            Card.name,
-            func.sum(PriceObservation.price).label("vol"),
-            func.count(PriceObservation.id).label("sales_cnt"),
-        )
-        .join(PriceObservation, and_(PriceObservation.card_id == Card.id, eligible_observation(), PriceObservation.provider != "pokemonpricetracker"))
-        .where(name_filter, Card.name.not_ilike("%code card%"))
-        .group_by(Card.name)
-    )
-    if start_time is not None:
-        stmt = stmt.where(PriceObservation.observed_at >= start_time)
-    if end_time is not None:
-        stmt = stmt.where(PriceObservation.observed_at < end_time)
-    rows = db.execute(stmt).all()
-    stats: dict[str, tuple[float, int]] = {n: (0.0, 0) for n in POKEMON_TOP_50_NAMES}
-    for card_name, amount, cnt in rows:
-        poke = match_to_pokemon(card_name)
-        if poke is not None and poke in stats:
-            cur_vol, cur_cnt = stats[poke]
-            stats[poke] = (cur_vol + float(amount or 0), cur_cnt + int(cnt or 0))
-    return stats
-
-
 def calculate_top_pokemon_volume(
     db: Session,
     *,
@@ -433,30 +407,18 @@ def calculate_top_pokemon_volume(
     q: str | None = None,
     _snapshot=None,
 ) -> PokemonVolumeResponse:
-    """Calculate top 50 Pokémon ranked by aggregated observed market value, sales count, or momentum."""
-    clean_q = (q or "").strip().lower()
-    cache_key = f"{timeframe}:{sort_by}:{clean_q}"
-    cache_key = f"{image_generation()}:{get_settings().ppt_primary_enabled}:{cache_key}"
-    source_key = "ppt" if get_settings().ppt_primary_enabled else "legacy"
-    redis_key = f"cardboarddex:{source_key}:identity-v1:top_volume:{cache_key}"
+    """Top 50 Pokémon by observed market value, sales count, or momentum; served from the worker snapshot."""
     now = datetime.now(UTC)
+    if _snapshot is not None:
+        return volume_response(volume_rows(db, timeframe, now, _snapshot), timeframe, sort_by, q, now)
+    data = market_snapshots.read(VOLUME_SNAPSHOT_NAME, timeframe)
+    if data is None:  # MARKET_SNAPSHOTS_ON_DEMAND_FALLBACK (local dev/tests) only
+        return volume_response(volume_rows(market_snapshots.on_demand_session(db), timeframe, now), timeframe, sort_by, q, now)
+    return volume_response(data["rows"], timeframe, sort_by, q, datetime.fromisoformat(data["updated_at"]))
 
-    # 1. Try Redis cache first
-    r = get_redis()
-    if r is not None:
-        try:
-            cached_data = r.get(redis_key)
-            if cached_data:
-                return PokemonVolumeResponse.model_validate_json(cached_data)
-        except (RedisError, Exception) as exc:
-            logger.warning("Redis volume cache read failed error=%s: %s", type(exc).__name__, exc)
 
-    # 2. Try in-process fallback
-    if cache_key in _pokemon_volume_cache:
-        cached_time, cached_res = _pokemon_volume_cache[cache_key]
-        if (now - cached_time).total_seconds() < POKEMON_VOLUME_CACHE_TTL:
-            return cached_res
-
+def volume_rows(db: Session, timeframe: str, now: datetime, _snapshot=None) -> list[dict[str, Any]]:
+    """Unsorted per-Pokémon aggregates for every tracked species (JSON-serializable)."""
     cur_start, cur_end, prior_start, prior_end = observation_windows(timeframe, now)
 
     # One history pass supplies both windows and catalog enrichment.
@@ -495,14 +457,9 @@ def calculate_top_pokemon_volume(
             if current_top is None or price_flt > current_top[2]:
                 top_cards[poke] = (card_id, card_name, price_flt)
 
-    # Build items (unsorted)
-    search_filter = (q or "").strip().lower()
     raw_items: list[dict[str, Any]] = []
 
     for poke_name in POKEMON_TOP_50_NAMES:
-        if search_filter and search_filter not in poke_name.lower():
-            continue
-
         cur_vol, cur_sales = curr_stats[poke_name]
         prior_vol, _ = prior_stats[poke_name]
 
@@ -538,7 +495,15 @@ def calculate_top_pokemon_volume(
             "top_card_price": top_card[2] if top_card else None,
             "top_card_id": top_card[0] if top_card else None,
         })
+    return raw_items
 
+
+def volume_response(
+    rows: list[dict[str, Any]], timeframe: str, sort_by: str, q: str | None, updated_at: datetime
+) -> PokemonVolumeResponse:
+    """Filter, sort and format published volume rows. Pure."""
+    search_filter = (q or "").strip().lower()
+    raw_items = [row for row in rows if not search_filter or search_filter in row["pokemon_name"].lower()]
     # Sort items based on sort_by metric
     if sort_by == "sales_desc":
         raw_items.sort(key=lambda x: (x["sales_count"], x["volume_usd"]), reverse=True)
@@ -592,23 +557,15 @@ def calculate_top_pokemon_volume(
             )
         )
 
-    response = PokemonVolumeResponse(
+    return PokemonVolumeResponse(
         timeframe=timeframe,
         sort_by=sort_by,
         total_volume_usd=round(total_vol, 2),
         total_sales_count=total_sales,
         total_pokemon=len(items),
         items=items,
-        updated_at=now,
+        updated_at=updated_at,
     )
-    if r is not None:
-        try:
-            r.setex(redis_key, POKEMON_VOLUME_CACHE_TTL, response.model_dump_json())
-        except (RedisError, Exception) as exc:
-            logger.warning("Redis volume cache write failed error=%s: %s", type(exc).__name__, exc)
-
-    _pokemon_volume_cache[cache_key] = (now, response)
-    return response
 
 
 SET_STATS_CACHE_TTL = 300  # 5 minutes
@@ -630,7 +587,7 @@ def get_set_statistics(
     clean_q = q.strip()
     cache_key = f"{set_id}:{game}:{hide_sealed}:{sealed_only}:{clean_q}:{min_price}:{max_price}"
     source_key = ("ppt" if get_settings().ppt_primary_enabled else "legacy") + (":projection-v1" if get_settings().catalog_current_prices_enabled else ":history")
-    redis_key = f"cardboarddex:{source_key}:identity-v1:set_stats:{cache_key}"
+    redis_key = f"cardboarddex:{source_key}:{MATCHER_VERSION}:set_stats:{cache_key}"
 
     r = get_redis() if use_cache else None
     if r is not None:

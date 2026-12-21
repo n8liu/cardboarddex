@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.services.listing_quality import MATCHER_VERSION
+
 
 class CardSummary(BaseModel):
     market_source: str | None = None
@@ -200,7 +202,7 @@ class CardPricingResponse(BaseModel):
     listing_groups: list[ListingGroup] = Field(default_factory=list)
     unconfirmed_listings: list[UnconfirmedListing] = Field(default_factory=list)
     excluded_listing_count: int = 0
-    eligibility_version: str = "identity-v1"
+    eligibility_version: str = MATCHER_VERSION
 
 
 class GradingProfitItem(BaseModel):
@@ -412,7 +414,7 @@ class LiveUpdatesResponse(BaseModel):
 
 
 class PortfolioValuationRequest(BaseModel):
-    card_ids: list[str] = Field(..., max_length=200)
+    card_ids: list[str] = Field(..., max_length=1000)
     days: int = Field(default=365, ge=7, le=730)
 
 

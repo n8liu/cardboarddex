@@ -10,7 +10,7 @@ from app.config import get_settings
 from app.database import Base, get_db
 from app.main import app, is_allowed_origin
 from app.models import Card, PriceObservation, Set
-from app.routers.cards import _extract_listing_url
+from app.common.formatters import extract_listing_url, safe_marketplace_url
 from app.common.rate_limiter import check_rate_limit, _check_in_memory_rate_limit
 
 
@@ -85,7 +85,7 @@ def test_extract_listing_url_sanitization() -> None:
         provider_card_id="v1|123456789|0",
         payload={"itemWebUrl": "https://www.ebay.com/itm/123456789"},
     )
-    assert _extract_listing_url(valid_ebay) == "https://www.ebay.com/itm/123456789"
+    assert extract_listing_url(valid_ebay) == "https://www.ebay.com/itm/123456789"
 
     # 2. Valid TCGPlayer URL
     valid_tcg = PriceObservation(
@@ -93,7 +93,7 @@ def test_extract_listing_url_sanitization() -> None:
         provider_card_id="tcg-1",
         payload={"item_url": "https://tcgplayer.com/product/12345"},
     )
-    assert _extract_listing_url(valid_tcg) == "https://tcgplayer.com/product/12345"
+    assert extract_listing_url(valid_tcg) == "https://tcgplayer.com/product/12345"
 
     # 3. JavaScript injection attempt
     xss_obs = PriceObservation(
@@ -101,7 +101,7 @@ def test_extract_listing_url_sanitization() -> None:
         provider_card_id="bad-1",
         payload={"itemWebUrl": "javascript:alert(document.cookie)"},
     )
-    assert _extract_listing_url(xss_obs) is None
+    assert extract_listing_url(xss_obs) is None
 
     # 4. Data URI injection attempt
     data_obs = PriceObservation(
@@ -109,7 +109,7 @@ def test_extract_listing_url_sanitization() -> None:
         provider_card_id="bad-2",
         payload={"itemWebUrl": "data:text/html,<script>alert(1)</script>"},
     )
-    assert _extract_listing_url(data_obs) is None
+    assert extract_listing_url(data_obs) is None
 
     # 5. Untrusted phishing domain
     phish_obs = PriceObservation(
@@ -117,7 +117,7 @@ def test_extract_listing_url_sanitization() -> None:
         provider_card_id="bad-3",
         payload={"itemWebUrl": "https://phishing-scam.com/steal-login"},
     )
-    assert _extract_listing_url(phish_obs) is None
+    assert extract_listing_url(phish_obs) is None
 
 
 def test_card_id_path_traversal_prevention(client: TestClient) -> None:
@@ -248,3 +248,40 @@ def test_error_response_sanitization(client: TestClient) -> None:
         assert res.json()["detail"] == "Results temporarily unavailable"
         assert "ValueError" not in res.json()["detail"]
         assert "Secret DB" not in res.json()["detail"]
+
+
+def test_safe_marketplace_url_rejects_script_scheme() -> None:
+    assert safe_marketplace_url("javascript:alert(1)") is None
+    assert safe_marketplace_url("https://www.ebay.com/itm/1") == "https://www.ebay.com/itm/1"
+
+
+def test_admin_token_attempts_are_rate_limited(client: TestClient, monkeypatch) -> None:
+    monkeypatch.setattr(get_settings(), "admin_api_key", "x" * 40)
+    codes = [client.post("/cards/trending/reset", headers={"X-Admin-Token": "wrong"}).status_code for _ in range(6)]
+    assert codes == [401] * 5 + [429]
+
+
+def test_client_ip_ignores_cf_header_from_untrusted_peer(monkeypatch) -> None:
+    from starlette.requests import Request
+    from app.common.rate_limiter import get_client_ip
+    monkeypatch.setattr(get_settings(), "analytics_trusted_proxy_cidrs", "")
+    request = Request({"type": "http", "client": ("192.0.2.9", 1), "headers": [(b"cf-connecting-ip", b"1.2.3.4")]})
+    assert get_client_ip(request) == "192.0.2.9"
+
+
+def test_quota_health_requires_admin_token(client: TestClient, monkeypatch) -> None:
+    monkeypatch.setattr(get_settings(), "admin_api_key", "x" * 40)
+    assert client.get("/health/quotas").status_code == 401
+
+
+def test_admin_api_key_minimum_length() -> None:
+    from pydantic import ValidationError
+    from app.config import Settings
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, admin_api_key="short")
+
+
+def test_plain_postgres_url_uses_psycopg_driver() -> None:
+    from app.config import Settings
+    settings = Settings(_env_file=None, database_url="postgresql://u:p@h/db")
+    assert settings.effective_database_url == "postgresql+psycopg://u:p@h/db"

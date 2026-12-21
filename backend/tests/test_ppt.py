@@ -348,6 +348,20 @@ def test_lost_response_stays_spent(monkeypatch, quota):
         client.request("cards", tcgPlayerId="123", includeHistory=True)
     assert redis.get(f"{PREFIX}:credits:{int(instant[0] // 86400)}") == "2"
     assert not redis.exists(PREFIX + ":flight")
+    with pytest.raises(PPTBlocked, match="cooldown"):
+        q.reserve(1, 1, "retry")
+
+
+def test_provider_5xx_blocks_other_lanes(monkeypatch, quota):
+    monkeypatch.setattr(get_settings(), "ppt_api_key", "test-only")
+    q, redis, _ = quota
+    client = PPTClient(quota=q, client=httpx.Client(transport=httpx.MockTransport(
+        lambda request: httpx.Response(503))))
+    with pytest.raises(httpx.HTTPStatusError):
+        client.request("sets", lane="discovery")
+    assert 0 < redis.ttl(PREFIX + ":cooldown") <= 60
+    with pytest.raises(PPTBlocked, match="cooldown"):
+        q.reserve(1, 1, "rotation")
 
 
 def test_lower_pilot_cap_accounts_for_provider_daily_remaining(quota, monkeypatch):
@@ -485,6 +499,60 @@ def _scheduler(db, monkeypatch):
     return job, redis
 
 
+@pytest.mark.parametrize("reason", ["cooldown", "daily"])
+def test_blocked_sync_never_opens_database_or_provider(db, monkeypatch, reason):
+    job, redis = _scheduler(db, monkeypatch)
+    if reason == "cooldown":
+        redis.set(PREFIX + ":cooldown", "authentication", ex=60)
+    else:
+        day = int(job.time.time() // 86400)
+        redis.set(f"{PREFIX}:credits:{day}", get_settings().ppt_daily_credit_limit)
+    monkeypatch.setattr(job, "SessionLocal", lambda: pytest.fail("blocked sync touched SQL"))
+    monkeypatch.setattr(job, "PPTClient", lambda: pytest.fail("blocked sync opened provider"))
+    assert job.sync_ppt() == {"status": "complete", "requests_completed": 0, "blocked": reason}
+
+
+def test_sync_releases_batch_lease_on_client_setup_failure(db, monkeypatch):
+    job, redis = _scheduler(db, monkeypatch)
+    monkeypatch.setattr(job, "PPTClient", Mock(side_effect=RuntimeError("client unavailable")))
+    with pytest.raises(RuntimeError, match="client unavailable"):
+        job.sync_ppt()
+    assert not redis.exists(PREFIX + ":batch")
+
+
+def test_max_batch_counts_each_lane_once_and_never_repeats_products(db, monkeypatch, now):
+    from sqlalchemy import event
+    from app.models import PPTCheckpoint
+    job, _ = _scheduler(db, monkeypatch)
+    monkeypatch.setattr(get_settings(), "ppt_batch_size", 15)
+    monkeypatch.setattr(job, "datetime", Mock(now=lambda tz: now))
+    db.add(PPTCheckpoint(key=job.pool_key(now), payload={"cards": ["priority"]}))
+    for i in range(12):
+        cid = "priority" if i == 0 else str(i)
+        db.add(Card(id=cid, set_id="legacy-set", name=cid, number=str(i)))
+        db.add(PPTProduct(id=cid, card_id=cid, provider_id=cid, segment=job.SEGMENTS[i % 4],
+                          status="matched", metadata_payload={}))
+    db.commit()
+    client = Mock()
+    client.request.return_value = []
+    monkeypatch.setattr(job, "PPTClient", lambda: client)
+    selected = []
+
+    def refresh(session, client, product, **kwargs):
+        selected.append((product.id, product.segment))
+        product.last_success_at = kwargs["now"]
+
+    monkeypatch.setattr(job, "refresh_product", refresh)
+    scans = []
+    event.listen(db.bind, "before_cursor_execute", lambda c, cur, sql, *args:
+                 scans.append(sql) if "GROUP BY" in sql and "ppt_products" in sql else None)
+    job.sync_ppt()
+    assert selected[0][0] == "priority"
+    assert len({cid for cid, _ in selected}) == len(selected) == 8
+    assert {segment for _, segment in selected} == set(job.SEGMENTS)
+    assert len(scans) == 3  # priority, rotation and retry; not once per turn
+
+
 def test_sync_never_ranks_and_falls_back_to_latest_pool(db, payload, now, monkeypatch):
     from app.models import PPTCheckpoint
     job, _ = _scheduler(db, monkeypatch)
@@ -620,6 +688,9 @@ def test_discovery_resumes_a_cursor_saved_before_set_ordering(db, now):
     ("R/RGB", "R/RGB", True),
     ("227/S-P", "227/S-P", True),
     ("SWSH241", "SWSH241", True),
+    ("063", "63/100", True),
+    ("63", "063/100", True),
+    ("4/102", "4/130", False),
     ("26", "25/100", False),
     ("B/RGB", "R/RGB", False),
     ("", "", False),
@@ -969,3 +1040,202 @@ def test_card_pricing_includes_ppt_status_after_successful_ingestion(db, payload
     db.commit()
     assert not any(s.provider == "pokemonpricetracker" for s in pricing().provider_states)
     assert pricing().provider_quotes == []
+
+
+def test_discovery_skips_rows_without_identity(db, payload, now):
+    from app.models import PPTCheckpoint
+    from jobs.sync_ppt import discovery_step
+    _discovery_sets(db, "english:cards", [{"tcgPlayerNumericId": 456, "name": "Example"}])
+    client = Mock()
+    client.request.return_value = [{"name": "x"}, payload]
+    discovery_step(db, client, "english:cards", now)
+    db.commit()
+    assert db.scalar(select(func.count()).select_from(PPTProduct)) == 1
+    assert db.get(PPTCheckpoint, "discover:english:cards").payload["skipped"] == 1
+
+
+def test_completed_discovery_waits_for_next_utc_day(db, now):
+    from jobs.sync_ppt import discovery_step
+    client = Mock()
+    client.request.return_value = []
+    _discovery_sets(db, "english:cards", [])
+    assert not discovery_step(db, client, "english:cards", now)
+    db.commit()
+    with pytest.raises(PPTBlocked, match="discovery_complete"):
+        discovery_step(db, client, "english:cards", now)
+    client.request.assert_not_called()
+    assert discovery_step(db, client, "english:cards", now + timedelta(days=1))
+    assert client.request.call_args.args == ("sets",)
+
+
+def test_ambiguous_mapping_is_rechecked_but_other_quarantines_stay(db, payload):
+    db.add(Card(id="twin", name="Pikachu", number="25", set_id="legacy-set", rarity="Rare"))
+    db.commit()
+    product = map_product(db, payload, "english", "cards")
+    assert (product.status, product.match_method) == ("quarantined", "ambiguous_identity")
+    db.delete(db.get(Card, "twin"))
+    db.commit()
+    assert map_product(db, payload, "english", "cards") is product
+    assert (product.status, product.card_id) == ("matched", "legacy-card")
+    product.status, product.match_method = "quarantined", "provider_identity_changed"
+    db.commit()
+    assert map_product(db, payload, "english", "cards").status == "quarantined"
+
+
+def test_repeat_ingest_reads_history_once_and_leaves_closed_months_alone(db, payload, now):
+    from sqlalchemy import event
+    product = map_product(db, payload, "english", "cards")
+    ingest(db, product, payload, now)
+    db.commit()
+    before = {c.id: (dict(c.points), c.month) for c in db.scalars(select(PPTHistory))}
+    assert len({month for _, month in before.values()}) > 1
+    statements = []
+    event.listen(db.bind, "before_cursor_execute", lambda *a: statements.append(a[2]))
+    later = now + timedelta(hours=1)
+    ingest(db, product, payload, later)
+    db.commit()
+    assert sum(s.startswith("SELECT") and "FROM ppt_history" in s for s in statements) == 1
+    db.expire_all()
+    newest = {}
+    for chunk in db.scalars(select(PPTHistory)):
+        assert chunk.points == before[chunk.id][0]
+        newest.setdefault(str(chunk.dimensions), []).append((chunk.month, chunk.fetched_at.replace(tzinfo=UTC)))
+    for chunks in newest.values():
+        chunks.sort()
+        assert chunks[-1][1] == later  # displayed sync time still advances
+        assert all(stamp == now for _, stamp in chunks[:-1])
+
+
+@pytest.mark.parametrize("error", [
+    httpx.HTTPStatusError("x", request=httpx.Request("GET", "https://x"), response=httpx.Response(500)),
+    httpx.ReadTimeout("slow"),
+    "data",
+])
+def test_failing_product_backs_off_so_others_are_served(db, payload, monkeypatch, error):
+    """Selection is deterministic: without a penalty one bad product is retried forever."""
+    from sqlalchemy.exc import DataError
+    from app.models import PPTCheckpoint
+    job, _ = _scheduler(db, monkeypatch)
+    monkeypatch.setattr(get_settings(), "ppt_batch_size", 1)
+    map_product(db, payload, "english", "cards")
+    db.add(PPTCheckpoint(key=job.pool_key(datetime.now(UTC)), payload={"cards": ["legacy-card"]}))
+    db.commit()
+    monkeypatch.setattr(job, "PPTClient", Mock())
+    failure = DataError("value too long", {}, None) if error == "data" else error
+    monkeypatch.setattr(job, "refresh_product", Mock(side_effect=failure))
+    job.sync_ppt()
+    db.expire_all()
+    product = db.scalar(select(PPTProduct))
+    assert product.failures == 1 and product.retry_at is not None
+    assert db.get(PPTCheckpoint, "scheduler").payload["turn"] == 1
+
+
+@pytest.mark.parametrize("status", [401, 403, 429])
+def test_discovery_preserves_page_on_account_errors(db, monkeypatch, status):
+    from app.models import PPTCheckpoint
+    job, _ = _scheduler(db, monkeypatch)
+    _discovery_sets(db, "english:cards", [{"id": 1, "name": "Example"}])
+    position = {"set": 0, "offset": 25, "order": [0], "failures": 2}
+    db.add(PPTCheckpoint(key="discover:english:cards", payload=position))
+    db.add(PPTCheckpoint(key="scheduler", payload={"turn": 4}))
+    db.commit()
+    client = Mock()
+    client.request.side_effect = httpx.HTTPStatusError(
+        "unavailable", request=httpx.Request("GET", "https://example.invalid"), response=httpx.Response(status))
+    monkeypatch.setattr(job, "PPTClient", lambda: client)
+    job.sync_ppt()
+    db.expire_all()
+    assert client.request.call_count == 1
+    assert db.get(PPTCheckpoint, "discover:english:cards").payload == position
+
+
+@pytest.mark.parametrize("failures,expected", [
+    (2, {"set": 0, "offset": 25, "failures": 3}),   # an outage keeps the page
+    (9, {"set": 1, "offset": 0, "failures": 0}),    # but cannot block the segment forever
+])
+def test_discovery_outage_keeps_page_then_moves_on(db, monkeypatch, failures, expected):
+    from app.models import PPTCheckpoint
+    job, _ = _scheduler(db, monkeypatch)
+    _discovery_sets(db, "english:cards", [{"id": 1, "name": "Example"}])
+    db.add(PPTCheckpoint(key="discover:english:cards", payload={"set": 0, "offset": 25, "order": [0], "failures": failures}))
+    db.add(PPTCheckpoint(key="scheduler", payload={"turn": 4}))
+    db.commit()
+    client = Mock()
+    client.request.side_effect = httpx.HTTPStatusError(
+        "unavailable", request=httpx.Request("GET", "https://example.invalid"), response=httpx.Response(503))
+    monkeypatch.setattr(job, "PPTClient", lambda: client)
+    job.sync_ppt()
+    db.expire_all()
+    assert client.request.call_count == 1
+    assert db.get(PPTCheckpoint, "discover:english:cards").payload == {"order": [0], **expected}
+
+
+def test_database_timeout_keeps_page_and_saves_turn(db, monkeypatch):
+    from sqlalchemy.exc import OperationalError
+    from app.models import PPTCheckpoint
+    job, redis = _scheduler(db, monkeypatch)
+    position = {"set": 0, "offset": 25, "order": [0], "failures": 2}
+    db.add(PPTCheckpoint(key="discover:english:cards", payload=position))
+    db.add(PPTCheckpoint(key="scheduler", payload={"turn": 4}))
+    db.commit()
+    monkeypatch.setattr(job, "PPTClient", Mock())
+    monkeypatch.setattr(job, "discovery_step", Mock(side_effect=OperationalError("timeout", {}, None)))
+    job.sync_ppt()
+    db.expire_all()
+    assert db.get(PPTCheckpoint, "discover:english:cards").payload == {**position, "failures": 3}
+    assert db.get(PPTCheckpoint, "scheduler").payload["turn"] == 5  # the next run tries another lane
+    assert not redis.exists(PREFIX + ":batch")
+
+
+def test_discovery_failure_skips_set_after_three_attempts(db, monkeypatch):
+    from app.models import PPTCheckpoint
+    job, _ = _scheduler(db, monkeypatch)
+    monkeypatch.setattr(get_settings(), "ppt_batch_size", 1)
+    _discovery_sets(db, "english:cards", [{"tcgPlayerNumericId": n, "name": f"Set {n}"} for n in (1, 2, 3)])
+    db.add(PPTCheckpoint(key="scheduler", payload={"turn": 4}))
+    db.commit()
+    client = Mock()
+    client.request.side_effect = RuntimeError("boom")
+    monkeypatch.setattr(job, "PPTClient", lambda: client)
+    for _ in range(3):
+        db.get(PPTCheckpoint, "scheduler").payload = {"turn": 4}
+        db.commit()
+        job.sync_ppt()
+    db.expire_all()
+    cursor = db.get(PPTCheckpoint, "discover:english:cards").payload
+    assert cursor["set"] == 1
+    assert cursor["failures"] == 0
+
+
+def test_provider_wide_errors_do_not_penalize_product(db, payload, monkeypatch):
+    from app.models import PPTCheckpoint
+    job, _ = _scheduler(db, monkeypatch)
+    client = Mock()
+    client.request.side_effect = httpx.HTTPStatusError(
+        "x", request=httpx.Request("GET", "https://x"), response=httpx.Response(429))
+    monkeypatch.setattr(job, "PPTClient", lambda: client)
+    map_product(db, payload, "english", "cards")
+    db.add(PPTCheckpoint(key=job.pool_key(datetime.now(UTC)), payload={"cards": ["legacy-card"]}))
+    db.commit()
+    job.sync_ppt()
+    db.expire_all()
+    assert client.request.call_count == 1
+    assert db.scalar(select(PPTProduct.failures)) == 0
+
+
+def test_429_non_json_body_honors_retry_after(monkeypatch, quota):
+    monkeypatch.setattr(get_settings(), "ppt_api_key", "test-only")
+    q, redis, instant = quota
+    client = PPTClient(quota=q, client=httpx.Client(transport=httpx.MockTransport(
+        lambda r: httpx.Response(429, text="busy", headers={"Retry-After": "300"}))))
+    with pytest.raises(httpx.HTTPStatusError):
+        client.request("cards", tcgPlayerId="123")
+    assert 200 < redis.ttl(PREFIX + ":cooldown") <= 300
+
+
+def test_reconcile_uses_configured_plan_size(quota, monkeypatch):
+    q, redis, instant = quota
+    monkeypatch.setattr(q.settings, "ppt_plan_daily_credits", 10000)
+    day = int(instant[0] // 86400)
+    q.finish(q.reserve(2, 1, "rotation"), {"X-API-Calls-Consumed": "2", "X-RateLimit-Daily-Remaining": "9000"})
+    assert int(redis.get(f"{PREFIX}:credits:{day}")) == 1000

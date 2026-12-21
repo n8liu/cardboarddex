@@ -61,7 +61,7 @@ class DailyRequestLimiter:
 
         # 1. Burst rate limiter (per-second bucket pacing)
         if self.max_per_second > 0:
-            for _ in range(3):
+            for attempt in range(10):
                 second_bucket = int(current_time)
                 burst_key = f"cardboarddex:{self.provider}:burst:{second_bucket}"
                 try:
@@ -87,6 +87,8 @@ class DailyRequestLimiter:
                         self.max_per_second,
                         sleep_time,
                     )
+                    if attempt == 9:
+                        raise ProviderRequestLimitExceeded(f"{self.provider} request blocked: burst_limit")
                     self.sleep(sleep_time)
                     current_time = self.now()
                 else:

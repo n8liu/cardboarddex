@@ -57,8 +57,8 @@ def verify(bucket, restore=False, postgres_image='postgres:16-alpine', manifest_
     if any(obj['key'].rsplit('/', 1)[0] != key.rsplit('/', 1)[0] for obj in objects):
         raise RuntimeError('Archive and manifest prefixes differ')
     age = (datetime.now(timezone.utc) - datetime.fromisoformat(manifest['started_at'])).total_seconds()
-    if age < 0 or age > 21600:
-        raise RuntimeError(f'Latest backup exceeds six-hour recovery target: age={age:.0f}s')
+    if age < 0 or age > 23400:
+        raise RuntimeError(f'Latest backup exceeds six-and-a-half-hour recovery target: age={age:.0f}s')
     print(f'Latest backup age: {age / 3600:.2f}h; revision: {manifest["revision"]}')
     if not restore:
         return

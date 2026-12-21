@@ -36,10 +36,13 @@ if command == 'ssh' and sys.argv[-1] == 'true':
     sys.stderr.write(message)
     raise SystemExit(status)
 if command == 'aws':
-    # Stop at the first deployment action; never run the actual release.
-    raise SystemExit(42)
+    # Stop at the first deployment action unless a test follows the mocked flow to the end.
+    raise SystemExit(int(os.environ.get('MOCK_AWS_EXIT', '42')))
 if command == 'ssh':
-    sys.stdin.read()
+    if 'mktemp -d' in sys.argv[-1]:
+        print('/opt/cardboarddex/releases/.stage-' + os.environ['RELEASE_ID'] + '.abc123')
+    elif not sys.stdin.isatty():
+        sys.stdin.buffer.read()
 '''
     for name in ('ssh', 'ssh-keygen', 'aws', 'sleep'):
         path = bin_dir / name
@@ -146,6 +149,24 @@ def test_unapproved_registry_fails_before_ssh(tmp_path):
     )
     assert result.returncode != 0
     assert not calls and not probes
+
+
+@pytest.mark.parametrize('setting,paused', [(None, True), ('true', True), ('false', False)])
+def test_pause_marker_is_set_before_the_release_runs(tmp_path, setting, paused):
+    overrides = {} if setting is None else {'PAUSE_INGESTION': setting}
+    result, calls, _ = run_preflight(tmp_path, [(0, AUTHENTICATED)], MOCK_AWS_EXIT='0', **overrides)
+    assert result.returncode == 0, result.stderr
+    remote = [call[-1] for call in calls if call[0] == 'ssh']
+    release = next(i for i, c in enumerate(remote) if 'release.sh' in c)
+    markers = [i for i, c in enumerate(remote) if 'touch /opt/cardboarddex/ingestion.paused' in c]
+    assert bool(markers) is paused
+    assert all(i < release for i in markers)
+    assert not any('rm' in c.split() and 'ingestion.paused' in c for c in remote)
+
+
+def test_ambiguous_pause_setting_fails_before_ssh(tmp_path):
+    result, calls, _ = run_preflight(tmp_path, [], PAUSE_INGESTION='maybe')
+    assert result.returncode != 0 and not calls
 
 
 def test_ssm_transport_preserves_host_verification_and_reuses_session(tmp_path):

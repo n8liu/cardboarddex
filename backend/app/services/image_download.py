@@ -6,7 +6,7 @@ import httpx
 logger = logging.getLogger(__name__)
 MAX_BYTES = 10 * 1024 * 1024
 CAP_BYTES = 8_000_000_000
-ALLOWED = ('tcgplayer.com', 'cdn.pokemonpricetracker.com', 'pokemontcg.io', 'pokemon.com', 'githubusercontent.com', 'pokeapi.co')
+ALLOWED = ('tcgplayer.com', 'cdn.pokemonpricetracker.com', 'pokemontcg.io', 'pokemon.com', 'raw.githubusercontent.com', 'pokeapi.co')
 TYPES = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif'}
 PLACEHOLDER = b'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="560" viewBox="0 0 400 560"><rect width="400" height="560" rx="20" fill="#f1f5f9"/><text x="200" y="280" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="22">Image pending</text></svg>'
 
@@ -15,6 +15,8 @@ def validate_source(url):
     parsed = urlsplit(url)
     host = (parsed.hostname or '').lower()
     if parsed.scheme != 'https' or parsed.username or parsed.password or parsed.port not in (None, 443) or not any(host == d or host.endswith('.' + d) for d in ALLOWED):
+        raise ValueError(f'Unapproved image URL: {url}')
+    if host == 'raw.githubusercontent.com' and not parsed.path.startswith('/PokeAPI/sprites/'):
         raise ValueError(f'Unapproved image URL: {url}')
 
 
@@ -32,8 +34,8 @@ def image_extension(content, mime):
     return ext
 
 
-def download(client, url):
-    for attempt in range(3):
+def download(client, url, attempts=3):
+    for attempt in range(attempts):
         try:
             current = url
             for redirect in range(6):
@@ -56,16 +58,20 @@ def download(client, url):
                     return bytes(content), mime, image_extension(content, mime)
         except (httpx.RequestError, httpx.HTTPStatusError) as exc:
             logger.warning('Image download failed url=%s attempt=%s error=%s: %s', url, attempt + 1, type(exc).__name__, exc)
-            if attempt == 2 or (isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code not in (429, 500, 502, 503, 504)):
+            if attempt == attempts - 1 or (isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code not in (429, 500, 502, 503, 504)):
                 raise
             time.sleep(2 ** attempt)
 
 
 
 class ImageClient:
+    def __init__(self, timeout: float | httpx.Timeout = 20.0, attempts: int = 3):
+        self.timeout = timeout
+        self.attempts = attempts
+
     def get_image(self, url):
-        with httpx.Client(timeout=20, follow_redirects=False) as client:
-            content, mime, _ = download(client, url)
+        with httpx.Client(timeout=self.timeout, follow_redirects=False) as client:
+            content, mime, _ = download(client, url, self.attempts)
             return content, mime
 
 

@@ -145,14 +145,14 @@ def test_country_trust_disabled_tracking_and_bot_filter(client, db, monkeypatch)
 
 def test_peer_trust_and_ip_spoofing(monkeypatch):
     from starlette.requests import Request
-    from app.common.admin_auth import request_identity, trusted_proxy
+    from app.common.rate_limiter import get_client_ip, trusted_proxy
     monkeypatch.setattr(get_settings(), "analytics_trusted_proxy_cidrs", "127.0.0.1/32")
     def request(peer):
         return Request({"type": "http", "client": (peer, 123), "headers": [(b"cf-connecting-ip", b"8.8.8.8")]})
     assert not trusted_proxy(request("192.0.2.1"))
-    assert request_identity(request("192.0.2.1")) == "192.0.2.1"
+    assert get_client_ip(request("192.0.2.1")) == "192.0.2.1"
     assert trusted_proxy(request("127.0.0.1"))
-    assert request_identity(request("127.0.0.1")) == "8.8.8.8"
+    assert get_client_ip(request("127.0.0.1")) == "8.8.8.8"
 
 
 def test_reject_sensitive_or_invalid_payloads(client):

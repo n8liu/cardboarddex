@@ -33,7 +33,7 @@ redis.call('incrby', KEYS[6], bonus); redis.call('expire', KEYS[6], 172800)
 redis.call('incrby', KEYS[2], tonumber(ARGV[2]) - bonus); redis.call('expire', KEYS[2], 172800)
 for i=1,tonumber(ARGV[3]) do redis.call('zadd', KEYS[3], ARGV[1], ARGV[7]..':'..i) end
 redis.call('expire', KEYS[3], 120)
-redis.call('set', KEYS[5], ARGV[7], 'EX', 45)
+redis.call('set', KEYS[5], ARGV[7], 'EX', 90)
 return spent + tonumber(ARGV[2])
 """
 RECONCILE = """
@@ -130,7 +130,7 @@ class PPTQuota:
                     raise ValueError("Invalid PPT quota headers")
                 self.redis.eval(RECONCILE, 2, f"{PREFIX}:credits:{reservation.day}",
                     f"{PREFIX}:lane:{reservation.day}:{reservation.lane}", actual, reservation.cost,
-                    daily, 20000)
+                    daily, self.settings.ppt_plan_daily_credits)
                 minute_remaining = headers.get("X-RateLimit-Minute-Remaining")
                 if minute_remaining is not None and int(minute_remaining) < 5:
                     self.cooldown(60, "provider_minute_remaining")
@@ -148,7 +148,7 @@ class PPTQuota:
 class PPTClient:
     def __init__(self, quota=None, client=None):
         self.quota = quota or PPTQuota()
-        self.client = client or httpx.Client(timeout=20, follow_redirects=False)
+        self.client = client or httpx.Client(timeout=httpx.Timeout(connect=5.0, read=20.0, write=10.0, pool=5.0), follow_redirects=False)
         self.key = get_settings().ppt_api_key
 
     def close(self):
@@ -195,11 +195,21 @@ class PPTClient:
                 self.quota.cooldown(86400, "authentication")
             if response.status_code == 429:
                 self.quota.cooldown(60, "provider_429")
-                body = response.json()
-                seconds = response.headers.get("Retry-After") or body.get("retryAfter") or 60
+                try:
+                    body = response.json()
+                except ValueError as exc:
+                    logger.warning("PPT 429 body is not JSON error=%s: %s", type(exc).__name__, exc)
+                    body = {}
+                if not isinstance(body, dict):
+                    body = {}
+                try:
+                    seconds = float(response.headers.get("Retry-After") or body.get("retryAfter") or 60)
+                except (TypeError, ValueError) as exc:
+                    logger.warning("PPT 429 retry hint unparseable error=%s: %s", type(exc).__name__, exc)
+                    seconds = 60.0
                 if body.get("limitType") == "daily":
                     seconds = 86400 - self.quota.now() % 86400
-                self.quota.cooldown(float(seconds), "provider_429")
+                self.quota.cooldown(seconds, "provider_429")
             response.raise_for_status()
             payload = response.json()
             data = payload.get("data")
@@ -211,6 +221,8 @@ class PPTClient:
             return rows
         except (httpx.HTTPError, ValueError, TypeError) as exc:
             logger.error("PPT request failed resource=%s error=%s: %s", path, type(exc).__name__, exc)
+            if isinstance(exc, httpx.TransportError) or (response is not None and response.is_server_error):
+                self.quota.cooldown(60, "provider_unavailable")
             raise
         finally:
             self.quota.finish(reservation, response.headers if response is not None else None)

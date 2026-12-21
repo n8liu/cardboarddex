@@ -47,7 +47,7 @@ def decode(data):
         return cv2.cvtColor(np.array(image.convert("RGB")), cv2.COLOR_RGB2GRAY)
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=8)
 def reference_features(url, cache_day=None):
     import cv2
     data = download_image(url)

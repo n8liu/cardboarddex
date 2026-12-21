@@ -33,14 +33,9 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/cards", tags=["Catalog"])
 
-_SEARCH_CACHE_TTL = 300  # 5 minutes in Redis
 _SEARCH_LOCAL_CACHE = TTLCache(max_entries=64, ttl=60)
-_SEARCH_LOCAL_CACHE_TTL = 60  # 1 minute in-process fallback
-_MAX_SEARCH_LOCAL_ENTRIES = 200
 
-_SETS_CACHE_TTL = 3600  # 1 hour in Redis
 _SETS_LOCAL_CACHE = TTLCache(max_entries=64, ttl=300)
-_SETS_LOCAL_CACHE_TTL = 300  # 5 minutes in-process fallback
 
 
 def _evict_oldest_cache_entries(cache: dict[str, tuple[float, Any]], count: int = 50) -> None:
@@ -66,7 +61,7 @@ def search_cards(
         default="price_desc"
     ),
     limit: int = Query(default=60, ge=1, le=250),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=10000),
     set_id: str | None = Query(default=None),
     game: Literal["all", "pokemon", "pokemon-japan"] = Query(
         default="pokemon",
@@ -192,9 +187,8 @@ def get_pokemon_cards(
         default="pokemon",
         description="Filter by game language: 'pokemon' (English), 'pokemon-japan' (Japanese), or 'all'",
     ),
-    hide_sealed: bool = Query(default=True),
     limit: int = Query(default=60, ge=1, le=250),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=10000),
     db: Session = Depends(get_db),
 ) -> PokemonCardsResponse:
     """Retrieve all trading cards matching a canonical Pokémon species name across sets."""

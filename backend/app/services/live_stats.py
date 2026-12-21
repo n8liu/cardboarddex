@@ -12,7 +12,7 @@ from app.common.redis import get_redis
 from app.common.response_cache import _PUBLISH, _RELEASE
 from app.config import get_settings
 from app.database import SessionLocal
-from app.models import Card, ListingAssessment as A, PriceObservation as O, Set
+from app.models import ListingAssessment as A, PriceObservation as O
 from app.providers.ppt import PROVIDER
 from app.schemas.cards import LiveStatsResponse
 from app.services import listing_quality
@@ -23,7 +23,12 @@ FRESH_SECONDS = 60
 MAX_SECONDS = 1800
 # Kept past MAX_SECONDS so a stopped worker shows dated totals, not a 503.
 RETAIN_SECONDS = 86400
-LEASE_SECONDS = 30
+# Worker-only bounds. Their sum stays inside the lease, the task limit and the host unit's 110s.
+LEGACY_TIMEOUT = "75000ms"
+CURRENT_TIMEOUT = "20000ms"
+LEASE_SECONDS = 120
+# A failing count is a full scan; do not repeat it every minute on a small host.
+BACKOFF_SECONDS = 600
 LEGACY_KEY = "cardboarddex:live_stats:legacy:v1"
 LEGACY_SECONDS = 86400
 
@@ -34,8 +39,8 @@ def snapshot_key():
 
 
 def _plain(condition):
-    return select(O.provider, O.grading_company).join(Card, O.card_id == Card.id).join(
-        Set, Card.set_id == Set.id).where(condition, public_observation())
+    # Non-null observation → card → set foreign keys guarantee catalog membership.
+    return select(O.provider, O.grading_company).where(condition, public_observation())
 
 
 def _tally(db, *queries):
@@ -58,7 +63,7 @@ def calculate_snapshot(db, legacy=None):
     matched = select(O.provider, O.grading_company).select_from(A).join(O, and_(
         O.card_id == A.card_id, O.provider_card_id == A.item_id,
         O.payload["assessment_fingerprint"].as_string() == A.fingerprint,
-    )).join(Card, O.card_id == Card.id).join(Set, Card.set_id == Set.id).where(
+    )).where(
         O.provider.ilike("%ebay%"), public_observation(),
         A.version == listing_quality.MATCHER_VERSION, A.status == "matched")
     current = _tally(db, _plain(O.provider == PROVIDER), matched)
@@ -68,7 +73,7 @@ def calculate_snapshot(db, legacy=None):
         generated_at=datetime.now(UTC), is_stale=False)
 
 
-def refresh_snapshot():
+def refresh_snapshot(*, force=False):
     started = time.monotonic()
     redis = get_redis()
     if redis is None:
@@ -77,6 +82,9 @@ def refresh_snapshot():
     key, token = snapshot_key(), uuid.uuid4().hex
     acquired = False
     try:
+        if not force and redis.get(key + ":backoff"):
+            logger.warning("Live stats refresh skipped: backing off after a failed count")
+            return False
         acquired = bool(redis.set(key + ":lock", token, nx=True, ex=LEASE_SECONDS))
         if not acquired:
             return False
@@ -85,15 +93,14 @@ def refresh_snapshot():
         if legacy is None:
             with SessionLocal() as db:
                 if db.get_bind().dialect.name == "postgresql":
-                    # Once a day in the worker; stays within the task's 20s limit.
-                    db.execute(text("SET LOCAL statement_timeout = '15000ms'"))
+                    db.execute(text(f"SET LOCAL statement_timeout = '{LEGACY_TIMEOUT}'"))
                 legacy = legacy_counts(db)
             redis.set(LEGACY_KEY, json.dumps(legacy), ex=LEGACY_SECONDS)
             logger.info("Live stats legacy counts refreshed totals=%s", legacy)
         with SessionLocal() as db:
             if db.get_bind().dialect.name == "postgresql":
                 db.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY"))
-                db.execute(text("SET LOCAL statement_timeout = '5000ms'"))
+                db.execute(text(f"SET LOCAL statement_timeout = '{CURRENT_TIMEOUT}'"))
             snapshot = calculate_snapshot(db, legacy)
         published = bool(redis.eval(_PUBLISH, 2, key + ":lock", key, token,
                                     snapshot.model_dump_json(), RETAIN_SECONDS))
@@ -102,6 +109,11 @@ def refresh_snapshot():
         return published
     except Exception as exc:
         logger.exception("Live stats refresh failed error=%s: %s", type(exc).__name__, exc)
+        if acquired:
+            try:
+                redis.set(key + ":backoff", type(exc).__name__, ex=BACKOFF_SECONDS)
+            except Exception as redis_exc:
+                logger.warning("Live stats backoff write failed error=%s: %s", type(redis_exc).__name__, redis_exc)
         return False
     finally:
         if acquired:
@@ -127,3 +139,14 @@ def read_snapshot():
         logger.warning("Live stats snapshot read failed error=%s: %s", type(exc).__name__, exc)
     raise HTTPException(503, "Live totals temporarily unavailable",
                         headers={"Retry-After": "60", "Cache-Control": "no-store"})
+
+
+def published_totals() -> LiveStatsResponse | None:
+    """Only local development may fall back to counting history on a request."""
+    try:
+        return read_snapshot()
+    except HTTPException as exc:
+        if not get_settings().market_snapshots_on_demand_fallback:
+            raise
+        logger.warning("Live stats snapshot unavailable status=%s; using exact count", exc.status_code)
+        return None

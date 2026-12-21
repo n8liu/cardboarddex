@@ -140,6 +140,8 @@ def main():
         ('BlockPublicAcls','IgnorePublicAcls','BlockPublicPolicy','RestrictPublicBuckets')})
     s3.put_bucket_encryption(Bucket=BUCKET, ServerSideEncryptionConfiguration={
         'Rules': [{'ApplyServerSideEncryptionByDefault': {'SSEAlgorithm': 'AES256'}}]})
+    # Versioning keeps overwritten archives; the upload-only user cannot delete versions.
+    s3.put_bucket_versioning(Bucket=BUCKET, VersioningConfiguration={'Status': 'Enabled'})
     s3.put_bucket_policy(Bucket=BUCKET, Policy=json.dumps({'Version': '2012-10-17', 'Statement': [{
         'Effect':'Deny','Principal':'*','Action':'s3:*','Resource':[f'arn:aws:s3:::{BUCKET}',f'arn:aws:s3:::{BUCKET}/*'],
         'Condition':{'Bool':{'aws:SecureTransport':'false'}}}]}))

@@ -3,6 +3,7 @@ import re
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
+from urllib.parse import urlparse
 
 logger = logging.getLogger(__name__)
 
@@ -58,3 +59,35 @@ def extract_float(payload: Any, key: str) -> float | None:
         except (ValueError, TypeError):
             return None
     return None
+
+
+ALLOWED_MARKETPLACE_DOMAINS = frozenset({"ebay.com", "tcgplayer.com"})
+
+
+def safe_marketplace_url(candidate: str | None) -> str | None:
+    """Return the URL only when it is http(s) on an allowed marketplace host."""
+    if not candidate:
+        return None
+    parsed = urlparse(str(candidate))
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme in ("https", "http") and any(host == d or host.endswith(f".{d}") for d in ALLOWED_MARKETPLACE_DOMAINS):
+        return str(candidate)
+    return None
+
+
+def extract_listing_url(item) -> str | None:
+    """Marketplace listing URL for a price observation, restricted to allowed hosts."""
+    candidate: str | None = None
+    if isinstance(item.payload, dict):
+        raw_item = item.payload.get("item")
+        if isinstance(raw_item, dict) and raw_item.get("itemWebUrl"):
+            candidate = str(raw_item["itemWebUrl"])
+        elif item.payload.get("itemWebUrl"):
+            candidate = str(item.payload["itemWebUrl"])
+        elif item.payload.get("item_url"):
+            candidate = str(item.payload["item_url"])
+    if not candidate and item.provider == "ebay" and item.provider_card_id:
+        clean_id = item.provider_card_id.replace("v1|", "").split("|")[0]
+        if clean_id.isdigit():
+            candidate = f"https://www.ebay.com/itm/{clean_id}"
+    return safe_marketplace_url(candidate)

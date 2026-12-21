@@ -46,11 +46,8 @@ COPY --from=builder /opt/venv /opt/venv
 RUN groupadd -g 1001 appgroup && \
     useradd -u 1001 -g appgroup -s /bin/bash -m appuser
 
-# Copy application source code
-COPY . /app
-
-# Ensure correct permissions
-RUN chown -R appuser:appgroup /app
+# Copy application source code owned by the runtime user
+COPY --chown=appuser:appgroup . /app
 
 USER appuser
 
@@ -60,7 +57,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')" || exit 1
 
-# Default command: run FastAPI with uvicorn (can be overridden by ECS task definition for Celery).
-# Combined worker+beat override (desiredCount MUST be 1 — see docs/combined-worker-setup.md):
-#   ["celery", "-A", "app.celery_app", "worker", "--beat", "--loglevel=info"]
+# Default: API server. docker-compose.prod.yml overrides the command for celery worker/beat.
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
