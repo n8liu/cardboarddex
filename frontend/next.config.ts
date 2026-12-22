@@ -65,6 +65,8 @@ const apiOrigin = new URL(resolvedApi);
 const apiIsLocal = ["127.0.0.1", "localhost"].includes(apiOrigin.hostname);
 
 const nextConfig: NextConfig = {
+  // Agent rules live in the root CONTEXT.md; stop `next dev` recreating AGENTS.md and CLAUDE.md.
+  agentRules: false,
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

@@ -33,7 +33,7 @@ PPT limits default to 20,000 credits/day and 55 weighted requests/minute. Never 
 
 ## PPT migration
 
-PPT is the active provider in production. See [project context](CONTEXT.md) for the current state and the [operations runbook](OPERATIONS.md) for current safeguards.
+PPT is the active provider in production. See [project context](CONTEXT.md) for the current state and [Operations](CONTEXT.md#operations) for current safeguards.
 
 The retired provider cannot make requests, including through old queued task names. Existing card/set IDs, image keys, price observations and history remain. “Market price” charts continue with PPT after an immutable per-series boundary. Historical provenance remains truthful; PPT backfill is available separately. Unmapped cards retain dated legacy values. Missing days are not filled with invented prices.
 
@@ -51,7 +51,7 @@ For a release that adds a migration:
 2. Run `alembic upgrade head` in a worker-budget `run` container with `PGOPTIONS='-c statement_timeout=0'` (the server default is 12s), plus any verify step the migration needs.
 3. Re-run the release.
 
-Never run extra processes inside the 160 MiB API container. If `/opt/cardboarddex/ingestion.paused` exists, the release leaves worker and Beat stopped. See the [Lightsail scripts README](scripts/lightsail/README.md) and [operations runbook](OPERATIONS.md).
+Never run extra processes inside the 160 MiB API container. If `/opt/cardboarddex/ingestion.paused` exists, the release leaves worker and Beat stopped. See [Lightsail Scripts](CONTEXT.md#lightsail-scripts) and [Operations](CONTEXT.md#operations).
 
 ## Edge caching (Cloudflare)
 
@@ -69,8 +69,9 @@ The per-IP rate limiter only counts requests that reach the origin.
 ## Operations and validation
 
 - [Current project context](CONTEXT.md): what works, what is broken, next step and key decisions
-- [Architecture](ARCHITECTURE.md)
-- [Operations runbook](OPERATIONS.md): snapshots, quotas, pauses, migration precautions and release checks
-- [Lightsail scripts and timer installation](scripts/lightsail/README.md)
+- [Architecture](CONTEXT.md#architecture)
+- [Operations](CONTEXT.md#operations): snapshots, quotas, pauses, migration precautions and release checks
+- [Lightsail scripts and timer installation](CONTEXT.md#lightsail-scripts)
+- [eBay relay](CONTEXT.md#ebay-relay)
 
-Run backend tests with isolated database/Redis settings from the operations runbook. From `frontend`, run `npm test`, `npm run typecheck` and `npm run build`. PostgreSQL-specific checks require disposable services. Local tests do not establish production latency, provider coverage or the 48-hour stability window.
+Run backend tests with isolated database/Redis settings from [Local checks](CONTEXT.md#local-checks). From `frontend`, run `npm test`, `npm run typecheck` and `npm run build`. PostgreSQL-specific checks require disposable services. Local tests do not establish production latency, provider coverage or the 48-hour stability window.
