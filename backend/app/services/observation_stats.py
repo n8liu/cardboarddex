@@ -70,7 +70,9 @@ def observation_windows(timeframe, now):
 
 
 def dashboard_observation_snapshot(db, timeframe, now):
-    """Request-scoped rows shared by all default Trending sections."""
+    """One row per card for all default Trending sections, streamed: iterate it once.
+
+    Never collect it into a list. 55k rows nearly fill the worker's 192 MB container."""
     from app.models import Card, Set
     stats = card_observation_stats(*observation_windows(timeframe, now))
     return db.execute(select(
@@ -81,4 +83,4 @@ def dashboard_observation_snapshot(db, timeframe, now):
         stats.c.current_volume, stats.c.current_count, stats.c.prior_volume,
     ).join(Set, Card.set_id == Set.id).outerjoin(stats, stats.c.card_id == Card.id)
       .where(Card.name.not_ilike("%code card%"))
-      .execution_options(yield_per=512)).all()
+      .execution_options(yield_per=512))

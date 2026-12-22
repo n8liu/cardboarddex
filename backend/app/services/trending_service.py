@@ -29,11 +29,14 @@ from app.schemas.cards import (
 )
 from app.common.formatters import escape_like
 from app.services.catalog_service import (
+    SpeciesTotals,
+    add_species_row,
     POKEMON_DEX_NUMBERS,
     POKEMON_TOP_50_NAMES,
     calculate_top_pokemon_volume,
     canonical_pokemon_name,
     match_to_pokemon,
+    query_species_totals,
 )
 
 logger = logging.getLogger(__name__)
@@ -225,6 +228,26 @@ def _get_redis_scores(redis_key: str, in_memory_fallback: dict[str, int]) -> dic
     return scores
 
 
+def summarize_history(rows, clicked_ids) -> tuple[list[Any], dict[str, SpeciesTotals]]:
+    """Reduce the streamed catalog to what Trending needs: rankable cards and per-Pokémon totals.
+
+    Keeps only the 200 most observed eligible cards plus eligible clicked ones, so memory
+    stays flat however large the catalog grows."""
+    species: dict[str, SpeciesTotals] = {}
+    clicked: dict[str, Any] = {}
+
+    def eligible():
+        for row in rows:
+            add_species_row(species, row)
+            if _is_trending_card_eligible(row):
+                if row.id in clicked_ids:
+                    clicked[row.id] = row
+                yield row
+
+    top = heapq.nsmallest(200, eligible(), key=lambda r: (-r.obs_cnt, r.id))
+    return list({r.id: r for r in [*top, *clicked.values()]}.values()), species
+
+
 def calculate_trending_cards(
     db: Session,
     *,
@@ -281,7 +304,7 @@ def calculate_trending_cards(
                     rows_map[r.id] = r
 
     else:
-        # Keyed lookups: scanning the 55k-card snapshot per clicked card outlasts the host's time limit.
+        # _snapshot holds the cards kept by summarize_history.
         eligible = {r.id: r for r in _snapshot if _is_trending_card_eligible(r)}
         rows_map = {r.id: r for r in heapq.nsmallest(200, eligible.values(), key=lambda r: (-r.obs_cnt, r.id))}
         clicked_ids = [cid for cid, count in card_clicks.items()
@@ -403,7 +426,7 @@ def calculate_trending_pokemon(
     *,
     limit: int = 50,
     q: str | None = None,
-    _snapshot=None,
+    _species: dict[str, SpeciesTotals] | None = None,
     poke_clicks: dict[str, int] | None = None,
     searches: dict[str, int] | None = None,
 ) -> list[TrendingPokemonItem]:
@@ -426,31 +449,8 @@ def calculate_trending_pokemon(
             canon_searches[name] = canon_searches.get(name, 0) + cnt
     active_pokemon_names = list(dict.fromkeys([*POKEMON_TOP_50_NAMES, *canon_clicks, *canon_searches]))
 
-    stats = card_observation_stats()
-    if _snapshot is None:
-        name_filter = or_(*[Card.name.ilike(f"%{n}%") for n in active_pokemon_names])
-        enrichment_rows = db.execute(
-            select(Card.id, Card.name, stats.c.max_price)
-            .outerjoin(stats, stats.c.card_id == Card.id)
-            .where(name_filter, Card.name.not_ilike("%code card%"))
-        ).all()
-
-    else:
-        enrichment_rows = ((r.id, r.name, r.max_price) for r in _snapshot)
-
-    cards_per_pokemon: dict[str, set[str]] = {n: set() for n in active_pokemon_names}
-    top_cards: dict[str, tuple[str, str, float] | None] = {n: None for n in active_pokemon_names}
-
-    for card_id, card_name, obs_price in enrichment_rows:
-        poke = match_to_pokemon(card_name)
-        if poke is None or poke not in cards_per_pokemon:
-            continue
-        cards_per_pokemon[poke].add(card_id)
-        if obs_price is not None:
-            price_flt = float(obs_price)
-            current_top = top_cards[poke]
-            if current_top is None or price_flt > current_top[2]:
-                top_cards[poke] = (card_id, card_name, price_flt)
+    if _species is None:
+        _species = query_species_totals(db, card_observation_stats(), active_pokemon_names)
 
     search_filter = (q or "").strip().lower()
     candidates: list[dict[str, Any]] = []
@@ -462,8 +462,9 @@ def calculate_trending_pokemon(
         dex = POKEMON_DEX_NUMBERS.get(poke_name, 0)
         clicks = canon_clicks.get(poke_name, 0)
         search_cnt = canon_searches.get(poke_name, 0)
-        cards_cnt = len(cards_per_pokemon[poke_name])
-        top_card = top_cards[poke_name]
+        totals = _species.get(poke_name) or SpeciesTotals()
+        cards_cnt = totals.cards
+        top_card = totals.top_card
         top_price = top_card[2] if top_card else 0.0
 
         # Algorithmic Popularity Score
@@ -580,9 +581,11 @@ def windowed_view_counts(db: Session, now: datetime) -> dict[str, tuple[dict[str
 
 def build_snapshots(db: Session, now: datetime) -> dict[str, TrendingDashboardResponse]:
     """One history aggregation shared by every timeframe; only click counts differ."""
-    rows = dashboard_observation_snapshot(db, SNAPSHOT_TIMEFRAME, now)
-    volume = calculate_top_pokemon_volume(db, timeframe=SNAPSHOT_TIMEFRAME, sort_by="volume_desc", _snapshot=rows)
     windowed = windowed_view_counts(db, now)
+    clicked_ids = set(_get_redis_scores(REDIS_KEY_CARD_CLICKS, _IN_MEMORY_CARD_CLICKS)).union(
+        *(cards for cards, _ in windowed.values()))
+    cards, species = summarize_history(dashboard_observation_snapshot(db, SNAPSHOT_TIMEFRAME, now), clicked_ids)
+    volume = calculate_top_pokemon_volume(db, timeframe=SNAPSHOT_TIMEFRAME, sort_by="volume_desc", _species=species)
     snapshots: dict[str, TrendingDashboardResponse] = {}
     for timeframe in SNAPSHOT_TIMEFRAMES:
         if timeframe in VIEW_WINDOWS:
@@ -593,8 +596,8 @@ def build_snapshots(db: Session, now: datetime) -> dict[str, TrendingDashboardRe
             counts = {"card_clicks": None, "poke_clicks": None, "searches": None}
         snapshots[timeframe] = TrendingDashboardResponse(
             timeframe=timeframe,
-            trending_cards=calculate_trending_cards(db, limit=50, _snapshot=rows, card_clicks=counts["card_clicks"]),
-            trending_pokemon=calculate_trending_pokemon(db, limit=50, _snapshot=rows,
+            trending_cards=calculate_trending_cards(db, limit=50, _snapshot=cards, card_clicks=counts["card_clicks"]),
+            trending_pokemon=calculate_trending_pokemon(db, limit=50, _species=species,
                                                         poke_clicks=counts["poke_clicks"], searches=counts["searches"]),
             volume_pokemon=volume.items,
             total_volume_usd=volume.total_volume_usd,
@@ -740,16 +743,19 @@ def _compute_dashboard(db, *, timeframe, q, include_observation_volume, r) -> Tr
 
     if db.get_bind().dialect.name == "postgresql":
         db.execute(text("SET LOCAL statement_timeout = '5000ms'"))
-    snapshot = dashboard_observation_snapshot(db, timeframe, now) if not clean_q else None
+    cards = species = None
+    if not clean_q:
+        clicked_ids = _get_redis_scores(REDIS_KEY_CARD_CLICKS, _IN_MEMORY_CARD_CLICKS)
+        cards, species = summarize_history(dashboard_observation_snapshot(db, timeframe, now), clicked_ids)
 
     # 3. Compute Column 1: Trending Cards
-    trending_cards = calculate_trending_cards(db, limit=50, q=q, _snapshot=snapshot)
+    trending_cards = calculate_trending_cards(db, limit=50, q=q, _snapshot=cards)
 
     # 4. Compute Column 2: Trending Pokémon
-    trending_pokemon = calculate_trending_pokemon(db, limit=50, q=q, _snapshot=snapshot)
+    trending_pokemon = calculate_trending_pokemon(db, limit=50, q=q, _species=species)
 
     # 5. Compute Column 3: Volume Leaders
-    volume_res = calculate_top_pokemon_volume(db, timeframe=timeframe, sort_by="volume_desc", q=q, _snapshot=snapshot) if include_observation_volume else None
+    volume_res = calculate_top_pokemon_volume(db, timeframe=timeframe, sort_by="volume_desc", q=q, _species=species) if include_observation_volume else None
 
     response = TrendingDashboardResponse(
         timeframe=timeframe,

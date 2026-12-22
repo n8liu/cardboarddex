@@ -682,16 +682,22 @@ def test_killed_build_backs_off_until_forced_or_published(seeded_db: Session, mo
     assert trending_service.refresh_snapshot() is True  # success clears the backoff
 
 
-def test_snapshot_ranking_reads_each_row_a_fixed_number_of_times(seeded_db: Session) -> None:
-    """Rescanning the catalog per clicked card outlasted the host's 110s limit in production."""
+def test_history_pass_streams_the_catalog_once_and_keeps_few_rows(seeded_db: Session) -> None:
+    """Production rebuilds died rescanning, then holding, 55k rows in a 192 MB container."""
+    import gc
+    import weakref
     reads = 0
+    alive = weakref.WeakSet()
+    most_alive = 0
 
     class Row:
         name, number, rarity, image_url = "Pikachu", "1", "Rare", "https://img.test/a.png"
         set_id, set_name, avg_price, max_price = "s", "Set", 1.0, 1.0
+        total_price, price_count, current_volume, current_count, prior_volume = 1.0, 1, 0, 0, 0
 
         def __init__(self, n: int):
             self._id, self.obs_cnt = f"row-{n:04}", 2000 - n
+            alive.add(self)
 
         @property
         def id(self) -> str:
@@ -699,10 +705,19 @@ def test_snapshot_ranking_reads_each_row_a_fixed_number_of_times(seeded_db: Sess
             reads += 1
             return self._id
 
-    rows = [Row(n) for n in range(2000)]
-    clicks = {f"row-{n:04}": 1 for n in range(1999, 999, -1)}
-    items = calculate_trending_cards(seeded_db, limit=500, _snapshot=rows, card_clicks=clicks)
-    assert reads < 10 * len(rows)
+    def stream():
+        nonlocal most_alive
+        for n in range(2000):
+            most_alive = max(most_alive, len(alive))
+            yield Row(n)
+
+    clicks = {f"row-{n:04}": 1 for n in range(1999, 1799, -1)}
+    cards, species = trending_service.summarize_history(stream(), clicks)
+    gc.collect()
+    assert len(alive) == len(cards) == 400 and most_alive < 450
+    assert species["Pikachu"].cards == 2000
+    items = calculate_trending_cards(seeded_db, limit=500, _snapshot=cards, card_clicks=clicks)
+    assert reads < 10 * 2000
     # The 200 most observed cards, plus the first 100 clicked ones.
     ids = {item.card_id for item in items}
     assert ids == {f"row-{n:04}" for n in [*range(200), *range(1900, 2000)]}

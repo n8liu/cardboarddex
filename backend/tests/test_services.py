@@ -313,7 +313,6 @@ def test_grading_bounds_history_and_preserves_latest_comps(memory_db, monkeypatc
 
 
 def test_dashboard_aggregation_preserves_counts_without_loading_history(memory_db, monkeypatch):
-    from types import SimpleNamespace
     from app.services import catalog_service, trending_service
     for service in (catalog_service, trending_service):
         monkeypatch.setattr(service, 'get_redis', lambda: None)
@@ -330,7 +329,7 @@ def test_dashboard_aggregation_preserves_counts_without_loading_history(memory_d
     def count_rows(*args, **kwargs):
         rows = execute(*args, **kwargs).all()
         row_counts.append(len(rows))
-        return SimpleNamespace(all=lambda: rows)
+        return iter(rows)
 
     monkeypatch.setattr(memory_db, 'execute', count_rows)
     volume = catalog_service.calculate_top_pokemon_volume(memory_db, timeframe='7d', q='Pikachu')
@@ -418,11 +417,11 @@ def test_trending_shared_snapshot_preserves_rankings_and_scans_history_once(memo
     expected_cards = t.calculate_trending_cards(memory_db)
     expected_pokemon = t.calculate_trending_pokemon(memory_db)
     expected_volume = c.calculate_top_pokemon_volume(memory_db, timeframe=timeframe)
-    snapshot = dashboard_observation_snapshot(memory_db, timeframe, now)
-    assert t.calculate_trending_cards(memory_db, _snapshot=snapshot) == expected_cards
+    cards, species = t.summarize_history(dashboard_observation_snapshot(memory_db, timeframe, now), {'z-clicked'})
+    assert t.calculate_trending_cards(memory_db, _snapshot=cards) == expected_cards
     assert any(item.card_id == 'z-clicked' for item in expected_cards)
-    assert t.calculate_trending_pokemon(memory_db, _snapshot=snapshot) == expected_pokemon
-    volume = c.calculate_top_pokemon_volume(memory_db, timeframe=timeframe, _snapshot=snapshot)
+    assert t.calculate_trending_pokemon(memory_db, _species=species) == expected_pokemon
+    volume = c.calculate_top_pokemon_volume(memory_db, timeframe=timeframe, _species=species)
     assert volume.items == expected_volume.items
 
     statements = []

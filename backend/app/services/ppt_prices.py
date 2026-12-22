@@ -128,7 +128,9 @@ def primary_quotes(db, card_ids):
         return {}
     today = datetime.now(UTC).date()
     result = {}
-    for p in db.scalars(select(PPTProduct).where(PPTProduct.card_id.in_(card_ids), PPTProduct.status == "matched")):
+    # Columns only: metadata_payload is large and unused here.
+    for p in db.execute(select(PPTProduct.card_id, PPTProduct.quotes, PPTProduct.last_success_at)
+                        .where(PPTProduct.card_id.in_(card_ids), PPTProduct.status == "matched")):
         quote = next((q for q in p.quotes if q.get("primary") and not q.get("grade")
                       and q["price_date"] <= today.isoformat()), None)
         if quote:

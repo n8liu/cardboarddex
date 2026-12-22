@@ -7,6 +7,7 @@ from app.services.listing_quality import MATCHER_VERSION
 import logging
 import re
 import unicodedata
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal
 
@@ -399,69 +400,80 @@ def query_pokemon_cards(
     )
 
 
+@dataclass(slots=True)
+class SpeciesTotals:
+    """Running per-Pokémon sums, so a history pass never keeps its rows."""
+    cards: int = 0
+    top_card: tuple[str, str, float] | None = None
+    price_total: float = 0.0
+    price_count: int = 0
+    volume: float = 0.0
+    sales: int = 0
+    prior_volume: float = 0.0
+
+    def add(self, row) -> None:
+        self.cards += 1
+        self.volume += float(row.current_volume or 0)
+        self.sales += int(row.current_count or 0)
+        self.prior_volume += float(row.prior_volume or 0)
+        if row.max_price is not None:
+            price = float(row.max_price)
+            self.price_total += float(row.total_price)
+            self.price_count += row.price_count
+            if self.top_card is None or price > self.top_card[2]:
+                self.top_card = (row.id, row.name, price)
+
+
+def add_species_row(totals: dict[str, SpeciesTotals], row) -> None:
+    pokemon = match_to_pokemon(row.name)
+    if pokemon is not None:
+        totals.setdefault(pokemon, SpeciesTotals()).add(row)
+
+
+def query_species_totals(db: Session, stats, names) -> dict[str, SpeciesTotals]:
+    """Totals for cards whose name mentions one of `names`, streamed from a card_observation_stats() subquery."""
+    totals: dict[str, SpeciesTotals] = {}
+    for row in db.execute(select(
+        Card.id, Card.name, stats.c.total_price, stats.c.price_count, stats.c.max_price,
+        stats.c.current_volume, stats.c.current_count, stats.c.prior_volume,
+    ).outerjoin(stats, stats.c.card_id == Card.id)
+      .where(or_(*[Card.name.ilike(f"%{n}%") for n in names]), Card.name.not_ilike("%code card%"))
+      .execution_options(yield_per=512)):
+        add_species_row(totals, row)
+    return totals
+
+
 def calculate_top_pokemon_volume(
     db: Session,
     *,
     timeframe: Literal["24h", "7d", "30d", "all_time", "2026_ytd"] = "7d",
     sort_by: Literal["volume_desc", "sales_desc", "growth_desc", "avg_price_desc"] = "volume_desc",
     q: str | None = None,
-    _snapshot=None,
+    _species: dict[str, SpeciesTotals] | None = None,
 ) -> PokemonVolumeResponse:
     """Top 50 Pokémon by observed market value, sales count, or momentum; served from the worker snapshot."""
     now = datetime.now(UTC)
-    if _snapshot is not None:
-        return volume_response(volume_rows(db, timeframe, now, _snapshot), timeframe, sort_by, q, now)
+    if _species is not None:
+        return volume_response(volume_rows(db, timeframe, now, _species), timeframe, sort_by, q, now)
     data = market_snapshots.read(VOLUME_SNAPSHOT_NAME, timeframe)
     if data is None:  # MARKET_SNAPSHOTS_ON_DEMAND_FALLBACK (local dev/tests) only
         return volume_response(volume_rows(market_snapshots.on_demand_session(db), timeframe, now), timeframe, sort_by, q, now)
     return volume_response(data["rows"], timeframe, sort_by, q, datetime.fromisoformat(data["updated_at"]))
 
 
-def volume_rows(db: Session, timeframe: str, now: datetime, _snapshot=None) -> list[dict[str, Any]]:
+def volume_rows(db: Session, timeframe: str, now: datetime,
+                _species: dict[str, SpeciesTotals] | None = None) -> list[dict[str, Any]]:
     """Unsorted per-Pokémon aggregates for every tracked species (JSON-serializable)."""
-    cur_start, cur_end, prior_start, prior_end = observation_windows(timeframe, now)
-
-    # One history pass supplies both windows and catalog enrichment.
-    stats = card_observation_stats(cur_start, cur_end, prior_start, prior_end)
-    name_filter = or_(*[Card.name.ilike(f"%{n}%") for n in POKEMON_TOP_50_NAMES])
-    if _snapshot is None:
-        enrichment_rows = db.execute(select(
-            Card.id, Card.name, stats.c.total_price, stats.c.price_count, stats.c.max_price,
-            stats.c.current_volume, stats.c.current_count, stats.c.prior_volume,
-        ).outerjoin(stats, stats.c.card_id == Card.id)
-          .where(name_filter, Card.name.not_ilike("%code card%"))).all()
-    else:
-        enrichment_rows = ((r.id, r.name, r.total_price, r.price_count, r.max_price,
-                            r.current_volume, r.current_count, r.prior_volume) for r in _snapshot)
-    curr_stats = {n: (0.0, 0) for n in POKEMON_TOP_50_NAMES}
-    prior_stats = {n: (0.0, 0) for n in POKEMON_TOP_50_NAMES}
-
-    cards_per_pokemon: dict[str, set[str]] = {n: set() for n in POKEMON_TOP_50_NAMES}
-    price_totals: dict[str, float] = {n: 0.0 for n in POKEMON_TOP_50_NAMES}
-    price_counts: dict[str, int] = {n: 0 for n in POKEMON_TOP_50_NAMES}
-    top_cards: dict[str, tuple[str, str, float] | None] = {n: None for n in POKEMON_TOP_50_NAMES}
-
-    for card_id, card_name, total_price, observation_count, obs_price, cur_volume, cur_count, prior_volume in enrichment_rows:
-        poke = match_to_pokemon(card_name)
-        if poke is None or poke not in cards_per_pokemon:
-            continue
-        cards_per_pokemon[poke].add(card_id)
-        volume, count = curr_stats[poke]
-        curr_stats[poke] = (volume + float(cur_volume or 0), count + int(cur_count or 0))
-        prior_stats[poke] = (prior_stats[poke][0] + float(prior_volume or 0), 0)
-        if obs_price is not None:
-            price_flt = float(obs_price)
-            price_totals[poke] += float(total_price)
-            price_counts[poke] += observation_count
-            current_top = top_cards[poke]
-            if current_top is None or price_flt > current_top[2]:
-                top_cards[poke] = (card_id, card_name, price_flt)
+    if _species is None:
+        # One history pass supplies both windows and catalog enrichment.
+        stats = card_observation_stats(*observation_windows(timeframe, now))
+        _species = query_species_totals(db, stats, POKEMON_TOP_50_NAMES)
 
     raw_items: list[dict[str, Any]] = []
 
     for poke_name in POKEMON_TOP_50_NAMES:
-        cur_vol, cur_sales = curr_stats[poke_name]
-        prior_vol, _ = prior_stats[poke_name]
+        totals = _species.get(poke_name) or SpeciesTotals()
+        cur_vol, cur_sales, prior_vol = totals.volume, totals.sales, totals.prior_volume
 
         if prior_vol > 0:
             momentum_pct = round(((cur_vol - prior_vol) / prior_vol) * 100, 1)
@@ -472,16 +484,16 @@ def volume_rows(db: Session, timeframe: str, now: datetime, _snapshot=None) -> l
 
         momentum_trend = "up" if momentum_pct > 1.0 else "down" if momentum_pct < -1.0 else "flat"
 
-        cards_count = len(cards_per_pokemon[poke_name])
+        cards_count = totals.cards
         # Average card price: window average if sales present, else catalog average
         if cur_sales > 0:
             avg_price = round(cur_vol / cur_sales, 2)
-        elif price_counts[poke_name] > 0:
-            avg_price = round(price_totals[poke_name] / price_counts[poke_name], 2)
+        elif totals.price_count > 0:
+            avg_price = round(totals.price_total / totals.price_count, 2)
         else:
             avg_price = None
 
-        top_card = top_cards[poke_name]
+        top_card = totals.top_card
 
         raw_items.append({
             "pokemon_name": poke_name,
