@@ -11,7 +11,7 @@ The application includes catalog search, price history, market movers, graded co
 - Frontend: Next.js App Router, React, Tailwind CSS and Recharts in `frontend`.
 - Backend: FastAPI, SQLAlchemy, PostgreSQL, Celery and durable Redis in `backend`.
 - Copy `.env.example` to a private environment file, configure PostgreSQL/Redis and keep provider credentials server-side. Frontend uses `NEXT_PUBLIC_API_URL`.
-- Backend: install `backend/requirements.txt`, run `alembic upgrade head` from `backend`, then `uvicorn app.main:app --reload`.
+- Backend: install `backend/requirements-dev.txt` (production uses `requirements.txt`; both are exported from `uv.lock`), run `alembic upgrade head` from `backend`, then `uvicorn app.main:app --reload`.
 - Frontend: run `npm ci`, then `npm run dev` from `frontend`. Read the installed Next.js guides before changing framework code.
 - Local Trending needs a seeded snapshot (`python -m jobs.refresh_trending`) or `TRENDING_ON_DEMAND_FALLBACK=true`. Never enable the fallback in production.
 
@@ -26,12 +26,14 @@ The application includes catalog search, price history, market movers, graded co
 | `PPT_DAILY_PACING_ENABLED` | true | Spreads the daily PPT credits evenly to 22:00 UTC. |
 | `MARKET_SNAPSHOTS_ON_DEMAND_FALLBACK` | false | Local-only SQL fallback for market rankings, homepage overview and Live Comps totals. Never enable in production. |
 | `TRENDING_ON_DEMAND_FALLBACK` | false | Local development only. Builds a missing Trending snapshot on request. |
+| `ADMIN_API_KEY` | unset | Enables admin pages and `/health/quotas`. Must be at least 32 characters when set, or the API refuses to start. |
+| `ANALYTICS_TRUSTED_PROXY_CIDRS` | unset | Proxies allowed to report the visitor's IP. The production Compose file sets it; without it all visitors share one rate limit. |
 
 PPT limits default to 20,000 credits/day and 55 weighted requests/minute. Never clear durable quota keys to retry.
 
 ## PPT migration
 
-PPT is the active provider in production. See [project context](PROJECT_CONTEXT.md) for dated cutover evidence and the [operations runbook](OPERATIONS.md) for current safeguards.
+PPT is the active provider in production. See [project context](CONTEXT.md) for the current state and the [operations runbook](OPERATIONS.md) for current safeguards.
 
 The retired provider cannot make requests, including through old queued task names. Existing card/set IDs, image keys, price observations and history remain. “Market price” charts continue with PPT after an immutable per-series boundary. Historical provenance remains truthful; PPT backfill is available separately. Unmapped cards retain dated legacy values. Missing days are not filled with invented prices.
 
@@ -39,7 +41,11 @@ Trending uses **PPT graded sales activity**, ranked by reported `salesByGrade` c
 
 ## Production deploys
 
-A push to `main` builds the backend image and runs `scripts/lightsail/release.sh` on the 1 GB Lightsail host. The release script **never migrates**. Its schema check rejects a release with a new migration and rolls back. For a release that adds a migration:
+A push to `main` builds the backend image and runs `scripts/lightsail/release.sh` on the 1 GB Lightsail host. The release script **never migrates**. Its schema check rejects a release with a new migration and rolls back.
+
+**Every deploy pauses ingestion** by creating `/opt/cardboarddex/ingestion.paused`, unless the GitHub repository variable `PAUSE_INGESTION` is `false`. A deploy never resumes ingestion.
+
+For a release that adds a migration:
 
 1. Stop worker and Beat.
 2. Run `alembic upgrade head` in a worker-budget `run` container with `PGOPTIONS='-c statement_timeout=0'` (the server default is 12s), plus any verify step the migration needs.
@@ -62,11 +68,9 @@ The per-IP rate limiter only counts requests that reach the origin.
 
 ## Operations and validation
 
-- [Current project context](PROJECT_CONTEXT.md)
+- [Current project context](CONTEXT.md): what works, what is broken, next step and key decisions
 - [Architecture](ARCHITECTURE.md)
 - [Operations runbook](OPERATIONS.md): snapshots, quotas, pauses, migration precautions and release checks
 - [Lightsail scripts and timer installation](scripts/lightsail/README.md)
 
 Run backend tests with isolated database/Redis settings from the operations runbook. From `frontend`, run `npm test`, `npm run typecheck` and `npm run build`. PostgreSQL-specific checks require disposable services. Local tests do not establish production latency, provider coverage or the 48-hour stability window.
-
-Historical notes remain in the ignored local `docs/` directory and are not required by a fresh clone.
