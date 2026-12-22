@@ -1,4 +1,6 @@
 """Publish the default Trending dashboard; also runnable to seed after a release."""
+import logging
+
 from celery import shared_task
 from app.services.trending_service import refresh_snapshot
 
@@ -9,4 +11,5 @@ def refresh_trending():
 
 
 if __name__ == "__main__":
-    raise SystemExit(0 if refresh_snapshot() else 1)
+    logging.basicConfig(level=logging.INFO)
+    raise SystemExit(0 if refresh_snapshot(force=True) else 1)

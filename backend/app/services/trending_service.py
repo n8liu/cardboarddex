@@ -57,6 +57,9 @@ SNAPSHOT_MAX_SECONDS = 1800
 # Kept past the fresh window so a stopped worker shows dated data, not a 503.
 SNAPSHOT_RETAIN_SECONDS = 86400
 SNAPSHOT_LEASE_SECONDS = 120
+# Set before each build and cleared on success. The host kills an overlong build outright,
+# so a marker written on failure would never be saved and the build would restart every minute.
+SNAPSHOT_BACKOFF_SECONDS = 600
 SNAPSHOT_TIMEFRAME = "7d"
 # Windowed click columns count page views from site analytics (analytics_events);
 # "all_time" keeps the Redis counters. Other timeframes are served the all-time snapshot.
@@ -601,7 +604,11 @@ def build_snapshots(db: Session, now: datetime) -> dict[str, TrendingDashboardRe
     return snapshots
 
 
-def refresh_snapshot() -> bool:
+def _backoff_key() -> str:
+    return _lock_key().removesuffix(":lock") + ":backoff"
+
+
+def refresh_snapshot(*, force: bool = False) -> bool:
     started = time.monotonic()
     redis = get_redis()
     if redis is None:
@@ -610,9 +617,13 @@ def refresh_snapshot() -> bool:
     lock, token = _lock_key(), uuid.uuid4().hex
     acquired = False
     try:
+        if not force and redis.get(_backoff_key()):
+            logger.warning("Trending refresh skipped: backing off after an unfinished build")
+            return False
         acquired = bool(redis.set(lock, token, nx=True, ex=SNAPSHOT_LEASE_SECONDS))
         if not acquired:
             return False
+        redis.set(_backoff_key(), "building", ex=SNAPSHOT_BACKOFF_SECONDS)
         with SessionLocal() as db:
             if db.get_bind().dialect.name == "postgresql":
                 db.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY"))
@@ -623,6 +634,8 @@ def refresh_snapshot() -> bool:
                                     *[snapshot_key(tf) for tf in SNAPSHOT_TIMEFRAMES], token,
                                     *[snapshots[tf].model_dump_json() for tf in SNAPSHOT_TIMEFRAMES],
                                     SNAPSHOT_RETAIN_SECONDS))
+        if published:
+            redis.delete(_backoff_key())
         logger.info("Trending refresh published=%s duration_ms=%.1f", published,
                     (time.monotonic() - started) * 1000)
         return published

@@ -523,7 +523,7 @@ def test_unreachable_redis_falls_back_to_bounded_compute(client: TestClient, mon
 
 
 def test_refresh_requires_lease_and_publishes_atomically(seeded_db: Session, monkeypatch) -> None:
-    redis = Mock(set=Mock(return_value=False))
+    redis = Mock(set=Mock(return_value=False), get=Mock(return_value=None))
     monkeypatch.setattr(trending_service, "get_redis", lambda: redis)
     sessions = Mock()
     monkeypatch.setattr(trending_service, "SessionLocal", sessions)
@@ -661,6 +661,25 @@ def test_track_unknown_card_is_ignored(client: TestClient) -> None:
     res = client.post("/cards/track-action", json={"entity_type": "card", "entity_id": "does-not-exist", "action": "click"})
     assert res.status_code == 200
     assert "does-not-exist" not in _IN_MEMORY_CARD_CLICKS
+
+
+def test_killed_build_backs_off_until_forced_or_published(seeded_db: Session, monkeypatch) -> None:
+    import fakeredis
+    from contextlib import nullcontext
+    redis = fakeredis.FakeRedis(decode_responses=True)
+    monkeypatch.setattr(trending_service, "get_redis", lambda: redis)
+    monkeypatch.setattr(trending_service, "SessionLocal", lambda: nullcontext(seeded_db))
+    real_build = trending_service.build_snapshots
+    # SystemExit skips `except Exception`, as a killed container does.
+    killed = Mock(side_effect=SystemExit)
+    monkeypatch.setattr(trending_service, "build_snapshots", killed)
+    with pytest.raises(SystemExit):
+        trending_service.refresh_snapshot()
+    assert trending_service.refresh_snapshot() is False
+    assert killed.call_count == 1  # the next minute's tick does not start over
+    monkeypatch.setattr(trending_service, "build_snapshots", real_build)
+    assert trending_service.refresh_snapshot(force=True) is True
+    assert trending_service.refresh_snapshot() is True  # success clears the backoff
 
 
 def test_snapshot_ranking_reads_each_row_a_fixed_number_of_times(seeded_db: Session) -> None:
